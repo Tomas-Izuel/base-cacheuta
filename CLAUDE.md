@@ -119,6 +119,22 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 - Tabla de ingresos y tabla de egresos, filtrables, con descarga CSV que Excel abra bien.
 - Dos gráficos: ingresos contra egresos, y rentabilidad.
 
+**Guías y liquidación** (entrega 1)
+- **Gestión de guías**: administración da de alta, edita y desactiva guías (nombre, teléfono).
+  Un guía desactivado no aparece para cargar conteos pero conserva su historial; nunca se
+  borra. No necesitan usuario para ser liquidados.
+- **Conteo diario**: al cierre del día la oficina carga guía, actividad y cantidad de bajadas,
+  como hoy en el cuaderno. No depende de las salidas cargadas.
+- **Tarifa por actividad**, igual para todos los guías, en ajustes. El conteo congela la tarifa
+  con la que se cargó.
+- **Liquidación desde el último pago**: muestra lo pendiente de cada guía hasta la fecha
+  elegida (el día de pago varía: sábados, o miércoles/jueves en temporada alta). Al pagar se
+  registra fecha y medio (efectivo o transferencia) y esos conteos quedan cerrados. Un pago a
+  un guía se anula con motivo, nunca se borra.
+- El esquema deja lugar para **asignar guías a cada salida** más adelante (módulo del jefe de
+  guías); hoy no se construye.
+- En la entrega 2, el pago a un guía cuenta como egreso de sueldos.
+
 **Formulario público** (última entrega)
 - Es la única superficie anónima: crea una reserva **por verificar** con su comprobante, y
   nada más. Todo se valida en el servidor.
@@ -151,11 +167,11 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 
 | Entrega | Fecha | Qué |
 |---|---|---|
-| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. |
+| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. |
 | 2 | fines de diciembre | Cancelar una salida y devoluciones. Egresos. Planillas con CSV y gráficos. Pendientes y notificaciones. Botón de WhatsApp y recomendaciones. |
 | 3 | enero 2027 | Campamentos: colegio, campamento, alumnos, pagos por alumno, quién debe, rentabilidad por campamento. **Requiere un grill propio antes.** |
 | 4 | fines de enero 2027 | Formulario público. Mails. |
-| 5 | febrero 2027 | Módulo de guías: actividades por guía por día, tarifa por actividad, liquidación semanal. **Requiere un grill propio antes.** |
+| 5 | febrero 2027 | Módulo del jefe de guías: asignar guías a cada salida, vista de la semana, pantallas para guías. **Requiere un grill propio antes.** |
 
 **Fuera de alcance** hasta que alguien decida lo contrario: módulo fiscal o ARCA, API de
 WhatsApp, pasarela o intermediario de pagos, otras monedas, la página web actual.

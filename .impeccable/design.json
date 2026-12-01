@@ -1,0 +1,808 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T19:35:52.319247+00:00",
+  "title": "Design System: Base Cacheuta",
+  "extensions": {
+    "colorMeta": {
+      "brand-orange": {
+        "role": "primary",
+        "displayName": "Naranja Logo",
+        "canonical": "#ea6524",
+        "tonalRamp": [
+          "#3a0000",
+          "#5f0000",
+          "#840000",
+          "#aa2600",
+          "#d04d00",
+          "#f77133",
+          "#ff985c",
+          "#ffd1a8"
+        ]
+      },
+      "brand-plum": {
+        "role": "secondary",
+        "displayName": "Bordó Cacheuta",
+        "canonical": "#76164e",
+        "tonalRamp": [
+          "#2c0013",
+          "#4e002d",
+          "#710f4a",
+          "#943568",
+          "#b95688",
+          "#de77aa",
+          "#ff9dd0",
+          "#ffcafa"
+        ]
+      },
+      "band-start": {
+        "role": "primary",
+        "displayName": "Naranja Banda",
+        "canonical": "#c4470f",
+        "tonalRamp": [
+          "#380000",
+          "#5d0000",
+          "#820000",
+          "#a72a00",
+          "#cd4f1c",
+          "#f47344",
+          "#ff996a",
+          "#ffd0ac"
+        ]
+      },
+      "band-mid": {
+        "role": "primary",
+        "displayName": "Ladrillo",
+        "canonical": "#a3302f",
+        "tonalRamp": [
+          "#340000",
+          "#580000",
+          "#7d000e",
+          "#a22f2e",
+          "#c7524d",
+          "#ee746d",
+          "#ff9a91",
+          "#ffccc2"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Naranja Profundo",
+        "canonical": "#b3420e",
+        "tonalRamp": [
+          "#350000",
+          "#590000",
+          "#7d0300",
+          "#a23200",
+          "#c85527",
+          "#ee784c",
+          "#ff9e71",
+          "#ffd0ab"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "displayName": "Durazno",
+        "canonical": "#fbede6",
+        "tonalRamp": [
+          "#110905",
+          "#2b221c",
+          "#483d38",
+          "#675b55",
+          "#877a74",
+          "#a89b95",
+          "#cec1ba",
+          "#f9ebe4"
+        ]
+      },
+      "accent-foreground": {
+        "role": "neutral",
+        "displayName": "Durazno Oscuro",
+        "canonical": "#8f3410",
+        "tonalRamp": [
+          "#2f0000",
+          "#520000",
+          "#751a00",
+          "#993d1b",
+          "#bd5e3d",
+          "#e3805e",
+          "#ffa582",
+          "#ffd0ac"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Papel Cálido",
+        "canonical": "#f7f3f2",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#262323",
+          "#423f3e",
+          "#605d5c",
+          "#807c7b",
+          "#a19d9c",
+          "#c7c3c2",
+          "#f1edec"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Blanco Tarjeta",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Tinta Ciruela",
+        "canonical": "#2a1a22",
+        "tonalRamp": [
+          "#14060d",
+          "#2f1e26",
+          "#4c3a42",
+          "#6b5760",
+          "#8b7780",
+          "#ad98a1",
+          "#d3bdc7",
+          "#fee7f2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Bruma",
+        "canonical": "#f1ebe9",
+        "tonalRamp": [
+          "#0e0a09",
+          "#272321",
+          "#433f3d",
+          "#615c5b",
+          "#817c7a",
+          "#a39d9b",
+          "#c8c3c1",
+          "#f3edeb"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Ciruela Gris",
+        "canonical": "#6b5560",
+        "tonalRamp": [
+          "#15050e",
+          "#301d27",
+          "#4d3943",
+          "#6c5661",
+          "#8d7681",
+          "#af96a2",
+          "#d5bcc8",
+          "#ffe6f3"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Arena",
+        "canonical": "#f3e9e6",
+        "tonalRamp": [
+          "#100908",
+          "#292220",
+          "#463e3b",
+          "#645b59",
+          "#847b78",
+          "#a59c99",
+          "#cbc2bf",
+          "#f6ece9"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#e6dcd8",
+        "tonalRamp": [
+          "#100a07",
+          "#29221f",
+          "#463e3b",
+          "#645c58",
+          "#847b77",
+          "#a59c98",
+          "#cbc2be",
+          "#f6ece8"
+        ]
+      },
+      "sidebar-border": {
+        "role": "neutral",
+        "displayName": "Línea de Marco",
+        "canonical": "#ece3df",
+        "tonalRamp": [
+          "#0f0a07",
+          "#292220",
+          "#453e3b",
+          "#635c58",
+          "#837b78",
+          "#a59c99",
+          "#cbc2be",
+          "#f5ece8"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Borde de Campo",
+        "canonical": "#8f7c83",
+        "tonalRamp": [
+          "#13070c",
+          "#2e1f25",
+          "#4b3a41",
+          "#6a585f",
+          "#8a777e",
+          "#ac989f",
+          "#d2bec5",
+          "#fde8f0"
+        ]
+      },
+      "destructive": {
+        "role": "status",
+        "displayName": "Rojo Anular",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#3b0000",
+          "#610000",
+          "#870000",
+          "#ad1a10",
+          "#d44536",
+          "#fb6957",
+          "#ff907c",
+          "#ffcdbb"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Ok",
+        "canonical": "#2f6b3a",
+        "tonalRamp": [
+          "#001400",
+          "#003001",
+          "#0c4d1e",
+          "#316d3b",
+          "#518d5a",
+          "#72b07b",
+          "#98d69f",
+          "#c1ffc9"
+        ]
+      },
+      "ok-soft": {
+        "role": "status",
+        "displayName": "Ok Soft",
+        "canonical": "#e4f2e6",
+        "tonalRamp": [
+          "#050e07",
+          "#1d271e",
+          "#38433a",
+          "#556157",
+          "#758176",
+          "#95a297",
+          "#bbc8bd",
+          "#e5f3e7"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn",
+        "canonical": "#8a5a12",
+        "tonalRamp": [
+          "#220000",
+          "#411600",
+          "#603300",
+          "#815202",
+          "#a37230",
+          "#c79353",
+          "#eeb978",
+          "#ffe3a2"
+        ]
+      },
+      "warn-soft": {
+        "role": "status",
+        "displayName": "Warn Soft",
+        "canonical": "#fbf0dc",
+        "tonalRamp": [
+          "#110a01",
+          "#2b2313",
+          "#473e2e",
+          "#665c4b",
+          "#867c6a",
+          "#a79d8b",
+          "#cdc3b0",
+          "#f8edd9"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#9b2c2c",
+        "tonalRamp": [
+          "#330000",
+          "#570000",
+          "#7b0411",
+          "#a03130",
+          "#c6544f",
+          "#ec766f",
+          "#ff9c93",
+          "#ffccc2"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Danger Soft",
+        "canonical": "#fbe5e3",
+        "tonalRamp": [
+          "#140707",
+          "#2f1f1e",
+          "#4c3b39",
+          "#6b5957",
+          "#8b7876",
+          "#ad9997",
+          "#d4bebc",
+          "#ffe9e7"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Info",
+        "canonical": "#1f6f8b",
+        "tonalRamp": [
+          "#000e26",
+          "#002a43",
+          "#004862",
+          "#136783",
+          "#3c88a4",
+          "#5faac8",
+          "#85d0ef",
+          "#affbff"
+        ]
+      },
+      "info-soft": {
+        "role": "status",
+        "displayName": "Info Soft",
+        "canonical": "#e3f1f6",
+        "tonalRamp": [
+          "#040d10",
+          "#1b262a",
+          "#374246",
+          "#546064",
+          "#738084",
+          "#94a1a6",
+          "#b9c7cc",
+          "#e3f1f6"
+        ]
+      },
+      "activity-teal": {
+        "role": "tertiary",
+        "displayName": "Verde Agua",
+        "canonical": "#0e6b66",
+        "tonalRamp": [
+          "#001312",
+          "#002f2c",
+          "#004c48",
+          "#0f6c67",
+          "#3b8c87",
+          "#5fafa8",
+          "#85d5ce",
+          "#b0fff9"
+        ]
+      },
+      "activity-teal-soft": {
+        "role": "tertiary",
+        "displayName": "Verde Agua Suave",
+        "canonical": "#dcf2ef",
+        "tonalRamp": [
+          "#010e0d",
+          "#162826",
+          "#324442",
+          "#4f6260",
+          "#6e827f",
+          "#8fa3a1",
+          "#b4c9c6",
+          "#def4f1"
+        ]
+      },
+      "activity-indigo": {
+        "role": "tertiary",
+        "displayName": "Índigo",
+        "canonical": "#3f4ba8",
+        "tonalRamp": [
+          "#0b0048",
+          "#150c69",
+          "#2b318c",
+          "#4552b0",
+          "#6273d4",
+          "#8296fa",
+          "#a6bcff",
+          "#d2e8ff"
+        ]
+      },
+      "activity-indigo-soft": {
+        "role": "tertiary",
+        "displayName": "Índigo Suave",
+        "canonical": "#e7e9fa",
+        "tonalRamp": [
+          "#090a15",
+          "#22232f",
+          "#3d3f4c",
+          "#5b5c6b",
+          "#7a7c8b",
+          "#9b9dad",
+          "#c1c3d3",
+          "#ebedfe"
+        ]
+      },
+      "activity-violet": {
+        "role": "tertiary",
+        "displayName": "Violeta",
+        "canonical": "#6b3fa0",
+        "tonalRamp": [
+          "#1a003e",
+          "#34005f",
+          "#502181",
+          "#6e42a4",
+          "#8e63c8",
+          "#b085ed",
+          "#d6abff",
+          "#fedaff"
+        ]
+      },
+      "activity-violet-soft": {
+        "role": "tertiary",
+        "displayName": "Violeta Suave",
+        "canonical": "#efe8f8",
+        "tonalRamp": [
+          "#0d0913",
+          "#27212d",
+          "#433d49",
+          "#615b68",
+          "#807a88",
+          "#a29baa",
+          "#c7c1d0",
+          "#f2ebfb"
+        ]
+      },
+      "activity-earth": {
+        "role": "tertiary",
+        "displayName": "Tierra",
+        "canonical": "#5c4a3d",
+        "tonalRamp": [
+          "#150701",
+          "#302014",
+          "#4d3c2f",
+          "#6c594c",
+          "#8d796b",
+          "#ae9a8b",
+          "#d5bfb0",
+          "#ffeada"
+        ]
+      },
+      "activity-earth-soft": {
+        "role": "tertiary",
+        "displayName": "Tierra Suave",
+        "canonical": "#ece6e0",
+        "tonalRamp": [
+          "#0e0a07",
+          "#27231f",
+          "#443f3a",
+          "#625d57",
+          "#827c77",
+          "#a39d98",
+          "#c9c3bd",
+          "#f3ede7"
+        ]
+      },
+      "activity-olive": {
+        "role": "tertiary",
+        "displayName": "Oliva",
+        "canonical": "#5b6611",
+        "tonalRamp": [
+          "#0a0e00",
+          "#222900",
+          "#3d4600",
+          "#5a650f",
+          "#798536",
+          "#9aa758",
+          "#bfcd7e",
+          "#e9f8a7"
+        ]
+      },
+      "activity-olive-soft": {
+        "role": "tertiary",
+        "displayName": "Oliva Suave",
+        "canonical": "#eef1d6",
+        "tonalRamp": [
+          "#0c0c00",
+          "#242611",
+          "#40422c",
+          "#5e6049",
+          "#7d8068",
+          "#9ea188",
+          "#c4c7ad",
+          "#eef1d6"
+        ]
+      },
+      "activity-slate": {
+        "role": "tertiary",
+        "displayName": "Pizarra",
+        "canonical": "#3e5566",
+        "tonalRamp": [
+          "#000d1a",
+          "#112635",
+          "#2c4353",
+          "#496172",
+          "#688193",
+          "#89a2b5",
+          "#aec8dc",
+          "#d8f3ff"
+        ]
+      },
+      "activity-slate-soft": {
+        "role": "tertiary",
+        "displayName": "Pizarra Suave",
+        "canonical": "#e6ecf0",
+        "tonalRamp": [
+          "#080c0e",
+          "#202528",
+          "#3c4044",
+          "#595e62",
+          "#797e82",
+          "#9a9fa3",
+          "#bfc5c9",
+          "#e9eff3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Fecha",
+        "purpose": "La fecha en la banda. Fugaz One."
+      },
+      "time": {
+        "displayName": "Hora",
+        "purpose": "Hora de cada horario, en bordó. Fugaz One."
+      },
+      "figure": {
+        "displayName": "Cifra",
+        "purpose": "Cifras de la banda, tabulares."
+      },
+      "headline": {
+        "displayName": "Título de panel",
+        "purpose": "Títulos como 'Para resolver'."
+      },
+      "title": {
+        "displayName": "Título de fila",
+        "purpose": "Titular, actividad y montos de cada reserva."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto corrido; 16 px es el piso."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Botones, badges, barra inferior."
+      }
+    },
+    "brandGradient": {
+      "name": "brand-band",
+      "value": "linear-gradient(118deg, #c4470f 0%, #a3302f 48%, #76164e 100%)",
+      "purpose": "Fondo de la banda de marca. Arranca en naranja profundo, no en #EA6524, para que el texto blanco llegue a AA."
+    },
+    "shadows": [
+      {
+        "name": "band",
+        "value": "0 18px 40px -24px rgb(118 22 78 / 0.7)",
+        "purpose": "Solo la banda de marca."
+      },
+      {
+        "name": "card",
+        "value": "0 8px 24px -18px rgb(42 26 34 / 0.35)",
+        "purpose": "Tarjetas de salida."
+      },
+      {
+        "name": "band-action",
+        "value": "0 6px 16px -8px rgb(42 26 34 / 0.6)",
+        "purpose": "Botón blanco principal dentro de la banda."
+      }
+    ],
+    "focus": {
+      "value": "outline: 3px solid #ea6524; outline-offset: 2px",
+      "purpose": "Anillo de foco global."
+    },
+    "motion": [
+      {
+        "name": "color-hover",
+        "value": "transition: color, background-color 150ms",
+        "purpose": "Hover de filas, botones y menú."
+      },
+      {
+        "name": "lift",
+        "value": "translateY(-1px) en hover",
+        "purpose": "Solo el botón blanco principal de la banda."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal fuera de la banda. Uno solo por pantalla.",
+      "html": "<button class=\"ds-btn-primary\">Guardar pago</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid transparent;border-radius:14px;background:var(--primary,#b3420e);color:var(--primary-foreground,#fff);font:500 16px/1.5 'Work Sans',sans-serif;cursor:pointer;transition:transform .15s}.ds-btn-primary:focus-visible{outline:3px solid var(--ring,#ea6524);outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Botón principal en la banda",
+      "kind": "button",
+      "refersTo": "button-band-primary",
+      "description": "Acción principal de la pantalla cuando vive dentro de la banda de marca.",
+      "html": "<div class=\"ds-band-bg\"><a class=\"ds-btn-band-primary\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Nueva reserva</a></div>",
+      "css": ".ds-band-bg{padding:24px;background:linear-gradient(118deg,#c4470f 0%,#a3302f 48%,#76164e 100%);border-radius:24px 72px 24px 24px}.ds-btn-band-primary{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:19.6px;background:#fff;color:#76164e;font:600 17px/1.5 'Work Sans',sans-serif;text-decoration:none;box-shadow:0 6px 16px -8px rgb(42 26 34/.6);transition:transform .15s}.ds-btn-band-primary:hover{transform:translateY(-1px)}.ds-btn-band-primary:focus-visible{outline:3px solid #ea6524;outline-offset:2px}"
+    },
+    {
+      "name": "Botón fantasma de tarjeta",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Acción dentro de una tarjeta, en naranja profundo.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">+ Agregar reserva a esta salida</a>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;color:var(--primary,#b3420e);font:500 16px/1.5 'Work Sans',sans-serif;text-decoration:none;transition:background .15s}.ds-btn-ghost:hover{background:var(--muted,#f1ebe9)}.ds-btn-ghost:focus-visible{outline:3px solid #ea6524;outline-offset:2px}"
+    },
+    {
+      "name": "Badges de estado",
+      "kind": "chip",
+      "refersTo": "status-badge-ok",
+      "description": "Rectángulo redondeado para el estado de reserva o de pago; una sola tabla de nombres y tonos.",
+      "html": "<span class=\"ds-badge ds-ok\">Pagó todo</span> <span class=\"ds-badge ds-warn\">Por verificar</span> <span class=\"ds-badge ds-danger\">Sin seña</span> <span class=\"ds-badge ds-info\">Señó</span> <span class=\"ds-badge ds-muted\">Cancelada</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:28px;padding:2px 10px;border-radius:11.2px;font:500 16px/1.5 'Work Sans',sans-serif;white-space:nowrap}.ds-ok{background:#e4f2e6;color:#2f6b3a}.ds-warn{background:#fbf0dc;color:#8a5a12}.ds-danger{background:#fbe5e3;color:#9b2c2c}.ds-info{background:#e3f1f6;color:#1f6f8b}.ds-muted{background:#f1ebe9;color:#6b5560}"
+    },
+    {
+      "name": "Pastilla de actividad",
+      "kind": "chip",
+      "refersTo": "activity-pill",
+      "description": "Pastilla completa con punto, en el tono estable de la actividad.",
+      "html": "<span class=\"ds-activity\" style=\"--fg:#0e6b66;--bg:#dcf2ef\"><i></i>Rafting</span> <span class=\"ds-activity\" style=\"--fg:#3f4ba8;--bg:#e7e9fa\"><i></i>Cabalgata</span>",
+      "css": ".ds-activity{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:var(--bg);color:var(--fg);font:600 17px/1.5 'Work Sans',sans-serif}.ds-activity i{width:10px;height:10px;border-radius:9999px;background:var(--fg)}"
+    },
+    {
+      "name": "Tarjeta de salida",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Firma de la vista del día: actividad, cupo, reservas con plata y acción de agregar.",
+      "html": "<article class=\"ds-dep\"><header><span class=\"ds-act\"><i></i>Rafting</span><span>10 de 24 lugares</span></header><div class=\"ds-bar\"><div style=\"width:42%\"></div></div><div class=\"ds-row\"><b>Persona de ejemplo</b><span><span class=\"ds-dim\">Debe </span><b class=\"ds-debt\">$ 168.000</b></span></div><div class=\"ds-row\"><b>Otra persona</b><b class=\"ds-paid\">Pagado</b></div></article>",
+      "css": ".ds-dep{background:#fff;border:1px solid #e6dcd8;border-radius:25.2px;box-shadow:0 8px 24px -18px rgb(42 26 34/.35);font:400 16px/1.5 'Work Sans',sans-serif;color:#2a1a22;overflow:hidden}.ds-dep header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-weight:500}.ds-act{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:#dcf2ef;color:#0e6b66;font-weight:600;font-size:17px}.ds-act i{width:10px;height:10px;border-radius:9999px;background:#0e6b66}.ds-bar{margin:12px 20px 0;height:8px;border-radius:9999px;background:#f1ebe9;overflow:hidden}.ds-bar div{height:100%;background:#0e6b66;border-radius:9999px}.ds-row{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #e6dcd8;font-size:17px;font-variant-numeric:tabular-nums}.ds-row:first-of-type{margin-top:12px}.ds-row:hover{background:#fbf7f6}.ds-dim{color:#6b5560}.ds-debt{color:#9b2c2c}.ds-paid{color:#2f6b3a}"
+    },
+    {
+      "name": "Banda de marca",
+      "kind": "custom",
+      "refersTo": "button-band",
+      "description": "Degradé del logo con la esquina superior derecha más redondeada; fecha en Fugaz One y cifras del día.",
+      "html": "<section class=\"ds-band\"><h1>Martes, 15 de diciembre</h1><nav><a href=\"#\">Anterior</a><a href=\"#\" aria-current=\"date\">Hoy</a><a href=\"#\">Siguiente</a></nav><dl><div><dt>Salidas</dt><dd>5</dd></div><div><dt>Falta cobrar</dt><dd>$ 412.500</dd></div></dl></section>",
+      "css": ".ds-band{padding:28px;border-radius:24px 72px 24px 24px;background:linear-gradient(118deg,#c4470f 0%,#a3302f 48%,#76164e 100%);color:#fff;box-shadow:0 18px 40px -24px rgb(118 22 78/.7);font:400 16px/1.5 'Work Sans',sans-serif}.ds-band h1{margin:0;font:400 40px/1.25 'Fugaz One','Work Sans',sans-serif}.ds-band nav{display:flex;gap:8px;margin-top:16px}.ds-band nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:19.6px;color:#fff;text-decoration:none;font-weight:500;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35);transition:background .15s}.ds-band nav a:hover{background:rgb(255 255 255/.15)}.ds-band nav a[aria-current=date]{background:#fff;color:#76164e}.ds-band nav a:focus-visible{outline:3px solid #ea6524;outline-offset:2px}.ds-band dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0 0}.ds-band dl div{padding:12px 16px;border-radius:25.2px;background:rgb(42 10 28/.22);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}.ds-band dt{color:rgb(255 255 255/.9)}.ds-band dd{margin:2px 0 0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Barra inferior",
+      "kind": "nav",
+      "refersTo": "nav-bottom-item",
+      "description": "Navegación en celular: cuatro destinos, siempre ícono y palabra.",
+      "html": "<nav class=\"ds-bottom\"><a href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4\"/></svg>Hoy</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg>Calendario</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9\"/></svg>Guías</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/></svg>Ajustes</a></nav>",
+      "css": ".ds-bottom{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #ece3df;font:500 16px/1.5 'Work Sans',sans-serif}.ds-bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;color:#6b5560;text-decoration:none;transition:color .15s}.ds-bottom a[aria-current=page]{color:#b3420e}.ds-bottom a:focus-visible{outline:3px solid #ea6524;outline-offset:-3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El horario de salidas",
+    "overview": "El panel es la pizarra de la base a primera hora: arriba, una banda con el degradé del logo que dice qué día es y cuánto hay que resolver; abajo, los horarios en columna, cada uno con su hora grande y sus salidas en tarjetas blancas. Todo se lee de un vistazo y con palabras, para gente que no es técnica y que no tiene por qué llamar por teléfono para entender una pantalla.\n\nLa marca aparece en un solo lugar fuerte (la banda) y en acentos chicos (la hora en bordó, el ítem activo del menú, la acción en naranja profundo). El resto es papel cálido, tarjetas blancas de radio generoso y sombras suaves teñidas de bordó. La densidad es cómoda, no de planilla: cuerpo de 16 px como piso, zonas de toque de 44 px, una sola acción principal por pantalla. Rechaza el dashboard genérico de métricas sueltas y gráficos de adorno: cada cifra de la banda responde una pregunta de la mañana.\n\nSolo modo claro: se usa de día, en la oficina. Las variantes `dark:` de shadcn quedan anuladas por diseño.",
+    "keyCharacteristics": [
+      "Banda de marca con el degradé del logo y la esquina superior derecha más redondeada, eco de la mancha del logo.",
+      "Fugaz One solo como voz de marca: fecha, horas y nombre de la base.",
+      "Work Sans para todo lo demás, con números tabulares en toda cifra.",
+      "Color de actividad y color de estado son familias separadas, y además se distinguen por forma.",
+      "Contraste AA en todo texto; nada de gris claro sobre blanco."
+    ],
+    "rules": [
+      {
+        "name": "The Naranja Profundo Rule",
+        "body": "Con texto blanco encima va `primary` o `band-start`, nunca `brand-orange`. El naranja puro queda para el foco y el logo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Families Rule",
+        "body": "Los tonos de estado (verde, ámbar, rojo, azul) nunca se usan para una actividad, y los tonos de actividad nunca para un estado. Una actividad nueva toma el siguiente tono del ciclo de seis, no un color de estado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brand Voice Rule",
+        "body": "Fugaz One solo en la fecha, las horas y el nombre \"Base Cacheuta\". Nunca en botones, títulos de panel, cifras de plata ni texto corrido.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sixteen Floor Rule",
+        "body": "El cuerpo mínimo es 16 px (`html { font-size: 16px }`, `text-base`). Los tamaños `xs` de shadcn no se usan en pantallas del panel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Toda cifra que se compara (plata, cupos, pasajeros, horas) va con números tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plum Shadow Rule",
+        "body": "Las sombras son anchas, con spread negativo y teñidas de bordó o tinta ciruela. Sin sombras duras ni desplazadas.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Corner Echo Rule",
+        "body": "Solo la banda de marca lleva la esquina superior derecha más redondeada. No se copia en tarjetas ni en botones.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Shape Tells Rule",
+        "body": "Estado = rectángulo redondeado sin punto. Actividad = pastilla completa con punto de color. Nunca al revés.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do usar `primary` (#B3420E) o `band-start` (#C4470F) cuando el texto encima es blanco.",
+      "Do mantener todo texto en 16 px o más, y el texto secundario en `muted-foreground` como lo más claro.",
+      "Do dar 44 px como mínimo a toda zona de toque (48 px para la acción principal de la banda).",
+      "Do dejar un solo botón primario por pantalla, en la banda o el encabezado.",
+      "Do mostrar la plata con `Money`: `$ 12.500`, tabular, alineada a la derecha.",
+      "Do marcar el estado con rectángulo redondeado y la actividad con pastilla con punto.",
+      "Do acompañar cada ícono de navegación con su palabra.",
+      "Do escribir cada estado vacío como una frase que dice qué hacer.",
+      "Do marcar en pantalla los datos de ejemplo."
+    ],
+    "donts": [
+      "Don't poner texto blanco sobre el naranja puro #EA6524.",
+      "Don't usar Fugaz One fuera de la fecha, las horas y la marca.",
+      "Don't usar un tono de estado para una actividad ni un tono de actividad para un estado.",
+      "Don't repetir \"Pagado\" o \"Debe\" con un badge que diga lo mismo.",
+      "Don't usar gris claro sobre blanco ni tamaños menores a 16 px.",
+      "Don't agregar modo oscuro.",
+      "Don't aclarar el botón primario en hover hasta perder AA con el texto blanco."
+    ]
+  }
+}

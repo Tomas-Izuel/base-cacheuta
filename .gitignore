@@ -47,3 +47,7 @@ next-env.d.ts
 # supabase local
 supabase/.branches
 supabase/.temp
+
+# capturas de terceros (inspiración) y capturas de revisión: quedan locales
+/docs/ui inspo/
+/.impeccable/review/

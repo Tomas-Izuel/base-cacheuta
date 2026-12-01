@@ -1,0 +1,36 @@
+// Fechas de calendario como "YYYY-MM-DD" en hora argentina. Vercel corre en UTC: nunca usar
+// la fecha local del servidor. T4 suma meses y formatos de hora.
+const TZ = "America/Argentina/Buenos_Aires";
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function todayInArgentina(): string {
+  // en-CA formatea como YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
+}
+
+/** Fecha de calendario a mediodía UTC, para que ningún huso la corra de día. */
+function toUtcNoon(date: string): Date {
+  return new Date(`${date}T12:00:00Z`);
+}
+
+export function isCalendarDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const d = toUtcNoon(value);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+export function addDays(date: string, days: number): string {
+  const d = toUtcNoon(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "martes, 15 de diciembre" */
+export function formatDayLong(date: string): string {
+  return new Intl.DateTimeFormat("es-AR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(toUtcNoon(date));
+}
