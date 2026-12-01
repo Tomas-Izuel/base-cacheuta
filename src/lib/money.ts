@@ -33,3 +33,8 @@ export function discountCents(coveredCents: number, percent: number): number {
 export function depositCents(totalCents: number): number {
   return Math.floor((totalCents * 30 + 50) / 100);
 }
+
+/** 1250000 → "12.500": lo que se precarga en un campo de pesos (el "$" ya lo pone el campo). */
+export function moneyInputText(cents: number): string {
+  return formatMoney(cents).replace(/[$\s]/g, "");
+}

@@ -10,7 +10,7 @@ const ITEMS = [
   { href: "/", match: null, label: "Hoy", icon: Sun },
   { href: "/calendario", match: "/calendario", label: "Calendario", icon: CalendarDays },
   { href: "/guias/liquidacion", match: "/guias", label: "Guías", icon: Users },
-  { href: "/ajustes/usuarios", match: "/ajustes", label: "Ajustes", icon: Settings },
+  { href: "/ajustes/actividades", match: "/ajustes", label: "Ajustes", icon: Settings },
 ] as const;
 
 /** Lateral en escritorio, barra de abajo en celular. Siempre ícono y palabra. */

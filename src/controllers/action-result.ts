@@ -4,8 +4,12 @@ import { z } from "zod";
 import { DomainError, GENERIC_ERROR_MESSAGE, toDomainError } from "@/lib/errors";
 import type { ActionResult } from "@/models/types";
 
+/** Errores por campo con la ruta completa ("extras.0.quantity"), así RHF los pone bajo el input justo. */
 export function invalidInput(error: z.ZodError): ActionResult<never> {
-  return { ok: false, message: "Revisá los campos marcados.", fieldErrors: z.flattenError(error).fieldErrors };
+  const fieldErrors: Record<string, string[]> = {};
+  for (const issue of error.issues) (fieldErrors[issue.path.join(".")] ??= []).push(issue.message);
+  const { "": formErrors, ...rest } = fieldErrors;
+  return { ok: false, message: formErrors?.[0] ?? "Revisá los campos marcados.", fieldErrors: rest };
 }
 
 /**

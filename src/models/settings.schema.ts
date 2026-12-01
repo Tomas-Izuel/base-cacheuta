@@ -4,7 +4,7 @@ import { calendarDate, clockTime, money, requiredText, selectedId, wholeNumber }
 export const activitySchema = z.object({
   name: requiredText("Ingresá el nombre de la actividad.", 60),
   price: money("Ingresá el precio por persona. Si no se cobra, poné 0."),
-  capacity: wholeNumber("Ingresá el cupo: cuántas personas entran por salida, de 1 en adelante."),
+  capacity: wholeNumber("Ingresá el cupo: cuántas personas entran por salida, de 1 en adelante.").max(999, "El cupo no puede pasar de 999 personas por salida."),
   guideRate: money("Ingresá lo que se le paga al guía por bajada. Si todavía no lo sabés, poné 0."),
 });
 

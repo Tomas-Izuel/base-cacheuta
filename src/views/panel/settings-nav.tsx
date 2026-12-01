@@ -5,7 +5,14 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 // Una sola lista de las pantallas de Ajustes. Cada pantalla nueva de Ajustes se suma acá.
-const ITEMS = [{ href: "/ajustes/usuarios", label: "Usuarios" }] as const;
+const ITEMS = [
+  { href: "/ajustes/actividades", label: "Actividades" },
+  { href: "/ajustes/adicionales", label: "Adicionales" },
+  { href: "/ajustes/temporadas", label: "Temporadas" },
+  { href: "/ajustes/cuentas", label: "Cuentas" },
+  { href: "/ajustes/guias", label: "Guías" },
+  { href: "/ajustes/usuarios", label: "Usuarios" },
+] as const;
 
 /** Pestañas de Ajustes. Ocupan una fila que se desliza en celular, así el menú de abajo se queda en cuatro. */
 export function SettingsNav() {
