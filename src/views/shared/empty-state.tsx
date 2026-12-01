@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Caja punteada con una frase que dice qué pasa y qué hacer. Nunca un "no hay nada" a secas. */
 export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 p-5 text-muted-foreground">
+    <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border glass-flat p-5 text-muted-foreground">
       <p>{children}</p>
       {action}
     </div>

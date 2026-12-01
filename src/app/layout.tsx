@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Fugaz_One, Work_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-// Las dos fuentes del sitio de Base: Work Sans para todo, Fugaz One solo para la voz de marca.
-const workSans = Work_Sans({
-  variable: "--font-work-sans",
+// Una sola familia sobria, variable: el peso hace la jerarquía (títulos y marca en semibold).
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-});
-
-const fugazOne = Fugaz_One({
-  variable: "--font-fugaz",
-  subsets: ["latin"],
-  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-AR"
-      className={`${workSans.variable} ${fugazOne.variable} h-full antialiased`}
+      className={`${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         {children}

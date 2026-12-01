@@ -34,36 +34,6 @@
           "#ffcafa"
         ]
       },
-      "band-start": {
-        "role": "primary",
-        "displayName": "Naranja Banda",
-        "canonical": "#c4470f",
-        "tonalRamp": [
-          "#380000",
-          "#5d0000",
-          "#820000",
-          "#a72a00",
-          "#cd4f1c",
-          "#f47344",
-          "#ff996a",
-          "#ffd0ac"
-        ]
-      },
-      "band-mid": {
-        "role": "primary",
-        "displayName": "Ladrillo",
-        "canonical": "#a3302f",
-        "tonalRamp": [
-          "#340000",
-          "#580000",
-          "#7d000e",
-          "#a22f2e",
-          "#c7524d",
-          "#ee746d",
-          "#ff9a91",
-          "#ffccc2"
-        ]
-      },
       "primary": {
         "role": "primary",
         "displayName": "Naranja Profundo",
@@ -126,8 +96,8 @@
       },
       "background": {
         "role": "neutral",
-        "displayName": "Papel Cálido",
-        "canonical": "#f7f3f2",
+        "displayName": "Crema",
+        "canonical": "#fdf9f5",
         "tonalRamp": [
           "#0d0a0a",
           "#262323",
@@ -141,7 +111,7 @@
       },
       "card": {
         "role": "neutral",
-        "displayName": "Blanco Tarjeta",
+        "displayName": "Blanco Vidrio",
         "canonical": "#ffffff",
         "tonalRamp": [
           "#0b0b0b",
@@ -578,11 +548,11 @@
     "typographyMeta": {
       "display": {
         "displayName": "Fecha",
-        "purpose": "La fecha en la banda. Fugaz One."
+        "purpose": "La fecha en la banda. Plus Jakarta Sans semibold."
       },
       "time": {
         "displayName": "Hora",
-        "purpose": "Hora de cada horario, en bordó. Fugaz One."
+        "purpose": "Hora de cada horario, en bordó. Plus Jakarta Sans semibold."
       },
       "figure": {
         "displayName": "Cifra",
@@ -606,30 +576,20 @@
       }
     },
     "brandGradient": {
-      "name": "brand-band",
-      "value": "linear-gradient(118deg, #c4470f 0%, #a3302f 48%, #76164e 100%)",
-      "purpose": "Fondo de la banda de marca. Arranca en naranja profundo, no en #EA6524, para que el texto blanco llegue a AA."
+      "name": "page-glow",
+      "value": "radial-gradient(64rem 46rem at -4% -6%, rgb(255 205 170 / 0.34), transparent 64%), radial-gradient(52rem 44rem at 96% 2%, rgb(250 190 205 / 0.26), transparent 66%), radial-gradient(48rem 40rem at 62% 52%, rgb(255 232 180 / 0.28), transparent 66%), radial-gradient(56rem 46rem at 102% 98%, rgb(220 200 245 / 0.26), transparent 66%), radial-gradient(52rem 42rem at 6% 98%, rgb(255 210 190 / 0.24), transparent 66%), radial-gradient(32rem 30rem at 8% 46%, rgb(225 195 225 / 0.16), transparent 68%)",
+      "purpose": "Mesh pastel del fondo: seis manchas radiales enormes (damasco, rubor, arena, lila, durazno, lila rosado) sobre un casi blanco cálido. Pensado para que el Liquid Glass tenga algo que refractar sin colorear la pantalla. Quieto."
     },
     "shadows": [
       {
-        "name": "band",
-        "value": "0 18px 40px -24px rgb(118 22 78 / 0.7)",
-        "purpose": "Solo la banda de marca."
-      },
-      {
-        "name": "card",
-        "value": "0 8px 24px -18px rgb(42 26 34 / 0.35)",
-        "purpose": "Tarjetas de salida."
-      },
-      {
-        "name": "band-action",
-        "value": "0 6px 16px -8px rgb(42 26 34 / 0.6)",
-        "purpose": "Botón blanco principal dentro de la banda."
+        "name": "glass",
+        "value": "inset 1.5px 1.5px 0 rgb(255 255 255 / .95),inset -1px -1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(255 255 255 / .3),inset 0 0 24px rgb(255 255 255 / .35), 0 0 0 1px rgb(118 22 78 / .07),0 24px 48px -22px rgb(118 22 78 / .32),0 3px 8px -2px rgb(118 22 78 / .08)",
+        "purpose": "Toda superficie de vidrio: canto especular (luz arriba a la izquierda) más sombra tibia y ancha. `glass-flat` usa la sombra chica."
       }
     ],
     "focus": {
-      "value": "outline: 3px solid #ea6524; outline-offset: 2px",
-      "purpose": "Anillo de foco global."
+      "value": "outline: 3px solid #b3420e; outline-offset: 2px",
+      "purpose": "Anillo de foco global, naranja profundo (5:1 sobre el vidrio)."
     },
     "motion": [
       {
@@ -664,7 +624,19 @@
         "name": "2xl",
         "value": "1536px"
       }
-    ]
+    ],
+    "glass": {
+      "background": "rgb(255 255 255 / 0.68)",
+      "backgroundStrong": "rgb(255 255 255 / 0.9)",
+      "backgroundWarm": "rgb(255 244 236 / 0.82)",
+      "blur": "14px",
+      "fallback": "#ffffff sin backdrop-filter",
+      "utilities": [
+        "glass",
+        "glass-flat"
+      ],
+      "floor": "muted-foreground >= 4.5:1 sobre el peor fondo real (medido 6,4:1 en glass, 5,8:1 en la banda); blanco nunca bajo 68% (82% con contenido por debajo)"
+    }
   },
   "components": [
     {
@@ -673,15 +645,15 @@
       "refersTo": "button-primary",
       "description": "Acción principal fuera de la banda. Uno solo por pantalla.",
       "html": "<button class=\"ds-btn-primary\">Guardar pago</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid transparent;border-radius:14px;background:var(--primary,#b3420e);color:var(--primary-foreground,#fff);font:500 16px/1.5 'Work Sans',sans-serif;cursor:pointer;transition:transform .15s}.ds-btn-primary:focus-visible{outline:3px solid var(--ring,#ea6524);outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid transparent;border-radius:14px;background:var(--primary,#b3420e);color:var(--primary-foreground,#fff);font:500 16px/1.5 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:transform .15s}.ds-btn-primary:focus-visible{outline:3px solid var(--primary,#b3420e);outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
     },
     {
       "name": "Botón principal en la banda",
       "kind": "button",
       "refersTo": "button-band-primary",
-      "description": "Acción principal de la pantalla cuando vive dentro de la banda de marca.",
+      "description": "Acción principal cuando vive dentro de la banda de vidrio: el mismo botón primario sólido, tamaño lg.",
       "html": "<div class=\"ds-band-bg\"><a class=\"ds-btn-band-primary\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Nueva reserva</a></div>",
-      "css": ".ds-band-bg{padding:24px;background:linear-gradient(118deg,#c4470f 0%,#a3302f 48%,#76164e 100%);border-radius:24px 72px 24px 24px}.ds-btn-band-primary{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:19.6px;background:#fff;color:#76164e;font:600 17px/1.5 'Work Sans',sans-serif;text-decoration:none;box-shadow:0 6px 16px -8px rgb(42 26 34/.6);transition:transform .15s}.ds-btn-band-primary:hover{transform:translateY(-1px)}.ds-btn-band-primary:focus-visible{outline:3px solid #ea6524;outline-offset:2px}"
+      "css": ".ds-band-bg{padding:24px;background:rgb(255 248 243/.72);box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255/.95),inset -1px -1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.3),inset 0 0 24px rgb(255 255 255/.35),0 0 0 1px rgb(118 22 78/.07),0 24px 48px -22px rgb(118 22 78/.32),0 3px 8px -2px rgb(118 22 78/.08);backdrop-filter:blur(26px) saturate(1.8);border-radius:24px 72px 24px 24px}.ds-btn-band-primary{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;background:#b3420e;color:#fff;font:600 17px/1.5 'Plus Jakarta Sans',sans-serif;text-decoration:none}.ds-btn-band-primary:hover{background:#8f3410}.ds-btn-band-primary:focus-visible{outline:3px solid #b3420e;outline-offset:2px}"
     },
     {
       "name": "Botón fantasma de tarjeta",
@@ -689,7 +661,7 @@
       "refersTo": "button-ghost",
       "description": "Acción dentro de una tarjeta, en naranja profundo.",
       "html": "<a class=\"ds-btn-ghost\" href=\"#\">+ Agregar reserva a esta salida</a>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;color:var(--primary,#b3420e);font:500 16px/1.5 'Work Sans',sans-serif;text-decoration:none;transition:background .15s}.ds-btn-ghost:hover{background:var(--muted,#f1ebe9)}.ds-btn-ghost:focus-visible{outline:3px solid #ea6524;outline-offset:2px}"
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;color:var(--primary,#b3420e);font:500 16px/1.5 'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:background .15s}.ds-btn-ghost:hover{background:var(--muted,#f1ebe9)}.ds-btn-ghost:focus-visible{outline:3px solid #b3420e;outline-offset:2px}"
     },
     {
       "name": "Badges de estado",
@@ -697,7 +669,7 @@
       "refersTo": "status-badge-ok",
       "description": "Rectángulo redondeado para el estado de reserva o de pago; una sola tabla de nombres y tonos.",
       "html": "<span class=\"ds-badge ds-ok\">Pagó todo</span> <span class=\"ds-badge ds-warn\">Por verificar</span> <span class=\"ds-badge ds-danger\">Sin seña</span> <span class=\"ds-badge ds-info\">Señó</span> <span class=\"ds-badge ds-muted\">Cancelada</span>",
-      "css": ".ds-badge{display:inline-flex;align-items:center;height:28px;padding:2px 10px;border-radius:11.2px;font:500 16px/1.5 'Work Sans',sans-serif;white-space:nowrap}.ds-ok{background:#e4f2e6;color:#2f6b3a}.ds-warn{background:#fbf0dc;color:#8a5a12}.ds-danger{background:#fbe5e3;color:#9b2c2c}.ds-info{background:#e3f1f6;color:#1f6f8b}.ds-muted{background:#f1ebe9;color:#6b5560}"
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:28px;padding:2px 10px;border-radius:11.2px;font:500 16px/1.5 'Plus Jakarta Sans',sans-serif;white-space:nowrap}.ds-ok{background:#e4f2e6;color:#2f6b3a}.ds-warn{background:#fbf0dc;color:#8a5a12}.ds-danger{background:#fbe5e3;color:#9b2c2c}.ds-info{background:#e3f1f6;color:#1f6f8b}.ds-muted{background:#f1ebe9;color:#6b5560}"
     },
     {
       "name": "Pastilla de actividad",
@@ -705,23 +677,23 @@
       "refersTo": "activity-pill",
       "description": "Pastilla completa con punto, en el tono estable de la actividad.",
       "html": "<span class=\"ds-activity\" style=\"--fg:#0e6b66;--bg:#dcf2ef\"><i></i>Rafting</span> <span class=\"ds-activity\" style=\"--fg:#3f4ba8;--bg:#e7e9fa\"><i></i>Cabalgata</span>",
-      "css": ".ds-activity{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:var(--bg);color:var(--fg);font:600 17px/1.5 'Work Sans',sans-serif}.ds-activity i{width:10px;height:10px;border-radius:9999px;background:var(--fg)}"
+      "css": ".ds-activity{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:var(--bg);color:var(--fg);font:600 17px/1.5 'Plus Jakarta Sans',sans-serif}.ds-activity i{width:10px;height:10px;border-radius:9999px;background:var(--fg)}"
     },
     {
       "name": "Tarjeta de salida",
       "kind": "card",
       "refersTo": "card",
-      "description": "Firma de la vista del día: actividad, cupo, reservas con plata y acción de agregar.",
+      "description": "Firma de la vista del día, en vidrio sin desenfoque: actividad, cupo, reservas con plata y acción de agregar.",
       "html": "<article class=\"ds-dep\"><header><span class=\"ds-act\"><i></i>Rafting</span><span>10 de 24 lugares</span></header><div class=\"ds-bar\"><div style=\"width:42%\"></div></div><div class=\"ds-row\"><b>Persona de ejemplo</b><span><span class=\"ds-dim\">Debe </span><b class=\"ds-debt\">$ 168.000</b></span></div><div class=\"ds-row\"><b>Otra persona</b><b class=\"ds-paid\">Pagado</b></div></article>",
-      "css": ".ds-dep{background:#fff;border:1px solid #e6dcd8;border-radius:25.2px;box-shadow:0 8px 24px -18px rgb(42 26 34/.35);font:400 16px/1.5 'Work Sans',sans-serif;color:#2a1a22;overflow:hidden}.ds-dep header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-weight:500}.ds-act{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:#dcf2ef;color:#0e6b66;font-weight:600;font-size:17px}.ds-act i{width:10px;height:10px;border-radius:9999px;background:#0e6b66}.ds-bar{margin:12px 20px 0;height:8px;border-radius:9999px;background:#f1ebe9;overflow:hidden}.ds-bar div{height:100%;background:#0e6b66;border-radius:9999px}.ds-row{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #e6dcd8;font-size:17px;font-variant-numeric:tabular-nums}.ds-row:first-of-type{margin-top:12px}.ds-row:hover{background:#fbf7f6}.ds-dim{color:#6b5560}.ds-debt{color:#9b2c2c}.ds-paid{color:#2f6b3a}"
+      "css": ".ds-dep{background:rgb(255 255 255/.76);border-radius:25.2px;box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255/.95),inset -1px -1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.3),inset 0 0 24px rgb(255 255 255/.35),0 0 0 1px rgb(118 22 78/.06),0 12px 26px -16px rgb(118 22 78/.28);font:400 16px/1.5 'Plus Jakarta Sans',sans-serif;color:#2a1a22;overflow:hidden}.ds-dep header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-weight:500}.ds-act{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:9999px;background:#dcf2ef;color:#0e6b66;font-weight:600;font-size:17px}.ds-act i{width:10px;height:10px;border-radius:9999px;background:#0e6b66}.ds-bar{margin:12px 20px 0;height:8px;border-radius:9999px;background:#f1ebe9;overflow:hidden}.ds-bar div{height:100%;background:#0e6b66;border-radius:9999px}.ds-row{display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid #e6dcd8;font-size:17px;font-variant-numeric:tabular-nums}.ds-row:first-of-type{margin-top:12px}.ds-row:hover{background:rgb(251 237 230/.6)}.ds-dim{color:#6b5560}.ds-debt{color:#9b2c2c}.ds-paid{color:#2f6b3a}"
     },
     {
-      "name": "Banda de marca",
+      "name": "Banda del día",
       "kind": "custom",
       "refersTo": "button-band",
-      "description": "Degradé del logo con la esquina superior derecha más redondeada; fecha en Fugaz One y cifras del día.",
+      "description": "Panel de vidrio con velo cálido y la esquina superior derecha más redondeada; fecha en Plus Jakarta Sans bordó y cifras del día.",
       "html": "<section class=\"ds-band\"><h1>Martes, 15 de diciembre</h1><nav><a href=\"#\">Anterior</a><a href=\"#\" aria-current=\"date\">Hoy</a><a href=\"#\">Siguiente</a></nav><dl><div><dt>Salidas</dt><dd>5</dd></div><div><dt>Falta cobrar</dt><dd>$ 412.500</dd></div></dl></section>",
-      "css": ".ds-band{padding:28px;border-radius:24px 72px 24px 24px;background:linear-gradient(118deg,#c4470f 0%,#a3302f 48%,#76164e 100%);color:#fff;box-shadow:0 18px 40px -24px rgb(118 22 78/.7);font:400 16px/1.5 'Work Sans',sans-serif}.ds-band h1{margin:0;font:400 40px/1.25 'Fugaz One','Work Sans',sans-serif}.ds-band nav{display:flex;gap:8px;margin-top:16px}.ds-band nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:19.6px;color:#fff;text-decoration:none;font-weight:500;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35);transition:background .15s}.ds-band nav a:hover{background:rgb(255 255 255/.15)}.ds-band nav a[aria-current=date]{background:#fff;color:#76164e}.ds-band nav a:focus-visible{outline:3px solid #ea6524;outline-offset:2px}.ds-band dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0 0}.ds-band dl div{padding:12px 16px;border-radius:25.2px;background:rgb(42 10 28/.22);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}.ds-band dt{color:rgb(255 255 255/.9)}.ds-band dd{margin:2px 0 0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}"
+      "css": ".ds-band{padding:28px;border-radius:24px 72px 24px 24px;background:rgb(255 248 243/.72);backdrop-filter:blur(26px) saturate(1.8);color:#2a1a22;box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255/.95),inset -1px -1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.3),inset 0 0 24px rgb(255 255 255/.35),0 0 0 1px rgb(118 22 78/.07),0 24px 48px -22px rgb(118 22 78/.32),0 3px 8px -2px rgb(118 22 78/.08);font:400 16px/1.5 'Plus Jakarta Sans',sans-serif}.ds-band h1{margin:0;color:#76164e;font:400 40px/1.25 'Plus Jakarta Sans','Plus Jakarta Sans',sans-serif}.ds-band nav{display:flex;gap:8px;margin-top:16px}.ds-band nav a{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:19.6px;background:rgb(255 255 255/.7);color:#2a1a22;text-decoration:none;font-weight:500;box-shadow:inset 0 0 0 1px rgb(118 22 78/.2);transition:background .15s}.ds-band nav a:hover{background:#fff}.ds-band nav a[aria-current=date]{background:#76164e;color:#fff}.ds-band nav a:focus-visible{outline:3px solid #b3420e;outline-offset:2px}.ds-band dl{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0 0}.ds-band dl div{padding:12px 16px;border-radius:25.2px;background:rgb(255 255 255/.7);box-shadow:inset 0 0 0 1px #fff}.ds-band dt{color:#6b5560}.ds-band dd{margin:2px 0 0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Barra inferior",
@@ -729,23 +701,28 @@
       "refersTo": "nav-bottom-item",
       "description": "Navegación en celular: cuatro destinos, siempre ícono y palabra.",
       "html": "<nav class=\"ds-bottom\"><a href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4\"/></svg>Hoy</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/></svg>Calendario</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9\"/></svg>Guías</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/></svg>Ajustes</a></nav>",
-      "css": ".ds-bottom{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #ece3df;font:500 16px/1.5 'Work Sans',sans-serif}.ds-bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;color:#6b5560;text-decoration:none;transition:color .15s}.ds-bottom a[aria-current=page]{color:#b3420e}.ds-bottom a:focus-visible{outline:3px solid #ea6524;outline-offset:-3px}"
+      "css": ".ds-bottom{border-radius:9999px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);background:rgb(255 255 255/.82);backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255/.95),inset -1px -1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.3),inset 0 0 24px rgb(255 255 255/.35),0 0 0 1px rgb(118 22 78/.07),0 24px 48px -22px rgb(118 22 78/.32),0 3px 8px -2px rgb(118 22 78/.08);font:500 16px/1.5 'Plus Jakarta Sans',sans-serif}.ds-bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;color:#6b5560;text-decoration:none;transition:color .15s}.ds-bottom a[aria-current=page]{color:#b3420e}.ds-bottom a:focus-visible{outline:3px solid #b3420e;outline-offset:-3px}"
     }
   ],
   "narrative": {
     "northStar": "El horario de salidas",
-    "overview": "El panel es la pizarra de la base a primera hora: arriba, una banda con el degradé del logo que dice qué día es y cuánto hay que resolver; abajo, los horarios en columna, cada uno con su hora grande y sus salidas en tarjetas blancas. Todo se lee de un vistazo y con palabras, para gente que no es técnica y que no tiene por qué llamar por teléfono para entender una pantalla.\n\nLa marca aparece en un solo lugar fuerte (la banda) y en acentos chicos (la hora en bordó, el ítem activo del menú, la acción en naranja profundo). El resto es papel cálido, tarjetas blancas de radio generoso y sombras suaves teñidas de bordó. La densidad es cómoda, no de planilla: cuerpo de 16 px como piso, zonas de toque de 44 px, una sola acción principal por pantalla. Rechaza el dashboard genérico de métricas sueltas y gráficos de adorno: cada cifra de la banda responde una pregunta de la mañana.\n\nSolo modo claro: se usa de día, en la oficina. Las variantes `dark:` de shadcn quedan anuladas por diseño.",
+    "overview": "El panel es la pizarra de la base a primera hora: arriba, una banda de vidrio que dice qué día es y cuánto hay que resolver; abajo, los horarios en columna, cada uno con su hora grande y sus salidas en tarjetas de vidrio. Todo se lee de un vistazo y con palabras, para gente que no es técnica y que no tiene por qué llamar por teléfono para entender una pantalla.\n\nEs claro y cálido, con estilo Liquid Glass: un fondo crema con manchas enormes, suaves y quietas de naranja y bordó, y encima superficies de blanco translúcido con desenfoque, borde fino y sombra tibia. La marca no es un bloque saturado sino un tinte de fondo y acentos chicos: el logo, la fecha y la hora en bordó, el ítem activo del menú y la única acción en naranja profundo sólido. La densidad es cómoda, no de planilla: cuerpo de 16 px como piso, zonas de toque de 44 px, una sola acción principal por pantalla. Rechaza el dashboard genérico de métricas sueltas y gráficos de adorno: cada cifra de la banda responde una pregunta de la mañana.\n\nSolo modo claro: se usa de día, en la oficina. Las variantes `dark:` de shadcn quedan anuladas por diseño.",
     "keyCharacteristics": [
-      "Banda de marca con el degradé del logo y la esquina superior derecha más redondeada, eco de la mancha del logo.",
-      "Fugaz One solo como voz de marca: fecha, horas y nombre de la base.",
-      "Work Sans para todo lo demás, con números tabulares en toda cifra.",
+      "Fondo casi blanco con manchas pastel muy suaves y paneles de Liquid Glass (blanco translúcido con desenfoque y saturación, canto especular, destello de lente, sombra tibia) que flotan: menú lateral y barras en cápsulas separadas 12 px del borde.",
+      "Una sola familia sobria, Plus Jakarta Sans: la jerarquía sale del peso.",
+      "Números tabulares en toda cifra.",
       "Color de actividad y color de estado son familias separadas, y además se distinguen por forma.",
       "Contraste AA en todo texto; nada de gris claro sobre blanco."
     ],
     "rules": [
       {
         "name": "The Naranja Profundo Rule",
-        "body": "Con texto blanco encima va `primary` o `band-start`, nunca `brand-orange`. El naranja puro queda para el foco y el logo.",
+        "body": "Con texto blanco encima va `primary`, nunca `brand-orange`. El naranja puro queda para el logo y el brillo de fondo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Glass Floor Rule",
+        "body": "Una sola receta de vidrio (`glass`, `glass-flat`, tokens `--glass-*`): blanco de 68% (76% en tarjetas, 82% con contenido por debajo), blur de 26 px con saturación 180%, canto especular y sombra tibia y ancha. Texto medido en el peor punto del fondo renderizado: muted 6,4:1 en glass, 5,8:1 en la banda; primary 5,3:1. Sin backdrop-filter, o con transparencia reducida, cae a blanco sólido. Nunca vidrio sobre vidrio.",
         "section": "colors"
       },
       {
@@ -754,8 +731,8 @@
         "section": "colors"
       },
       {
-        "name": "The Brand Voice Rule",
-        "body": "Fugaz One solo en la fecha, las horas y el nombre \"Base Cacheuta\". Nunca en botones, títulos de panel, cifras de plata ni texto corrido.",
+        "name": "The One Family Rule",
+        "body": "Una sola familia. El semibold grande queda para la fecha, las horas y el nombre \"Base Cacheuta\".",
         "section": "typography"
       },
       {
@@ -770,7 +747,7 @@
       },
       {
         "name": "The Plum Shadow Rule",
-        "body": "Las sombras son anchas, con spread negativo y teñidas de bordó o tinta ciruela. Sin sombras duras ni desplazadas.",
+        "body": "La sombra es ancha, con spread negativo y teñida de bordó. Sin sombras duras ni desplazadas.",
         "section": "elevation"
       },
       {
@@ -785,7 +762,8 @@
       }
     ],
     "dos": [
-      "Do usar `primary` (#B3420E) o `band-start` (#C4470F) cuando el texto encima es blanco.",
+      "Do usar `primary` (#B3420E) cuando el texto encima es blanco, y mantener el botón primario sólido, nunca de vidrio.",
+      "Do medir el texto sobre el vidrio real (vidrio sobre brillo) y no bajar de 68% de blanco (82% con contenido por debajo).",
       "Do mantener todo texto en 16 px o más, y el texto secundario en `muted-foreground` como lo más claro.",
       "Do dar 44 px como mínimo a toda zona de toque (48 px para la acción principal de la banda).",
       "Do dejar un solo botón primario por pantalla, en la banda o el encabezado.",
@@ -797,12 +775,13 @@
     ],
     "donts": [
       "Don't poner texto blanco sobre el naranja puro #EA6524.",
-      "Don't usar Fugaz One fuera de la fecha, las horas y la marca.",
+      "Don't volver a una segunda familia tipográfica ni a un display informal.",
       "Don't usar un tono de estado para una actividad ni un tono de actividad para un estado.",
       "Don't repetir \"Pagado\" o \"Debe\" con un badge que diga lo mismo.",
       "Don't usar gris claro sobre blanco ni tamaños menores a 16 px.",
       "Don't agregar modo oscuro.",
-      "Don't aclarar el botón primario en hover hasta perder AA con el texto blanco."
+      "Don't aclarar el botón primario en hover hasta perder AA con el texto blanco.",
+      "Don't volver a bloques de degradé saturado, ni usar `backdrop-filter` en cada fila, ni vidrio sobre vidrio."
     ]
   }
 }

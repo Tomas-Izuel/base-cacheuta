@@ -18,7 +18,7 @@ export function UsersView({ users, currentUserId }: { users: AppUser[]; currentU
       {users.length === 0 ? (
         <EmptyState>Todavía no hay usuarios. Para sumar a alguien, tocá Agregar persona.</EmptyState>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        <ul className="glass-flat divide-y divide-border overflow-hidden rounded-2xl">
           {users.map((user) => (
             <UserRow key={user.id} user={user} isSelf={user.id === currentUserId} />
           ))}

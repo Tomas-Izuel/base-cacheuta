@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-/** Marco de las pantallas sin menú: el degradé de la marca de fondo y el formulario en una tarjeta blanca. */
+/** Marco de las pantallas sin menú: el mismo fondo claro del panel y el formulario en una tarjeta de vidrio. */
 export function AuthFrame({
   title,
   description,
@@ -11,8 +11,8 @@ export function AuthFrame({
   children: React.ReactNode;
 }) {
   return (
-    <main className="grid min-h-dvh place-items-center p-4 sm:p-8" style={{ background: "var(--brand-band)" }}>
-      <div className="flex w-full max-w-md flex-col gap-6 rounded-2xl bg-card p-6 shadow-[0_18px_40px_-24px_rgb(118_22_78/0.7)] sm:p-8">
+    <main className="grid min-h-dvh place-items-center p-4 sm:p-8">
+      <div className="flex w-full max-w-md flex-col gap-6 glass rounded-3xl p-6 sm:p-8">
         <Image src="/brand/base-cacheuta.svg" alt="Base Cacheuta" width={88} height={92} priority className="mx-auto" />
         <div>
           <h1 className="text-[1.75rem] leading-tight font-semibold text-balance">{title}</h1>
