@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fugaz_One, Work_Sans } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // Las dos fuentes del sitio de Base: Work Sans para todo, Fugaz One solo para la voz de marca.
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-AR"
       className={`${workSans.variable} ${fugazOne.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

@@ -32,7 +32,7 @@ export function sampleDay(date: string, today: string): DayViewData {
             occupied: 10,
             bookings: [
               { id: 101, holderName: "Lucía Fernández", holderPhone: "261 555-0101", passengers: 4, extras: ["almuerzo"], status: "confirmed", paymentStatus: "paid", balanceCents: 0 },
-              { id: 102, holderName: "Martín Gómez", holderPhone: "261 555-0144", passengers: 6, extras: ["transporte", "termas"], status: "confirmed", paymentStatus: "deposit", balanceCents: 16800000 },
+              { id: 102, holderName: "Martín Gómez", holderPhone: "261 555-0144", passengers: 6, extras: ["transporte", "termas"], status: "confirmed", paymentStatus: "deposit_covered", balanceCents: 16800000 },
             ],
           },
           {
@@ -41,7 +41,7 @@ export function sampleDay(date: string, today: string): DayViewData {
             capacity: 12,
             occupied: 2,
             bookings: [
-              { id: 103, holderName: "Sofía Ramírez", holderPhone: "11 5555-0190", passengers: 2, extras: [], status: "confirmed", paymentStatus: "partial", balanceCents: 2450000 },
+              { id: 103, holderName: "Sofía Ramírez", holderPhone: "11 5555-0190", passengers: 2, extras: [], status: "confirmed", paymentStatus: "deposit_partial", balanceCents: 2450000 },
             ],
           },
         ],
@@ -71,8 +71,8 @@ export function sampleDay(date: string, today: string): DayViewData {
             capacity: 24,
             occupied: 26,
             bookings: [
-              { id: 109, holderName: "Valeria Quiroga", holderPhone: "261 555-0163", passengers: 20, extras: ["almuerzo"], status: "confirmed", paymentStatus: "deposit", balanceCents: 0 },
-              { id: 110, holderName: "Diego Sosa", holderPhone: "261 555-0108", passengers: 6, extras: [], status: "confirmed", paymentStatus: "deposit", balanceCents: 10800000 },
+              { id: 109, holderName: "Valeria Quiroga", holderPhone: "261 555-0163", passengers: 20, extras: ["almuerzo"], status: "confirmed", paymentStatus: "deposit_covered", balanceCents: 0 },
+              { id: 110, holderName: "Diego Sosa", holderPhone: "261 555-0108", passengers: 6, extras: [], status: "confirmed", paymentStatus: "deposit_covered", balanceCents: 10800000 },
             ],
           },
         ],

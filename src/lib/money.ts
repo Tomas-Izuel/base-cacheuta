@@ -1,4 +1,4 @@
-// Plata en centavos enteros. Esto solo formatea; T4 suma conversión de texto, seña y descuento.
+// Plata en centavos enteros, nunca float. Las fórmulas espejan las de SQL (00-architecture.md 7.4).
 const whole = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
@@ -14,4 +14,22 @@ const withCents = new Intl.NumberFormat("es-AR", {
 /** 1250000 → "$ 12.500". Muestra centavos solo si los hay. */
 export function formatMoney(cents: number): string {
   return (cents % 100 === 0 ? whole : withCents).format(cents / 100);
+}
+
+/** "12.500" o "$ 12.500,50" → centavos. Punto de miles, coma decimal. null si no se entiende. */
+export function parseMoneyCents(text: string): number | null {
+  // Puntos solo como separador de miles bien puesto: "28000.00" o "1.5" no se adivinan, se rechazan.
+  const match = /^(\d{1,3}(?:\.\d{3}){0,3}|\d{1,12})(?:,(\d{1,2}))?$/.exec(text.replace(/[$\s]/g, ""));
+  if (!match) return null;
+  return Number(match[1].replaceAll(".", "")) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+}
+
+/** Descuento de un pago, redondeado al centavo con la mitad hacia arriba. */
+export function discountCents(coveredCents: number, percent: number): number {
+  return Math.floor((coveredCents * percent + 50) / 100);
+}
+
+/** Seña: 30% del total, redondeada igual que el descuento. */
+export function depositCents(totalCents: number): number {
+  return Math.floor((totalCents * 30 + 50) / 100);
 }

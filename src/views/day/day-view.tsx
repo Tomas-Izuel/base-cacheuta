@@ -4,12 +4,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { addDays, formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { Money } from "@/views/shared/money";
-import {
-  BookingStatusBadge,
-  PaymentStatusBadge,
-  type BookingStatus,
-  type PaymentStatus,
-} from "@/views/shared/status-badge";
+import type { EffectiveBookingStatus, PaymentStatus } from "@/models/types";
+import { BookingStatusBadge, PaymentStatusBadge } from "@/views/shared/status-badge";
 
 export type DayBooking = {
   id: number;
@@ -17,7 +13,7 @@ export type DayBooking = {
   holderPhone: string;
   passengers: number;
   extras: string[];
-  status: BookingStatus;
+  status: EffectiveBookingStatus;
   paymentStatus: PaymentStatus;
   balanceCents: number;
 };

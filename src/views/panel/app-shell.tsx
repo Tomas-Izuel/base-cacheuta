@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { NavLinks } from "./nav-links";
+import { SignOutButton } from "./sign-out-button";
 
 /**
  * Marco del panel: menú lateral claro en escritorio y barra inferior en celular.
- * `user` llega desde el layout; T6 lo conecta a la sesión dentro de su propio Suspense.
+ * `userName` llega ya envuelto en su propio Suspense desde el layout, así el marco no espera a la sesión.
  */
-export function AppShell({ user, children }: { user: { name: string }; children: React.ReactNode }) {
+export function AppShell({ userName, children }: { userName: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_1fr]">
       <aside className="hidden border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-4 lg:py-6">
@@ -23,14 +24,15 @@ export function AppShell({ user, children }: { user: { name: string }; children:
           <NavLinks variant="side" />
         </nav>
         <div className="mt-auto border-t border-sidebar-border pt-4">
-          <p className="px-2 font-medium">{user.name}</p>
-          <button
-            type="button"
-            className="mt-1 flex h-11 w-full items-center gap-3 rounded-xl px-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+          <div className="truncate px-2 font-medium">{userName}</div>
+          <Link
+            href="/cambiar-contrasena"
+            className="mt-1 flex h-11 items-center gap-3 rounded-xl px-2 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <LogOut className="size-5" aria-hidden />
-            Salir
-          </button>
+            <KeyRound className="size-5" aria-hidden />
+            Cambiar contraseña
+          </Link>
+          <SignOutButton className="w-full text-muted-foreground hover:text-foreground" />
         </div>
       </aside>
 
@@ -38,14 +40,8 @@ export function AppShell({ user, children }: { user: { name: string }; children:
         <Link href="/" aria-label="Base Cacheuta, ir a hoy" className="-ml-1.5 flex size-11 items-center justify-center rounded-xl">
           <Image src="/brand/base-cacheuta.svg" alt="" width={34} height={36} />
         </Link>
-        <span className="ml-auto min-w-0 truncate text-muted-foreground">{user.name}</span>
-        <button
-          type="button"
-          className="flex h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-muted"
-        >
-          <LogOut className="size-5" aria-hidden />
-          Salir
-        </button>
+        <div className="ml-auto min-w-0 truncate text-muted-foreground">{userName}</div>
+        <SignOutButton className="gap-2 px-3" />
       </header>
 
       <main className="min-w-0 pb-24 lg:pb-0">{children}</main>

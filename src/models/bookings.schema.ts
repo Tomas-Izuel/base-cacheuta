@@ -1,0 +1,46 @@
+import { z } from "zod";
+import {
+  calendarDate,
+  clockTime,
+  optionalEmail,
+  optionalText,
+  phone,
+  requiredText,
+  selectedId,
+  wholeNumber,
+} from "./fields.schema";
+
+export const bookingSchema = z
+  .object({
+    activityId: selectedId("Elegí la actividad."),
+    date: calendarDate("Elegí el día de la salida."),
+    startTime: clockTime,
+    holderName: requiredText("Ingresá el nombre de quien reserva."),
+    holderPhone: phone,
+    holderEmail: optionalEmail,
+    passengers: wholeNumber("Ingresá cuántas personas van, de 1 en adelante."),
+    extras: z.array(
+      z.object({
+        extraId: selectedId("Elegí el adicional."),
+        quantity: wholeNumber("Ingresá para cuántas personas es el adicional, de 1 en adelante."),
+      }),
+    ),
+    notes: optionalText(),
+  })
+  .superRefine((v, ctx) => {
+    v.extras.forEach((extra, i) => {
+      if (extra.quantity > v.passengers) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["extras", i, "quantity"],
+          message: `No puede ser para más personas que las que van (${v.passengers}).`,
+        });
+      }
+    });
+  });
+
+/** El motivo de cancelar es opcional (T12). */
+export const cancelBookingSchema = z.object({ reason: optionalText(300) });
+
+export type BookingInput = z.input<typeof bookingSchema>;
+export type CancelBookingInput = z.input<typeof cancelBookingSchema>;

@@ -1,0 +1,46 @@
+// Errores de dominio. Las RPC levantan `raise exception '<código>'` (SQLSTATE P0001) con un JSON
+// opcional en `detail`; acá se traducen a un texto en español que dice qué pasó y qué hacer.
+
+const MESSAGES = {
+  not_authorized: "No tenés permiso para hacer esto.",
+  activity_inactive: "Esa actividad está desactivada. Activala en Ajustes o elegí otra.",
+  invalid_extra: "Uno de los adicionales está desactivado o la cantidad no corresponde. Revisalos.",
+  capacity_exceeded: "La salida no tiene lugar para esa cantidad de pasajeros.",
+  invalid_transition: "La reserva ya no está en un estado que permita este cambio. Recargá la página.",
+  booking_cancelled: "La reserva está cancelada: no se le pueden cargar pagos.",
+  exceeds_balance: "El monto supera lo que falta pagar.",
+  payment_already_voided: "Ese pago ya estaba anulado.",
+  account_required: "Con transferencia hay que elegir la cuenta a la que llegó. En efectivo, ninguna.",
+  future_payment_date: "La fecha del pago no puede ser posterior a hoy.",
+  guide_inactive: "Ese guía está desactivado. Reactivalo en Ajustes para cargarle bajadas.",
+  rate_not_set: "Esa actividad no tiene tarifa de guía. Cargala en Ajustes, actividades.",
+  count_closed: "Ese conteo ya se pagó. Para corregirlo, anulá el pago.",
+  nothing_to_pay: "Ese guía no tiene bajadas pendientes hasta esa fecha.",
+  amount_changed: "Se cargaron bajadas nuevas mientras tanto. Revisá el monto y volvé a pagar.",
+} as const;
+
+export type DomainErrorCode = keyof typeof MESSAGES;
+
+export class DomainError extends Error {
+  constructor(
+    readonly code: DomainErrorCode,
+    readonly detail?: unknown,
+  ) {
+    super(MESSAGES[code]);
+    this.name = "DomainError";
+  }
+}
+
+/** Error de PostgREST de una RPC → DomainError si es uno de los códigos conocidos; si no, null. */
+export function toDomainError(error: { code?: string; message: string; details?: string | null }): DomainError | null {
+  if (error.code !== "P0001" || !(error.message in MESSAGES)) return null;
+  let detail: unknown;
+  try {
+    detail = error.details ? JSON.parse(error.details) : undefined;
+  } catch {
+    detail = error.details;
+  }
+  return new DomainError(error.message as DomainErrorCode, detail);
+}
+
+export const GENERIC_ERROR_MESSAGE = "No se pudo guardar. Probá de nuevo; si sigue pasando, avisá a quien administra el sistema.";

@@ -1,5 +1,5 @@
 // Fechas de calendario como "YYYY-MM-DD" en hora argentina. Vercel corre en UTC: nunca usar
-// la fecha local del servidor. T4 suma meses y formatos de hora.
+// la fecha local del servidor.
 const TZ = "America/Argentina/Buenos_Aires";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -33,4 +33,23 @@ export function formatDayLong(date: string): string {
     day: "numeric",
     month: "long",
   }).format(toUtcNoon(date));
+}
+
+/** "2026-12" + 1 → "2027-01". Para navegar el calendario por mes. */
+export function addMonths(month: string, months: number): string {
+  const d = toUtcNoon(`${month}-01`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 7);
+}
+
+/** "diciembre de 2026" */
+export function formatMonth(month: string): string {
+  return new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", month: "long", year: "numeric" }).format(
+    toUtcNoon(`${month}-01`),
+  );
+}
+
+/** "14:30:00" (time de Postgres) → "14:30" */
+export function formatTime(time: string): string {
+  return time.slice(0, 5);
 }
