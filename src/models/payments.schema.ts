@@ -14,7 +14,8 @@ export const paymentSchema = z
     accountId: z.coerce.number("Elegí la cuenta de la lista.").int("Elegí la cuenta de la lista.").nonnegative("Elegí la cuenta de la lista."),
     covered: positiveMoney("Ingresá cuánto cubre este pago."),
     hasDiscount: z.boolean(),
-    discountPercent: z.coerce.number("Escribí el descuento como un número de 1 a 100.").int("El descuento es un número entero, sin coma."),
+    /** Se valida solo si hay descuento: un valor viejo en el campo oculto no traba el guardado. */
+    discountPercent: z.union([z.string(), z.number()]),
     receipt: z
       .instanceof(File)
       .refine((f) => f.size <= RECEIPT_MAX_BYTES, "El comprobante pesa más de 3 MB. Mandá una foto más liviana o un PDF.")
@@ -29,14 +30,16 @@ export const paymentSchema = z
     if (v.method === "transfer" && !v.accountId) {
       ctx.addIssue({ code: "custom", path: ["accountId"], message: "Elegí la cuenta a la que llegó la transferencia." });
     }
-    if (v.hasDiscount && (v.discountPercent < 1 || v.discountPercent > 100)) {
-      ctx.addIssue({ code: "custom", path: ["discountPercent"], message: "El descuento va de 1 a 100 por ciento." });
+    const percent = Number(v.discountPercent);
+    if (v.hasDiscount && (!Number.isInteger(percent) || percent < 1 || percent > 100)) {
+      ctx.addIssue({ code: "custom", path: ["discountPercent"], message: "Escribí el descuento como un número entero de 1 a 100, sin coma." });
     }
   })
   .transform((v) => ({
     ...v,
-    accountId: v.method === "transfer" ? v.accountId : null,
-    discountPercent: v.hasDiscount ? v.discountPercent : 0,
+    // Efectivo no tiene cuenta; con tarjeta es opcional (0 = ninguna).
+    accountId: v.method === "cash" ? null : v.accountId || null,
+    discountPercent: v.hasDiscount ? Number(v.discountPercent) : 0,
   }));
 
 export const voidPaymentSchema = z.object({ reason });

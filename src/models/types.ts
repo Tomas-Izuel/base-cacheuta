@@ -88,6 +88,7 @@ export type Payment = {
   createdByName: string | null;
   voidedAt: string | null;
   voidReason: string | null;
+  voidedByName: string | null;
 };
 
 export type BookingDetail = BookingSummary & {
@@ -146,6 +147,8 @@ export type GuideCount = {
   activityName: string;
   runs: number;
   unitRateCents: number;
+  /** runs × tarifa, calculado por la base. */
+  subtotalCents: number;
   /** null = pendiente (se puede corregir o quitar); con valor = cerrado por ese pago. */
   guidePaymentId: number | null;
 };
@@ -162,6 +165,8 @@ export type GuidePayment = {
   voidedAt: string | null;
   voidReason: string | null;
 };
+
+export type GuidePaymentRow = GuidePayment & { createdByName: string | null; voidedByName: string | null };
 
 /** Lo pendiente de un guía hasta la fecha elegida (`guide_settlement`). */
 export type GuideSettlement = {

@@ -24,6 +24,7 @@ export function ConfirmDialog({
   confirmLabel,
   pending,
   onConfirm,
+  destructive,
   children,
 }: {
   open: boolean;
@@ -33,6 +34,8 @@ export function ConfirmDialog({
   confirmLabel: string;
   pending: boolean;
   onConfirm: () => void;
+  /** Cancelar o anular: el botón de confirmar va en rojo en vez de naranja. */
+  destructive?: boolean;
   /** Para agregar campos, por ejemplo el motivo. */
   children?: ReactNode;
 }) {
@@ -46,7 +49,12 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Volver</AlertDialogCancel>
-          <SubmitButton pending={pending} pendingLabel="Un momento…" onClick={onConfirm}>
+          <SubmitButton
+            variant={destructive ? "destructive" : "default"}
+            pending={pending}
+            pendingLabel="Un momento…"
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </SubmitButton>
         </AlertDialogFooter>

@@ -69,7 +69,9 @@ export const calendarDate = (empty: string) =>
   z
     .string()
     .min(1, empty)
-    .refine(isCalendarDate, "Elegí una fecha válida del calendario.");
+    .refine(isCalendarDate, "Elegí una fecha válida del calendario.")
+    // Un año mal tipeado (0026, 2062) daría una fecha que nadie ve en el día ni en el calendario.
+    .refine((d) => Math.abs(Number(d.slice(0, 4)) - Number(todayInArgentina().slice(0, 4))) <= 2, "Revisá el año de la fecha.");
 
 export const pastOrTodayDate = (empty: string, future: string) =>
   calendarDate(empty).refine((d) => d <= todayInArgentina(), future);

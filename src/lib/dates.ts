@@ -25,13 +25,16 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "martes, 15 de diciembre" */
+/** "martes, 15 de diciembre" (o "…de 2027" si no es este año) */
 export function formatDayLong(date: string): string {
+  // El año se muestra solo si no es el actual, así un año mal cargado salta a la vista.
+  const otherYear = date.slice(0, 4) !== todayInArgentina().slice(0, 4);
   return new Intl.DateTimeFormat("es-AR", {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
     month: "long",
+    ...(otherYear && { year: "numeric" }),
   }).format(toUtcNoon(date));
 }
 

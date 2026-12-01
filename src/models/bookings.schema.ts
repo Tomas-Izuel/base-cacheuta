@@ -18,7 +18,7 @@ export const bookingSchema = z
     holderName: requiredText("Ingresá el nombre de quien reserva."),
     holderPhone: phone,
     holderEmail: optionalEmail,
-    passengers: wholeNumber("Ingresá cuántas personas van, de 1 en adelante."),
+    passengers: wholeNumber("Ingresá cuántas personas van, de 1 en adelante.").max(999, "Revisá la cantidad: no pueden ser más de 999 personas."),
     extras: z.array(
       z.object({
         extraId: selectedId("Elegí el adicional."),

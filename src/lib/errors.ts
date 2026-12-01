@@ -12,9 +12,10 @@ const MESSAGES = {
   payment_already_voided: "Ese pago ya estaba anulado.",
   account_required: "Con transferencia hay que elegir la cuenta a la que llegó. En efectivo, ninguna.",
   future_payment_date: "La fecha del pago no puede ser posterior a hoy.",
-  guide_inactive: "Ese guía está desactivado. Reactivalo en Ajustes para cargarle bajadas.",
-  rate_not_set: "Esa actividad no tiene tarifa de guía. Cargala en Ajustes, actividades.",
-  count_closed: "Ese conteo ya se pagó. Para corregirlo, anulá el pago.",
+  future_date: "La fecha no puede ser posterior a hoy.",
+  guide_inactive: "Ese guía está desactivado. Activalo en Ajustes, Guías.",
+  rate_not_set: "Esa actividad no tiene cargado el pago al guía. Cargalo en Ajustes, Actividades.",
+  count_closed: "Ese conteo ya está pagado. Para corregirlo, anulá el pago.",
   nothing_to_pay: "Ese guía no tiene bajadas pendientes hasta esa fecha.",
   amount_changed: "Se cargaron bajadas nuevas mientras tanto. Revisá el monto y volvé a pagar.",
 } as const;
