@@ -23,7 +23,7 @@ export const guideCountSchema = z.object({
   guideId: selectedId("Elegí el guía."),
   workDate: pastOrTodayDate("Elegí el día.", "No se pueden cargar bajadas de un día que todavía no pasó."),
   activityId: selectedId("Elegí la actividad."),
-  runs: wholeNumber("Ingresá cuántas bajadas hizo, de 1 en adelante."),
+  runs: wholeNumber("Ingresá cuántas bajadas hizo, de 1 en adelante.").max(50, "Revisá la cantidad: no pueden ser más de 50 bajadas en un renglón."),
 });
 
 export const payGuideSchema = z.object({
@@ -32,7 +32,7 @@ export const payGuideSchema = z.object({
   paidOn: pastOrTodayDate("Elegí el día del pago.", "La fecha del pago no puede ser posterior a hoy."),
   method: z.enum(["cash", "transfer"], "Elegí si se pagó en efectivo o por transferencia."),
   /** El monto que vio la pantalla; la base lo compara con la suma real (`amount_changed`). */
-  expectedCents: z.number().int().positive(),
+  expectedCents: z.number("Recargá la página y volvé a pagar.").int("Recargá la página y volvé a pagar.").positive("Ese guía no tiene nada pendiente."),
   notes: optionalText(),
 });
 

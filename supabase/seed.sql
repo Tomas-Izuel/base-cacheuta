@@ -51,3 +51,8 @@ cross join (values ('12:00'), ('14:30'), ('17:00')) as t (start_time)
 where s.name = 'Verano 2026-27' and a.name in ('Rafting', 'Cabalgata');
 
 insert into public.accounts (label, holder_name, alias) values ('Banco de ejemplo', 'Titular de ejemplo', 'base.ejemplo.local');
+
+-- Guías de ejemplo (ficticios).
+insert into public.guides (full_name, phone) values
+  ('Guía Ejemplo Uno', '2615550201'),
+  ('Guía Ejemplo Dos', '2615550202');
