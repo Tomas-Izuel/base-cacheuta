@@ -457,6 +457,9 @@ isOneToOne: false
 "calendar_range":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
+"create_app_user":
+{ Args: { "p_created_by": string,"p_email": string,"p_full_name": string,"p_guide_id"?: number,"p_guide_phone"?: string,"p_id": string,"p_role": string }; Returns: undefined
+                           },
 "create_booking":
 { Args: { "p_activity_id": number,"p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_start_time": string }; Returns: number
                            },

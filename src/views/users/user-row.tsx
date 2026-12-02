@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import type { UserWithGuide } from "@/controllers/users.controller";
 import { resetPassword, setUserActive } from "@/controllers/users.actions";
-import type { AppUser } from "@/models/types";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/models/users.schema";
 import { ActiveSwitch } from "@/views/shared/active-switch";
@@ -13,7 +13,7 @@ import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { FormAlert } from "@/views/shared/form-alert";
 import { TemporaryPasswordDialog } from "./temporary-password-dialog";
 
-export function UserRow({ user, isSelf }: { user: AppUser; isSelf: boolean }) {
+export function UserRow({ user, isSelf }: { user: UserWithGuide; isSelf: boolean }) {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +36,7 @@ export function UserRow({ user, isSelf }: { user: AppUser; isSelf: boolean }) {
           {user.fullName}
         </p>
         <p className="break-all text-muted-foreground">{user.email}</p>
+        {user.guideName && <p className="text-muted-foreground">Guía: {user.guideName}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
           {isSelf && <Badge variant="info">Sos vos</Badge>}

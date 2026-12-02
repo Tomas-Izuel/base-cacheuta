@@ -131,6 +131,8 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
   elegida (el día de pago varía: sábados, o miércoles/jueves en temporada alta). Al pagar se
   registra fecha y medio (efectivo o transferencia) y esos conteos quedan cerrados. Un pago a
   un guía se anula con motivo, nunca se borra.
+- **Usuario de un guía**: un usuario de rol Guía se crea vinculado a un guía, uno ya cargado o uno nuevo con su
+  nombre y teléfono. Al Jefe de guías se le ofrece lo mismo, opcional. El vínculo se edita en Ajustes → Guías.
 - El esquema deja lugar para **asignar guías a cada salida** más adelante (módulo del jefe de
   guías); hoy no se construye.
 - En la entrega 2, el pago a un guía cuenta como egreso de sueldos.

@@ -6,12 +6,15 @@ import type { Tables } from "@/lib/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppUser, Role } from "./types";
+import type { GuideLink } from "./users.schema";
 
 const COLUMNS = "id, email, full_name, role, must_change_password, active, created_at";
 // Un ban de 100 años: Auth no tiene "baneado para siempre".
 const BAN_FOREVER = "876000h";
 // Hoy hay un puñado de usuarios; el tope evita que PostgREST trunque en silencio.
 const LIST_LIMIT = 200;
+
+export type UserWithGuide = AppUser & { guideName: string | null };
 
 type AppUserRow = Omit<Tables<"app_users">, "created_by">;
 
@@ -33,21 +36,33 @@ export async function findAppUser(id: string): Promise<AppUser | null> {
   return data ? toAppUser(data) : null;
 }
 
-export async function listAppUsers(): Promise<AppUser[]> {
+/** Con el nombre del guía vinculado (hay tres FK de guides a app_users: se nombra `guides_user_id_fkey`). */
+export async function listAppUsers(): Promise<UserWithGuide[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("app_users")
-    .select(COLUMNS)
+    .select(`${COLUMNS}, guides!guides_user_id_fkey(full_name)`)
     .order("full_name")
     .order("id")
     .limit(LIST_LIMIT);
   if (error) throw error;
-  return data.map(toAppUser);
+  return data.map((row) => ({ ...toAppUser(row), guideName: row.guides?.full_name ?? null }));
 }
 
-type NewUser = { email: string; fullName: string; role: Role; temporaryPassword: string; createdBy: string };
+type NewUser = {
+  email: string;
+  fullName: string;
+  role: Role;
+  temporaryPassword: string;
+  createdBy: string;
+  guide?: GuideLink;
+};
 
-/** Alta: usuario de Auth con mail confirmado + fila de app_users. Devuelve 'email_taken' si el mail ya existe. */
+/**
+ * Alta: usuario de Auth con mail confirmado + la RPC `create_app_user` (fila de app_users y, si hay `guide`,
+ * el vínculo o el guía nuevo, en una transacción). Devuelve 'email_taken' si el mail ya existe. Si la RPC
+ * falla se borra el usuario de Auth y el error se relanza (`guide_not_linkable` llega como DomainError).
+ */
 export async function createAppUser(input: NewUser): Promise<"created" | "email_taken"> {
   const admin = createAdminClient();
 
@@ -61,13 +76,14 @@ export async function createAppUser(input: NewUser): Promise<"created" | "email_
     throw error;
   }
 
-  const { error: insertError } = await admin.from("app_users").insert({
-    id: data.user.id,
-    email: input.email,
-    full_name: input.fullName,
-    role: input.role,
-    must_change_password: true,
-    created_by: input.createdBy,
+  const { error: insertError } = await admin.rpc("create_app_user", {
+    p_id: data.user.id,
+    p_email: input.email,
+    p_full_name: input.fullName,
+    p_role: input.role,
+    p_created_by: input.createdBy,
+    p_guide_id: input.guide?.mode === "existing" ? input.guide.guideId : undefined,
+    p_guide_phone: input.guide?.mode === "new" ? input.guide.phone : undefined,
   });
   if (insertError) {
     // Compensación: sin fila en app_users el usuario de Auth quedaría huérfano.

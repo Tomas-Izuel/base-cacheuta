@@ -19,6 +19,8 @@ const MESSAGES = {
   count_closed: "Esas bajadas ya están pagadas: no pueden ser menos. Para corregirlas, anulá el pago en Liquidación.",
   nothing_to_pay: "Ese guía no tiene bajadas pendientes hasta esa fecha.",
   amount_changed: "Se cargaron bajadas nuevas mientras tanto. Revisá el monto y volvé a pagar.",
+  guide_not_linkable: "Ese guía ya tiene usuario o está desactivado. Elegí otro.",
+  user_not_linkable: "Elegí un usuario activo con rol guía o jefe de guías.",
   // Solo los ve el historial de la tarea programada de feriados; la oficina no importa a mano.
   holidays_unavailable: "La fuente de feriados no respondió; la tarea del mes que viene vuelve a intentar.",
   holidays_not_published: "Todavía no están publicados los feriados de ese año.",

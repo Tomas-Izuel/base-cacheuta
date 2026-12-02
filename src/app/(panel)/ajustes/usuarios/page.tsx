@@ -6,6 +6,6 @@ export const metadata = { title: "Usuarios" };
 
 export default async function UsersPage() {
   const me = await requireRole("admin");
-  const users = await listUsers();
-  return <UsersView users={users} currentUserId={me.id} />;
+  const { users, linkableGuides } = await listUsers();
+  return <UsersView users={users} linkableGuides={linkableGuides} currentUserId={me.id} />;
 }

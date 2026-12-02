@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { DomainError } from "@/lib/errors";
 import * as guides from "@/models/guides.model";
 import {
   guideDayCountsSchema,
@@ -21,11 +22,11 @@ import { requireRole } from "./session.controller";
 const idSchema = z.number().int().positive();
 
 const USER_TAKEN = "Ese usuario ya está vinculado a otro guía";
-const USER_NOT_LINKABLE = "Elegí un usuario activo con rol guía o jefe de guías.";
 
 // Errores de dominio de las RPC que la pantalla muestra debajo de un campo.
 const FIELD_OF_CODE: Record<string, string> = {
   future_payment_date: "paidOn",
+  user_not_linkable: "userId",
 };
 
 const notFound = (what: string): ActionResult<never> => ({ ok: false, message: `No encontramos ${what}. Recargá la página.` });
@@ -51,7 +52,7 @@ export async function saveGuide(input: GuideInput, id?: number): Promise<ActionR
     const user = await findAppUser(parsed.data.userId).catch((err) => err as Error);
     if (user instanceof Error) return failure(user, context);
     if (!user || !user.active || (user.role !== "guide" && user.role !== "guide_lead")) {
-      return fieldError("userId", USER_NOT_LINKABLE);
+      return fieldError("userId", new DomainError("user_not_linkable").message);
     }
   }
 
@@ -61,7 +62,7 @@ export async function saveGuide(input: GuideInput, id?: number): Promise<ActionR
   } catch (err) {
     const e = err as { code?: string; message?: string };
     if (e?.code === "23505" && e.message?.includes('"guides_user_id_key"')) return fieldError("userId", USER_TAKEN);
-    return failure(err, context);
+    return rpcFailure(err, context);
   }
   if (savedId === null) return notFound("ese guía");
   refresh();

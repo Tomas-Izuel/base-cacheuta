@@ -33,7 +33,12 @@ export async function createUser(input: CreateUserInput): Promise<ActionResult<{
       return { ok: false, message, fieldErrors: { email: [message] } };
     }
   } catch (err) {
-    return failure(err, { action: "createUser", actorId: me.id });
+    const guideId = "guide" in parsed.data && parsed.data.guide.mode === "existing" ? parsed.data.guide.guideId : undefined;
+    const result = failure(err, { action: "createUser", actorId: me.id, guideId });
+    // Alguien tomó o desactivó ese guía entre que se abrió el diálogo y se guardó.
+    return !result.ok && result.code === "guide_not_linkable"
+      ? { ...result, fieldErrors: { "guide.guideId": [result.message] } }
+      : result;
   }
 
   refresh();
