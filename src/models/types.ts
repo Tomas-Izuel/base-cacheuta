@@ -121,13 +121,26 @@ export type DaySlot = {
   departureId: number | null;
   capacity: number;
   occupied: number;
+  /** Lo que falta cobrar de las reservas vigentes de la salida, sumado por la base. */
+  owedCents: number;
   bookings: DayBooking[];
 };
 
-export type DaySchedule = { date: string; slots: DaySlot[] };
+export type DaySchedule = {
+  date: string;
+  /** Personas y salidas que ocupan cupo en el día (incluye "no se presentó"), sumadas por la base. */
+  occupied: number;
+  departures: number;
+  /** Personas por horario (solo los horarios con reservas vigentes). */
+  times: { startTime: string; occupied: number }[];
+  slots: DaySlot[];
+};
 
 export type CalendarDay = {
   date: string;
+  /** Reservas vigentes y personas del día, sumadas por la base. */
+  bookings: number;
+  occupied: number;
   activities: { activityId: number; activityName: string; occupied: number; bookings: number }[];
 };
 

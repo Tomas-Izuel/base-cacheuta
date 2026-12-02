@@ -8,6 +8,11 @@ export function todayInArgentina(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 }
 
+/** Hora actual en Argentina, "HH:MM" (24 h). Para la línea de "ahora" de la agenda. */
+export function nowTimeInArgentina(): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+}
+
 /** Fecha de calendario a mediodía UTC, para que ningún huso la corra de día. */
 function toUtcNoon(date: string): Date {
   return new Date(`${date}T12:00:00Z`);

@@ -14,7 +14,7 @@ const ITEMS = [
   { href: "/ajustes/usuarios", label: "Usuarios" },
 ] as const;
 
-/** Pestañas de Ajustes. Ocupan una fila que se desliza en celular, así el menú de abajo se queda en cuatro. */
+/** Pestañas de Ajustes. Ocupan una fila que se desliza en celular, así no se amontonan. */
 export function SettingsNav() {
   const pathname = usePathname();
 
@@ -28,6 +28,8 @@ export function SettingsNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
+                // En celular la fila se desliza: que la pestaña elegida quede a la vista.
+                ref={active ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
                 className={cn(
                   "flex h-11 items-center rounded-xl px-4 font-medium whitespace-nowrap transition-colors hover:bg-muted",
                   active && "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent",

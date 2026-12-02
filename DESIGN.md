@@ -2,65 +2,94 @@
 name: Base Cacheuta
 description: Panel de reservas, cobros y guías de una base de turismo aventura en Cacheuta, Mendoza.
 colors:
-  brand-orange: "#ea6524"
-  brand-plum: "#76164e"
-  primary: "#b3420e"
+  ink: "#1f2328"
+  chrome: "#f4f5f7"
+  line: "#ecedef"
+  background: "#ffffff"
+  primary: "#c4470f"
+  primary-hover: "#a83a0b"
   primary-foreground: "#ffffff"
-  accent: "#fbede6"
-  accent-foreground: "#8f3410"
-  background: "#fdf9f5"
-  card: "#ffffff"
-  foreground: "#2a1a22"
-  muted: "#f1ebe9"
-  muted-foreground: "#6b5560"
-  secondary: "#f3e9e6"
-  border: "#e6dcd8"
-  sidebar-border: "#ece3df"
-  input: "#8f7c83"
+  muted-foreground: "#5b616b"
+  border: "#dfe1e5"
+  input: "#7a808a"
+  sidebar-accent: "#e7e9ed"
+  sidebar-border: "#e3e5e9"
   destructive: "#b42318"
-  ok: "#2f6b3a"
-  ok-soft: "#e4f2e6"
+  ok: "#17653a"
+  ok-soft: "#dff3e6"
   warn: "#8a5a12"
-  warn-soft: "#fbf0dc"
-  danger: "#9b2c2c"
-  danger-soft: "#fbe5e3"
-  info: "#1f6f8b"
-  info-soft: "#e3f1f6"
-  activity-teal: "#0e6b66"
-  activity-teal-soft: "#dcf2ef"
-  activity-indigo: "#3f4ba8"
-  activity-indigo-soft: "#e7e9fa"
-  activity-violet: "#6b3fa0"
-  activity-violet-soft: "#efe8f8"
-  activity-earth: "#5c4a3d"
-  activity-earth-soft: "#ece6e0"
-  activity-olive: "#5b6611"
-  activity-olive-soft: "#eef1d6"
-  activity-slate: "#3e5566"
-  activity-slate-soft: "#e6ecf0"
+  warn-soft: "#fcf0d6"
+  danger: "#b42318"
+  danger-soft: "#fde8e6"
+  info: "#1d5a8c"
+  info-soft: "#e0eefa"
+  activity-lilac: "#4b3a9a"
+  activity-lilac-soft: "#e9e4fb"
+  activity-lilac-dot: "#7c5ce0"
+  activity-mint: "#14634a"
+  activity-mint-soft: "#d8f3e6"
+  activity-mint-dot: "#2db784"
+  activity-sky: "#1d5a8c"
+  activity-sky-soft: "#d9ecfa"
+  activity-sky-dot: "#3b9ae1"
+  activity-peach: "#8a3f12"
+  activity-peach-soft: "#fde6d6"
+  activity-peach-dot: "#f08a4b"
+  activity-sun: "#6b5200"
+  activity-sun-soft: "#fbf0c6"
+  activity-sun-dot: "#e0b400"
+  activity-rose: "#922b52"
+  activity-rose-soft: "#fadde6"
+  activity-rose-dot: "#e0527f"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans, sans-serif"
-    fontSize: "clamp(2rem, 2rem + 0.5vw, 2.5rem)"
+    fontSize: "2.25rem"
     fontWeight: 600
     lineHeight: 1.25
-  time:
-    fontFamily: "Plus Jakarta Sans, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 600
-    lineHeight: 1
-    fontFeature: "\"tnum\""
-  figure:
+    letterSpacing: "-0.02em"
+  display-compact:
     fontFamily: "Plus Jakarta Sans, sans-serif"
     fontSize: "1.75rem"
     fontWeight: 600
     lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  amount-hero:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+    fontFeature: "\"tnum\""
+  amount:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+    fontFeature: "\"tnum\""
+  amount-input:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 600
     fontFeature: "\"tnum\""
   headline:
     fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.01em"
+    fontFeature: "\"tnum\""
+  title-lg:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 600
-    lineHeight: 1.4
+    lineHeight: 1.375
+  action:
+    fontFamily: "Plus Jakarta Sans, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.5
   title:
     fontFamily: "Plus Jakarta Sans, sans-serif"
     fontSize: "1.0625rem"
@@ -77,279 +106,373 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
 rounded:
-  base: "14px"
-  panel: "28px"
-  badge: "11.2px"
-  control: "19.6px"
-  card: "25.2px"
-  band: "24px 72px 24px 24px"
-  pill: "9999px"
-  capsule: "9999px"
+  check: "4px"
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  xl: "14px"
+  event: "16px"
+  2xl: "18px"
+  3xl: "20px"
+  full: "9999px"
 spacing:
   page-mobile: "16px"
   page-tablet: "24px"
   page-desktop: "32px"
-  card-inset: "20px"
+  card-inset: "16px"
+  drawer-inset: "20px"
+  stack-gap: "12px"
   section-gap: "24px"
-  slot-gap: "32px"
   touch: "44px"
+  sidebar: "320px"
+  departure-panel: "352px"
+  drawer-max: "560px"
+  payment-sheet-max: "448px"
+  slot-column-min: "208px"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.base}"
+    rounded: "{rounded.full}"
     padding: "0 16px"
     height: "44px"
     typography: "{typography.label}"
-  button-band-primary:
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-primary-lg:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.base}"
+    rounded: "{rounded.full}"
     padding: "0 20px"
     height: "48px"
-  button-band:
-    backgroundColor: "rgb(255 255 255 / 0.7)"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "0 14px"
-    height: "44px"
-  button-band-current:
-    backgroundColor: "{colors.brand-plum}"
+    typography: "{typography.title}"
+  button-collect:
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.full}"
+    height: "56px"
+    width: "100%"
+    typography: "{typography.action}"
   button-outline:
     backgroundColor: "{colors.background}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.base}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "0 16px"
     height: "44px"
+  button-outline-hover:
+    backgroundColor: "{colors.chrome}"
   button-ghost:
-    textColor: "{colors.primary}"
-    rounded: "{rounded.base}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    height: "44px"
+  button-destructive:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.destructive}"
+    rounded: "{rounded.full}"
+    height: "44px"
+  choice-tile:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.2xl}"
+    height: "56px"
+  choice-tile-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.primary-foreground}"
+  view-switch:
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.full}"
+    padding: "4px"
+    height: "52px"
+  view-switch-active:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+  input:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    padding: "4px 12px"
     height: "44px"
   status-badge-ok:
     backgroundColor: "{colors.ok-soft}"
     textColor: "{colors.ok}"
-    rounded: "{rounded.badge}"
+    rounded: "{rounded.full}"
     padding: "2px 10px"
     height: "28px"
   status-badge-warn:
     backgroundColor: "{colors.warn-soft}"
     textColor: "{colors.warn}"
-    rounded: "{rounded.badge}"
+    rounded: "{rounded.full}"
+    height: "28px"
   status-badge-danger:
     backgroundColor: "{colors.danger-soft}"
     textColor: "{colors.danger}"
-    rounded: "{rounded.badge}"
+    rounded: "{rounded.full}"
+    height: "28px"
   status-badge-info:
     backgroundColor: "{colors.info-soft}"
     textColor: "{colors.info}"
-    rounded: "{rounded.badge}"
+    rounded: "{rounded.full}"
+    height: "28px"
   status-badge-muted:
-    backgroundColor: "{colors.muted}"
+    backgroundColor: "{colors.chrome}"
     textColor: "{colors.muted-foreground}"
-    rounded: "{rounded.badge}"
+    rounded: "{rounded.full}"
+    height: "28px"
+  activity-tag:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.activity-lilac}"
+    rounded: "{rounded.full}"
+    padding: "0 14px"
+    height: "32px"
   activity-pill:
-    backgroundColor: "{colors.activity-teal-soft}"
-    textColor: "{colors.activity-teal}"
-    rounded: "{rounded.pill}"
+    backgroundColor: "{colors.activity-lilac-soft}"
+    textColor: "{colors.activity-lilac}"
+    rounded: "{rounded.full}"
     padding: "4px 12px"
     typography: "{typography.title}"
-  card:
-    backgroundColor: "rgb(255 255 255 / 0.78)"
-    rounded: "{rounded.card}"
+  departure-card:
+    backgroundColor: "{colors.activity-lilac-soft}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.event}"
     padding: "{spacing.card-inset}"
-  nav-side-item:
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "0 16px"
+  departure-ghost-row:
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.muted-foreground}"
+    rounded: "{rounded.event}"
+    padding: "2px 12px"
     height: "48px"
+  now-pill:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.full}"
+    padding: "2px 10px"
+    typography: "{typography.title}"
+  card:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.2xl}"
+    padding: "{spacing.card-inset}"
+  drawer:
+    backgroundColor: "{colors.background}"
+    rounded: "{rounded.2xl}"
+    padding: "{spacing.drawer-inset}"
+    width: "{spacing.drawer-max}"
+  nav-side-item:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    padding: "0 8px"
+    height: "44px"
   nav-side-item-active:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-foreground}"
+    backgroundColor: "{colors.sidebar-accent}"
+    textColor: "{colors.ink}"
   nav-bottom-item:
     textColor: "{colors.muted-foreground}"
     height: "64px"
   nav-bottom-item-active:
-    textColor: "{colors.primary}"
+    textColor: "{colors.ink}"
+  calendar-day-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.full}"
+    size: "36px"
 ---
 
 # Design System: Base Cacheuta
 
 ## Overview
 
-**Creative North Star: "El horario de salidas"**
+**Creative North Star: "La agenda del día"**
 
-El panel es la pizarra de la base a primera hora: arriba, una banda de vidrio que dice qué día es y cuánto hay que resolver; abajo, los horarios en columna, cada uno con su hora grande y sus salidas en tarjetas de vidrio. Todo se lee de un vistazo y con palabras, para gente que no es técnica y que no tiene por qué llamar por teléfono para entender una pantalla.
+El panel es la vista de un día de Google Calendar llevada a la base: a la izquierda, un cromo gris muy claro con el logo, "Nueva reserva", el mes en grilla y las actividades para filtrar; a la derecha, un área de trabajo blanca donde los horarios de salida son columnas, una al lado de la otra, y cada actividad de ese horario es un bloque pastel apilado adentro. Tocar un bloque abre al costado sus reservas como una lista de chats de WhatsApp; tocar una reserva abre un cajón con la plata arriba y un solo botón para cobrar. Es lo que la oficina ya sabe usar (Calendar y WhatsApp), así que nadie tiene que llamar por teléfono para entender la pantalla.
 
-Es claro y cálido, con estilo Liquid Glass (el vidrio de iOS 26): un fondo casi blanco con un tinte cálido apenas insinuado, manchas enormes de pasteles (damasco, rubor, arena, lila) que el vidrio recoge, y encima paneles gruesos de blanco translúcido que flotan despegados de los bordes, con un canto especular que atrapa la luz arriba a la izquierda, un destello de lente pegado al borde superior y una sombra tibia y ancha. El menú lateral es un panel flotante a 12 px del borde; en celular, la barra de arriba y la de abajo son cápsulas flotantes. La marca no es un bloque saturado sino un tinte de fondo y acentos chicos: el logo, la fecha y la hora en bordó, el ítem activo del menú y la única acción en naranja profundo sólido. La densidad es cómoda, no de planilla: cuerpo de 16 px como piso, zonas de toque de 44 px, una sola acción principal por pantalla. Rechaza el dashboard genérico de métricas sueltas y gráficos de adorno: cada cifra de la banda responde una pregunta de la mañana.
+Es plano, blanco y aireado. No hay vidrio, ni degradés, ni manchas de color de fondo: el color vive en las tarjetas de salida (un pastel por actividad) y en la plata (rojo lo que se debe, verde lo cobrado). La selección y el "ahora" van en tinta casi negra: el día elegido es un círculo negro, la hora actual es una pastilla negra con una línea fina, la opción elegida de un grupo se rellena de negro. El naranja de marca aparece en una sola cosa: la acción principal ("Nueva reserva", "Cobrar $ X", "Guardar reserva", "Registrar pago"); todo lo demás va en contorno o en tinta. La densidad es cómoda: cuerpo de 16 px, zonas de toque de 44 px, una sola familia tipográfica.
 
-Solo modo claro: se usa de día, en la oficina. Las variantes `dark:` de shadcn quedan anuladas por diseño.
+Se rechazaron, por decisión del usuario (2026-12-02): la banda con degradé y cuatro cifras sueltas, las tarjetas de vidrio (Liquid Glass) con su mesh pastel, y la maqueta "tablero" con celdas de cupo y columna "Para resolver" ("feo y complejo de entender"). Solo modo claro: las variantes `dark:` de shadcn quedan anuladas por diseño.
 
 **Key Characteristics:**
-- Fondo casi blanco con manchas pastel muy suaves y paneles de Liquid Glass (blanco translúcido con desenfoque y saturación, canto especular, destello de lente, sombra tibia) que flotan: menú lateral y barras en cápsulas separadas 12 px del borde; la banda del día es un panel de vidrio con velo cálido y la esquina superior derecha más redondeada, eco de la mancha del logo.
-- Una sola familia sobria, Plus Jakarta Sans: la jerarquía sale del peso (títulos, fecha, horas y marca en semibold).
-- Números tabulares en toda cifra.
-- Color de actividad y color de estado son familias separadas, y además se distinguen por forma.
-- Contraste AA en todo texto; nada de gris claro sobre blanco.
+- Cromo gris muy claro alrededor, área de trabajo blanca, tinta casi negra; superficies planas con borde fino y sombra apenas insinuada.
+- Horarios como columnas, actividades apiladas adentro: bloques pastel para las salidas con gente, filas fantasma grises para las vacías.
+- Negro = selección y "ahora". Naranja = la acción principal. Rojo y verde = la plata.
+- Plus Jakarta Sans en una sola familia; jerarquía por tamaño y peso; números tabulares en toda cifra.
+- Cajones laterales sobre el día en escritorio, pantalla completa en celular; nunca se pierde el día de atrás.
+- Movimiento corto (120 a 220 ms), con dirección, y apagado con "reducir movimiento".
 
 ## Colors
 
-Una marca cálida de naranja a bordó, presente como brillo de fondo y acentos, sobre crema muy claro, con dos familias funcionales que no se tocan: tonos de estado y tonos de actividad.
+Neutros fríos y planos con dos familias de color que no se tocan: el pastel de cada actividad y los tonos de la plata y el estado; el naranja de marca, solo en la acción principal.
 
 ### Primary
-- **Naranja Logo** (brand-orange): el naranja puro del logo. Para el logo y como brillo de fondo (18% de opacidad). Nunca con texto blanco encima (3,3:1, no llega a AA).
-- **Naranja Profundo** (primary): botón primario, texto de acciones fantasma ("Agregar reserva a esta salida"), ítem activo de la barra inferior, cursor de los campos. Lleva texto blanco con AA.
-
-### Secondary
-- **Bordó Cacheuta** (brand-plum): la fecha de la banda, la hora de cada horario, el nombre de la marca en el menú, el día actual en la navegación de la banda y el brillo de fondo (12%).
-
-### Tertiary: tonos de actividad
-Cada actividad tiene un color estable por id, en ciclo de seis: **Verde Agua** (activity-teal), **Índigo** (activity-indigo), **Violeta** (activity-violet), **Tierra** (activity-earth), **Oliva** (activity-olive) y **Pizarra** (activity-slate), cada uno con su fondo `-soft`. El tono fuerte va en el texto y el punto de la pastilla y en la barra de cupo; el suave, de fondo de la pastilla. Todos AA.
+- **Naranja Cacheuta** (primary): el relleno de la acción principal de cada pantalla, con texto blanco (AA). En hover baja a **Naranja Tostado** (primary-hover). También el texto de los enlaces `link`. No se usa de fondo, ni en bordes, ni en íconos sueltos.
 
 ### Neutral
-- **Crema** (background, #fdf9f5): fondo de toda la app, casi blanco con un hilo cálido. Encima, un **mesh gradient** pastel (`--page-glow`: damasco, rubor, arena, lila, durazno y un lila rosado, seis manchas radiales enormes con 16 a 34% de opacidad), nunca un degradé lineal de un color a otro; y un **grano fino** (`--page-grain`, 4%) que evita el bandeado. Fijos, sin animar. Lectura buscada: casi blanco con una insinuación cálida, no coloreado.
-- **Vidrio** (`--glass-bg` blanco al 68%; `--glass-bg-flat` al 76% para tarjetas repetidas; `--glass-bg-strong` al 82% en barras flotantes y diálogos; `--glass-bg-warm` al 72% en la banda, con su propio mesh pastel `--band-mesh` vía `--glass-tint`): una sola receta con tres capas: relleno translúcido, canto especular (`--glass-rim`: luz blanca de 1,5 px arriba a la izquierda, reflejo tenue abajo a la derecha, brillo interior) y destello de lente (`--glass-sheen`) pegado al borde superior. Reemplaza al antiguo blanco tarjeta.
-- **Tinta Ciruela** (foreground): texto principal.
-- **Ciruela Gris** (muted-foreground): texto secundario. Es el gris más claro permitido para texto; supera AA sobre blanco y sobre el papel.
-- **Bruma** (muted) y **Arena** (secondary): fondos de hover, pista de la barra de cupo, badges apagados.
-- **Durazno** (accent / accent-foreground): ítem activo del menú lateral.
-- **Línea** (border, sidebar-border): divisores y bordes de tarjeta.
-- **Borde de Campo** (input): borde de campos, con contraste de 3:1 para controles.
+- **Tinta** (ink): todo el texto principal, y además la selección: día elegido del calendario, pastilla y línea de "ahora", anillo de la tarjeta elegida, opción elegida en los grupos de botones, interruptor encendido, anillo de foco, selección de texto y cursor. Es el color que dice "esto es lo elegido".
+- **Cromo** (chrome): el panel izquierdo, el fondo del control Día / Mes, las filas fantasma de salidas vacías, los estados vacíos, el hover de filas y el "Hoy" cuando ya se está en hoy.
+- **Blanco** (background): el área de trabajo, tarjetas, cajones, campos y botones de contorno.
+- **Línea** (line): las divisiones de la grilla de horarios, filas de listas y bordes de cabeceras; 1 px.
+- **Borde** (border): el borde de la superficie plana y de los botones de contorno.
+- **Gris Texto** (muted-foreground): texto secundario ("Sin reservas", fechas, teléfonos, descripciones). Es el gris más claro permitido para texto.
+- **Borde de Campo** (input): el borde de los campos, 3:1 para controles. A media opacidad, el punteado de filas fantasma y vacíos.
+- **Cromo Activo** (sidebar-accent) y **Línea de Cromo** (sidebar-border): ítem activo del menú y cabecera del mini calendario; divisores dentro del panel izquierdo.
 
-### Estado
-- **ok / ok-soft**: Realizada, Pagó todo, y la palabra "Pagado".
-- **warn / warn-soft**: Por verificar, Pago parcial, avisos de "Para resolver".
-- **danger / danger-soft**: Vencida, Sin seña, "Debe $ X", cupo excedido.
-- **info / info-soft**: Confirmada, Señó.
-- **muted**: Cancelada, No se presentó.
-- **destructive**: solo acciones de anular o cancelar (botón `destructive` de shadcn).
+### Plata y estado
+- **ok / ok-soft**: "Pagado" y "Todo cobrado" con tilde, "Seña cubierta", Realizada.
+- **danger / danger-soft**: "Debe $ X" y "Falta $ X" en rojo semibold, "Excedido por N", Vencida, Anulado.
+- **warn / warn-soft**: Por verificar, "Faltan $ X para la seña".
+- **info / info-soft**: Confirmada.
+- **chrome + muted-foreground**: Cancelada, No se presentó.
+- **destructive**: botón de anular o cancelar, en rojo sobre fondo rojo suave, nunca relleno sólido.
+
+### Tertiary: tonos de actividad
+Seis tonos en ciclo estable por id de actividad (`activityTone` en `src/views/shared/activity-pill.tsx`): **Lila** (activity-lilac), **Menta** (activity-mint), **Celeste** (activity-sky), **Durazno** (activity-peach), **Sol** (activity-sun) y **Rosa** (activity-rose). Cada uno tiene tres valores: `-soft` es el pastel de la tarjeta de salida y del fondo de avatares y líneas del mes; el tono base es la tinta del mismo color (6:1 o más sobre su pastel), para el texto de la pastilla, las iniciales y el borde de la casilla; `-dot` es el punto sólido del filtro y de las pastillas.
 
 ### Named Rules
-**The Naranja Profundo Rule.** Con texto blanco encima va `primary`, nunca `brand-orange`. El naranja puro queda para el logo y el brillo de fondo.
+**The Orange Means Go Rule.** El naranja marca la acción principal de la pantalla y nada más. En pantalla conviven, como mucho, el "Nueva reserva" del marco y la acción principal del contenido o del cajón abierto; cualquier otra acción va en contorno, fantasma o tinta.
 
-**The Glass Floor Rule.** Una sola receta de vidrio (`glass` y `glass-flat` en `globals.css`, tokens `--glass-*`): relleno blanco de 68% (menú, `glass`), 72% (banda), 76% (`glass-flat`) y 82% donde pasa contenido por debajo (barras flotantes, diálogos), `backdrop-filter: blur(26px) saturate(180%)`, canto especular y sombra tibia y ancha. El texto se mide sobre el fondo real, en el peor punto (mesh renderizado, saturado x1,8 como lo hace el filtro, más el relleno): en `glass` 68%, `foreground` 15,5:1, `muted-foreground` 6,4:1, `primary` 5,3:1, `accent-foreground` 7,4:1, bordó 9,9:1, tonos de estado 5,3 a 7,1:1; en `glass-flat` 76%, `muted-foreground` 6,5:1; en la banda (geometría real, con su mesh) `muted-foreground` 5,8:1 y bordó 9,0:1. Piso: texto secundario nunca bajo 4,5:1 y ningún texto de tono (naranja, estado) directo sobre el mesh sin vidrio. `glass` (con desenfoque) solo en lo grande: menú, barras flotantes, banda, "Para resolver", diálogos, tarjeta de ingreso; las tarjetas repetidas usan `glass-flat` (mismo vidrio sin desenfoque). Sin `backdrop-filter` el vidrio cae a blanco sólido; con "reducir transparencia" del sistema también. Nunca vidrio sobre vidrio. No se animan los destellos. Se descartó el filtro SVG de refracción: solo Chromium, cuesta en PCs viejas y baja la legibilidad.
+**The Black Is Selection Rule.** Lo elegido y lo actual se marcan en tinta: círculo negro, pastilla negra, anillo negro, relleno negro. Nunca en naranja ni en un color de actividad.
 
-**The Two Families Rule.** Los tonos de estado (verde, ámbar, rojo, azul) nunca se usan para una actividad, y los tonos de actividad nunca para un estado. Una actividad nueva toma el siguiente tono del ciclo de seis, no un color de estado.
+**The Two Families Rule.** Los tonos de la plata y el estado (verde, rojo, ámbar, azul) nunca se usan para una actividad, y los pasteles de actividad nunca para un estado. Una actividad nueva toma el siguiente tono del ciclo.
 
 ## Typography
 
 **Display Font:** Plus Jakarta Sans (con sans-serif del sistema de respaldo)
-**Body Font:** Plus Jakarta Sans (la misma, variable)
+**Body Font:** Plus Jakarta Sans (la misma, variable, vía `next/font` en `--font-jakarta`)
 
-**Character:** una sola familia geométrica y sobria, de buena lectura para nombres, teléfonos y plata a cualquier edad. Reemplaza a Fugaz One y Work Sans, que sonaban informales. Los títulos y lo que antes usaba la voz de marca (`.font-display`, `h1` a `h3`) toman semibold y un tracking de -0,01 em desde la capa base de `globals.css`.
+**Character:** una grotesca geométrica limpia, de buena lectura para nombres, horas y plata a cualquier edad. La jerarquía sale del tamaño y del semibold; los títulos grandes se cierran apenas (-0,02 em) y `h1` a `h3` llevan 600 y -0,01 em desde la capa base.
 
 ### Hierarchy
-- **Display** (Plus Jakarta Sans 600, 32 px en celular y 40 px desde 640 px, interlineado 1,25): la fecha en la banda, con mayúscula inicial.
-- **Time** (Plus Jakarta Sans 600, 32 px, interlineado 1, tabular): la hora de cada horario, en bordó.
-- **Figure** (Plus Jakarta Sans 600, 28 px, tabular): las cifras de la banda.
-- **Headline** (Plus Jakarta Sans 600, 20 px): títulos de panel, como "Para resolver".
-- **Title** (Plus Jakarta Sans 600, 17 px): nombre del titular, nombre de la actividad en su pastilla, montos de cada reserva; ítems del menú lateral en 500.
-- **Body** (Plus Jakarta Sans 400, 16 px, interlineado 1,5): todo el texto corrido. 16 px es el piso: no hay texto más chico en el panel.
-- **Label** (Plus Jakarta Sans 500, 16 px): botones, badges, etiquetas de la banda y de la barra inferior.
+- **Display** (600, 36 px desde 640 px y 28 px en celular como **Display compact**, interlineado 1,25, -0,02 em): la fecha de la agenda ("Martes, 1 de diciembre"), el mes, y los títulos de pantalla de Guías. Mayúscula inicial.
+- **Amount hero** (600, 48 px, tabular): el "Falta $ X" de la reserva, en rojo.
+- **Amount** (600, 32 px, tabular): lo pendiente de cada guía, el monto del pago a un guía, la contraseña temporal.
+- **Amount input** (600, 30 px, tabular): el campo "¿Cuánto paga?" y el "Todo cobrado" grande.
+- **Headline** (600, 24 px, -0,01 em, tabular): la hora de cada columna ("14:30"), el título del panel de la salida, el título de los cajones.
+- **Title large** (600, 20 px): "N de M personas" en la tarjeta de salida, títulos de diálogo y de secciones (Pagos, temporadas), nombre de la marca en el panel.
+- **Action** (600, 18 px): "Cobrar $ X" y "Registrar pago", y las líneas de plata del panel ("Falta cobrar $ X", "A cobrar $ X").
+- **Title** (600, 17 px): nombre del titular en la lista de la salida, "Nueva reserva" del marco, pastilla de actividad.
+- **Body** (400, 16 px, interlineado 1,5): todo el texto corrido y secundario.
+- **Label** (500, 16 px): botones, badges, ítems de menú, el control Día / Mes.
 
 ### Named Rules
-**The One Family Rule.** Una sola familia. El semibold grande (`.font-display`) queda para la fecha, las horas y el nombre "Base Cacheuta"; los títulos de panel, botones y cifras usan sus propios pesos.
+**The Sixteen Floor Rule.** Nada que se lea baja de 16 px (`html { font-size: 16px }`, `text-base`). Los tamaños `xs` y `sm` de shadcn no se usan para texto de la oficina.
 
-**The Sixteen Floor Rule.** El cuerpo mínimo es 16 px (`html { font-size: 16px }`, `text-base`). Los tamaños `xs` de shadcn no se usan en pantallas del panel.
-
-**The Tabular Rule.** Toda cifra que se compara (plata, cupos, pasajeros, horas) va con números tabulares.
+**The Tabular Rule.** Toda cifra que se compara (plata, personas, cupos, horas, días del calendario) va con números tabulares, y la plata siempre con `Money`: `$ 12.500`.
 
 ## Layout
 
-- **Marco**: desde 1024 px, menú lateral de vidrio fijo de 264 px (16,5 rem) con logo, Hoy, Calendario, Guías y Ajustes, y el usuario con Salir abajo. Debajo de 1024 px, barra superior de 64 px con logo, usuario y Salir, y barra inferior fija de 64 px con los cuatro destinos; el contenido deja 96 px de margen abajo para no quedar tapado.
-- **Página**: márgenes de 16 px en celular, 24 px desde 640 px y 32 px desde 1024 px (24 px arriba en escritorio).
-- **Vista del día**: banda de vidrio arriba a todo el ancho del contenido. Debajo, dos columnas desde 1280 px: horarios a la izquierda y "Para resolver" a la derecha (336 px, fija al hacer scroll). En pantallas más angostas, "Para resolver" va antes de los horarios.
-- **Columna de horarios**: desde 768 px, la hora ocupa una columna de 112 px a la izquierda y las tarjetas de salida van a la derecha; en celular la hora queda en línea con la cantidad de personas. Desde 1536 px las tarjetas de un mismo horario van de a dos.
-- **Cifras de la banda**: tres en fila más "Falta cobrar" a todo el ancho debajo, en celular y tableta; cuatro en fila desde 1024 px. (El contrato pedía 2×2 en celular; lo construido manda.)
-- **Ritmo**: 24 px entre banda, avisos y horarios; 32 px entre horarios; 16 px entre tarjetas; 20 px de margen interno en tarjetas.
+- **Marco de escritorio (desde 1024 px):** dos columnas: panel izquierdo de cromo de 320 px, fijo a la altura de la pantalla (logo y nombre, "Nueva reserva" a todo el ancho, mini calendario, filtro de actividades solo en la agenda; abajo, el menú Hoy / Guías / Ajustes y la cuenta), y el área de trabajo blanca.
+- **Marco de celular (debajo de 1024 px):** barra blanca arriba de 56 px con logo, "Nueva reserva" y la cuenta, y debajo la tira de la semana (7 días con flechas) en la agenda; barra inferior fija de 64 px con Hoy, Guías y Ajustes, siempre ícono y palabra. El contenido deja 72 px abajo más el área segura.
+- **Encabezado de la agenda:** la fecha grande a la izquierda; a la derecha ‹ Hoy › en contorno y el control Día / Mes. En celular los controles suben arriba del título. Debajo, una línea en gris con el resumen ("30 personas en 1 salida").
+- **Grilla del día:** desde 768 px, una columna por horario (mínimo 208 px, reparten el ancho), separadas por líneas verticales de 1 px; en cada columna la cabecera "14:30 · 30 personas" y las salidas apiladas con 12 px entre sí: primero las que tienen gente, después las vacías. Debajo de 768 px, un bloque por horario, uno debajo del otro, separados por líneas horizontales. Si sobran columnas, la grilla se desliza en horizontal.
+- **Panel de la salida:** en escritorio, columna fija de 352 px a la derecha de la grilla, con borde izquierdo de 1 px, sin tapar la agenda (la grilla se angosta).
+- **Pantallas de lista** (Guías, Ajustes, reserva a página completa): contenedor centrado de hasta 1024 px, márgenes de 16 / 24 / 32 px y 24 px entre bloques.
+- **Mes:** en escritorio, grilla lunes a domingo con celdas de 128 px de alto mínimo; en celular, solo la lista de días con reservas.
+- **Ritmo:** 12 px entre tarjetas apiladas, 16 px de margen interno en tarjetas, 20 px en cajones, 24 px entre secciones. Toda zona de toque, 44 px como mínimo.
 
 ## Elevation & Depth
 
-Vidrio sobre brillos: el crema lleva manchas de marca muy suaves y las superficies de blanco translúcido se separan con un borde blanco de 1 px (interno), un filete bordó al 7% y una sombra difusa tibia, nunca gris neutro. Todas las superficies de vidrio llevan la misma sombra; no hay una pieza con sombra marcada.
+Plano con un susurro de sombra. La separación la hacen el cromo contra el blanco y las líneas de 1 px; las superficies que flotan (tarjetas genéricas, diálogos, cajones, el bloque de plata de la reserva) usan la utilidad `surface`: blanco, borde `border` de 1 px y una sombra baja y ancha, teñida de tinta. Los cajones y diálogos oscurecen el resto con un velo de tinta al 30%.
 
 ### Shadow Vocabulary
-- **glass** (`--glass-shadow`: `0 0 0 1px rgb(118 22 78 / 0.07)`, `inset 0 0 0 1px rgb(255 255 255 / 0.7)`, `inset 0 1px 0 #fff`, `0 14px 32px -18px rgb(118 22 78 / 0.3)`): toda superficie de vidrio, la misma.
+- **surface** (`box-shadow: 0 1px 2px rgb(31 35 40 / 0.04), 0 8px 24px -12px rgb(31 35 40 / 0.12)`): toda superficie flotante, la misma.
+- **thumb** (`box-shadow: 0 1px 3px rgb(31 35 40 / 0.18)`): la pastilla blanca que se desliza en Día / Mes.
+- **control** (`box-shadow: 0 1px 2px rgb(31 35 40 / 0.12)`): las flechas blancas del mini calendario sobre el cromo.
+- **event-hover** (`box-shadow: 0 6px 18px -8px rgb(31 35 40 / 0.3)`): solo al pasar sobre una tarjeta de salida.
 
 ### Named Rules
-**The Plum Shadow Rule.** La sombra es ancha, con spread negativo y teñida de bordó. Sin sombras duras ni desplazadas.
+**The Flat Surface Rule.** Una sola receta de superficie (`surface` en `globals.css`). Sin `backdrop-filter`, sin translúcidos, sin degradés de fondo; las tarjetas de salida no llevan sombra en reposo.
 
 ## Shapes
 
-Formas redondeadas y blandas, como la mancha del logo. El radio base es 14 px (`--radius: 0.875rem`) y escala desde ahí: 14 px en botones de shadcn, unos 20 px en los botones de navegación de la banda e ítems del menú, unos 25 px en tarjetas y cifras de la banda. Los paneles grandes (menú lateral, diálogos, tarjeta de ingreso) tienen 28 px y las cápsulas de celular son pastillas completas; los botones y los controles dentro del vidrio son pastillas, y los campos 20 px, concéntricos con el panel. La banda tiene 24 px en tres esquinas y 72 px arriba a la derecha.
-
-La forma también dice qué es cada cosa: **rectángulo redondeado** (unos 11 px) para el estado, **pastilla con punto** para la actividad. Las barras de cupo son pastillas de 8 px de alto.
+Redondeo blando y constante, a partir de `--radius` de 10 px: campos de 14 px, tarjetas de salida y filas fantasma de 16 px, tarjetas genéricas, cajones, diálogos y estados vacíos de 18 px, el bloque de plata de la reserva de 20 px. Botones, badges, pastillas de actividad, el control Día / Mes, avatares y días del calendario son pastillas o círculos completos. Las casillas tienen 4 px. En celular los cajones a pantalla completa pierden el radio.
 
 ### Named Rules
-**The Corner Echo Rule.** Solo la banda de marca lleva la esquina superior derecha más redondeada. No se copia en tarjetas ni en botones.
-
-**The Shape Tells Rule.** Estado = rectángulo redondeado sin punto. Actividad = pastilla completa con punto de color. Nunca al revés.
+**The Shape Tells Rule.** Una actividad siempre lleva su marca: punto de color o pictograma (pastilla con punto en listas, pastilla blanca con pictograma sobre el pastel). Un estado es una pastilla lisa, sin punto ni pictograma. Una salida vacía tiene borde punteado; una con gente, relleno pastel sin borde.
 
 ## Components
 
 ### Buttons
-Grandes, claros y con palabra; el ícono acompaña, no reemplaza.
-- **Shape:** pastilla completa (concéntrica con el vidrio). El primario lleva un destello interior arriba y una sombra naranja tibia.
-- **Primary:** naranja profundo con texto blanco, 44 px de alto, 16 px de lado, Plus Jakarta Sans 500 a 16 px. Uno solo por pantalla.
-- **Primary en la banda:** dentro de la banda la acción principal es el mismo botón primario (naranja profundo sólido, texto blanco), tamaño `lg` de 48 px, 17 px semibold, ícono +. Nunca de vidrio.
-- **Navegación en la banda:** Anterior, Hoy, Siguiente: 44 px, blanco al 70% con anillo bordó al 20% y texto tinta ciruela; hover blanco pleno. El día actual se marca con fondo bordó y texto blanco (`aria-current="date"`).
-- **Outline:** blanco al 70% con borde, para acciones secundarias como "Revisar".
-- **Ghost:** texto en naranja profundo, para acciones dentro de una tarjeta ("Agregar reserva a esta salida").
-- **Foco:** anillo de 3 px en naranja profundo (`primary`, 5:1 sobre el vidrio), separado 2 px.
-- **Tamaños:** `default` 44 px, `lg` 48 px, `icon` 44 px. Los tamaños `xs` y `sm` de shadcn quedan por debajo de 44 px y no se usan para acciones de la oficina.
+Pastillas con palabra; el ícono acompaña.
+- **Shape:** pastilla completa (9999 px).
+- **Primary:** naranja con texto blanco, 44 px de alto y 16 px de lado, 500 a 16 px; hover más tostado; al apretar baja 1 px. Uno por pantalla (ver The Orange Means Go Rule). "Nueva reserva" del marco usa el tamaño `lg` (48 px, 17 px semibold, ícono +). "Cobrar $ X" y "Registrar pago de $ X" van a todo el ancho, 56 px, 18 px semibold.
+- **Outline:** blanco con borde fino, hover en cromo: ‹ Hoy ›, "Agregar reserva", "Adjuntar comprobante", acciones secundarias.
+- **Ghost:** sin fondo, hover en cromo: cerrar cajones, "Agregar descuento", "Más opciones".
+- **Destructive:** texto rojo sobre rojo suave; para anular o cancelar.
+- **Foco:** anillo de 3 px en tinta (al 50% en botones y campos; sólido, separado 2 px, en el resto).
+- **Tamaños:** `default` 44 px, `lg` 48 px, `icon` 44 px, `icon-lg` 48 px. No hay tamaños menores.
 
 ### Chips
-- **Badge de estado:** rectángulo redondeado de 28 px de alto, texto 16 px 500, fondo `-soft` y texto del tono. Una tabla única en `src/views/shared/status-badge.tsx` nombra y colorea cada estado de reserva y de pago; no se crean etiquetas sueltas.
-- **Pastilla de actividad:** pastilla completa con punto de 10 px, nombre en 17 px semibold, colores del tono de la actividad.
+- **Badge de estado:** pastilla de 28 px, 500 a 16 px, fondo `-soft` y texto del tono. Una sola tabla en `src/views/shared/status-badge.tsx`. En la lista de la salida, el badge aparece solo si la reserva no está Confirmada.
+- **Etiqueta de actividad (ActivityTag):** pastilla blanca de 32 px con pictograma de 16 px y el nombre en semibold del tono de la actividad; va arriba de la tarjeta de salida y del panel.
+- **Pastilla de actividad (ActivityPill):** pastilla en el pastel de la actividad con punto `-dot` de 10 px y nombre en 17 px semibold; para listas y la reserva.
+- **Opciones de un grupo** (actividad en Nueva reserva, medio de pago en Cobrar): botones de contorno grandes (56 px o más, 18 px de radio en los medios de pago); la elegida se rellena de tinta con texto blanco.
 
 ### Cards / Containers
-- **Corner Style:** unos 25 px.
-- **Background:** vidrio (`glass-flat` en tarjetas de salida, lista de usuarios y vacíos; `glass` en "Para resolver", la banda y los diálogos).
-- **Shadow Strategy:** la sombra `glass`, igual en todas.
-- **Border:** borde blanco interno de 1 px; los divisores entre filas siguen en `border`.
-- **Internal Padding:** 20 px a los lados; las filas internas se separan con divisores, no con más tarjetas.
+- **Corner Style:** 18 px (tarjeta genérica, cajón, diálogo), 20 px el bloque de plata.
+- **Background:** blanco con `surface`.
+- **Shadow Strategy:** la sombra `surface`; ninguna otra en reposo.
+- **Border:** 1 px `border`; las filas internas se separan con líneas `line`.
+- **Internal Padding:** 16 px en tarjetas, 20 px en cajones y diálogos.
+
+### Inputs / Fields
+- **Style:** blanco, borde `input` de 1 px, 14 px de radio, 44 px de alto, 12 px de lado, texto de 16 px; placeholder en gris texto. El campo de plata lleva "$" adelante y el de "¿Cuánto paga?" crece a 64 px con la cifra en 30 px.
+- **Focus:** borde en tinta y anillo de 3 px en tinta al 50%.
+- **Error / Disabled:** borde rojo con anillo rojo suave y el mensaje del esquema debajo, ligado al campo; deshabilitado al 50%.
+- **Fecha (`DateField`):** botón con la fecha en palabras y un calendario en popover que reusa `MonthGrid` (la misma grilla del mini calendario). Nunca el selector nativo.
+- **Hora (`TimeField`):** dos selects, hora 00–23 y minutos cada 5, siempre 24 h. Nunca el selector nativo con a.m./p.m.
+- **Cantidad (`QuantityStepper`):** − y + de 44 px y el número que rueda al cambiar; se puede escribir. Si se pasa del cupo, borde ámbar y aviso `FormAlert tone="warn"` debajo.
+- **Avisos (sonner):** pila de hasta 3, las de atrás asoman 14 px y se abren al pasar el mouse (10 px entre avisos), 20 px de radio, ícono del color de su tono.
 
 ### Navigation
-- **Menú lateral:** panel de vidrio flotante a 12 px del borde, 28 px de radio; ítems de 48 px en pastilla, ícono de 20 px y palabra en 17 px 500. Activo: fondo durazno, texto naranja oscuro, trazo del ícono más grueso.
-- **Barras en celular:** la de arriba y la de abajo son cápsulas flotantes a 12 px del borde (respetan el área segura). Abajo, cuatro columnas de 56 px dentro de la cápsula, siempre ícono arriba y palabra abajo en 16 px; la activa es una pastilla blanca con texto naranja profundo y trazo más grueso. Nunca solo íconos.
+- **Menú lateral:** ítems de 44 px, 14 px de radio, ícono de 20 px y palabra en 500; activo con fondo `sidebar-accent`, 600 y trazo del ícono más grueso.
+- **Barra inferior (celular):** tres columnas de 64 px, ícono arriba y palabra abajo en gris; la activa en tinta y 600. Nunca solo íconos.
+- **Control Día / Mes:** fondo de cromo y una pastilla blanca con sombra `thumb` que se desliza (200 ms, salida suave) del segmento actual al otro; el segmento activo en tinta, el otro en gris.
+- **Mini calendario:** cabecera en `sidebar-accent` con el mes y flechas blancas redondas; días en círculos de 36 px, el elegido en tinta con número blanco, hoy con anillo fino de tinta; la cantidad de reservas del día en un circulito blanco en la esquina superior derecha (solo un número, nunca un mapa de calor). La tira de la semana del celular repite la misma gramática.
+- **Filtro de actividades:** una fila blanca de 44 px por actividad, con la casilla del tono (borde en la tinta del tono, relleno pastel al marcarla), el punto `-dot` y el nombre.
 
-### Plata
-- Formato `$ 12.500` (pesos, separador de miles con punto, centavos solo si los hay), siempre con el componente `Money` y números tabulares.
-- En cada reserva el monto va alineado a la derecha desde 640 px.
-- Con saldo: "Debe" en gris ciruela y el monto en rojo semibold. Sin saldo: "Pagado" en verde semibold. Cuando está pagado no se agrega además un badge de pago; el badge de pago aparece solo si hay saldo, y el de reserva solo si no está confirmada.
+### Agenda (firma)
+- **Tarjeta de salida:** bloque de evento en el pastel de su actividad, 16 px de radio, sin borde ni sombra. Arriba, la etiqueta blanca de la actividad y un círculo blanco al 70% con chevron; después "N de M personas" en 20 px semibold; debajo "Debe $ X" en rojo o "Todo cobrado" con tilde en verde, y "Excedido por N" si pasa el cupo. Una línea de tinta al 10% y, al pie, "N reservas" y las iniciales superpuestas de los titulares (círculos blancos de 32 px con anillo blanco, máximo cuatro y "+N" en tinta). Elegida: anillo de tinta de 2 px separado 2 px. Hover: sombra `event-hover`.
+- **Fila fantasma:** la actividad sin gente no compite con las que salen: una sola línea de 48 px en cromo con borde punteado, pictograma y nombre en gris, y "+ Agregar" en tinta a la derecha (con la columna angosta queda solo el "+"). Si tiene reservas canceladas o vencidas, suma "Ver las N reservas" subrayado.
+- **Ahora:** solo en el día de hoy. Una pastilla negra "Ahora 11:16" en blanco semibold tabular y una línea negra de 1 px: en escritorio vertical, en el borde entre el último horario que salió y el siguiente (u horizontal sobre la grilla si todavía no salió ninguno); en celular, horizontal entre bloques.
+- **Horarios que ya salieron:** el pastel se aclara al 45% con blanco, la tinta queda igual para que se siga leyendo, y la cabecera suma "Ya salió" en gris.
+- **Panel de la salida:** cabecera blanca fija con Cerrar, la etiqueta de la actividad, "N de M personas" en 24 px, día y hora, "Falta cobrar $ X" o "Todo cobrado" y "Agregar reserva" en contorno; debajo, las reservas como chats: avatar de 44 px con las iniciales en el pastel (gris si la reserva ya no cuenta), nombre en 17 px, "Debe $ X" a la derecha, teléfono tocable y el detalle en gris. Las que ya no cuentan van al final.
 
-### Tarjeta de salida (firma)
-Pastilla de actividad a la izquierda y "N de M lugares" a la derecha; barra de cupo de 8 px en el tono de la actividad, o en rojo con "excedido por N" cuando se pasa. Filas de reserva con titular, plata, pasajeros, teléfono y adicionales. Pie con la acción fantasma para agregar una reserva a esa salida.
+### Cajones
+- **Reserva y Nueva reserva:** se abren desde la agenda por ruta interceptada (`@drawer/(...)reservas`), así el día queda detrás y la URL se puede compartir. En escritorio (desde 640 px), cajón a la derecha flotando a 12 px de los bordes, hasta 560 px de ancho, 18 px de radio, `surface`; el resto se vela en tinta al 30%. En celular, pantalla completa sin radio, respetando el área segura. Entra con un fundido y 40 px de desplazamiento en 200 ms. Cerrar (X, Escape o el velo) es volver atrás; el foco entra por el título.
+- **Cobrar:** se abre desde "Cobrar $ X" dentro de la reserva: cajón a la derecha de hasta 448 px desde 640 px, y hoja desde abajo en celular (a 12 px de los bordes). El pie con "Registrar pago de $ X" queda fijo sobre una línea.
+- **Panel de la salida en celular:** diálogo a pantalla completa con "Volver al día"; en escritorio no es cajón sino columna (ver Layout).
+- **Reserva:** avatar grande con las iniciales, nombre y teléfono; pastilla de actividad y estado; el bloque de plata con Total y Pagado en 20 px, "Falta" en 48 px rojo, el estado de la seña y el botón "Cobrar $ X"; debajo, fecha y personas, y los pagos (los anulados tachados con su motivo).
 
-### Estados vacíos y de carga
-- **Vacío:** siempre una frase que dice qué pasa y qué hacer, en texto secundario: "No hay salidas este día. Para crear una, tocá **Nueva reserva**." (caja con borde punteado), "Sin reservas todavía.", "Nada pendiente para este día."
-- **Carga:** toda pantalla con datos necesita su estado de carga con la misma estructura que la pantalla final (banda y tarjetas en `muted`). Todavía no hay ninguno construido; es pendiente de la entrega.
+### Movimiento
+- **Título de la agenda:** al cambiar de día o mes, la fecha entra deslizándose 28 px desde el lado del viaje (siguiente desde la derecha, anterior desde la izquierda) en 220 ms con salida suave; si solo cambia la vista (Día ↔ Mes), se funde en 180 ms. El encabezado no se vuelve a montar, así que el control Día / Mes desliza su pastilla en 200 ms.
+- **Cuerpo de la agenda:** View Transitions de React (`<ViewTransition>` con la clase `agenda-body`, una por fecha o mes): el cuerpo viejo se funde en 120 ms y el nuevo entra con fundido y una subida de 6 px en 200 ms. Durante el pasaje los clics pasan a la página viva.
+- **Todo lo animado parte de un estado más tenue y llega al normal:** el contenido es visible aunque la animación no corra.
+- **Reducir movimiento:** las animaciones del título se apagan, las View Transitions duran 0 s, y la pastilla de Día / Mes, el interruptor y los chevrons cambian sin transición.
 
-### Datos de ejemplo
-Mientras una pantalla muestre datos ficticios, lleva debajo de la banda la frase "Datos de ejemplo: esta pantalla todavía no está conectada a las reservas reales." en texto secundario.
-
-### Pendientes de diseño para la entrega real
-- Integrar la banda al marco (hoy es un panel de vidrio dentro del contenido).
-- Un riel o marca de "ahora" en la columna de horarios.
+### Estados vacíos
+Caja de cromo con borde punteado y 18 px de radio, con una frase que dice qué pasa y qué hacer ("No hay salidas este día" en 20 px semibold y una línea de explicación), y si corresponde una acción en contorno.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar `primary` (#B3420E) cuando el texto encima es blanco, y mantener el botón primario sólido, nunca de vidrio.
-- **Do** medir el texto sobre el vidrio real (vidrio sobre brillo) y no bajar de 68% de blanco (82% donde pasa contenido por debajo).
-- **Do** mantener todo texto en 16 px o más, y el texto secundario en `muted-foreground` como lo más claro.
-- **Do** dar 44 px como mínimo a toda zona de toque (48 px para la acción principal de la banda).
-- **Do** dejar un solo botón primario por pantalla, en la banda o el encabezado.
-- **Do** mostrar la plata con `Money`: `$ 12.500`, tabular, alineada a la derecha.
-- **Do** marcar el estado con rectángulo redondeado y la actividad con pastilla con punto.
+- **Do** dejar el naranja (#C4470F) para la acción principal de la pantalla, con texto blanco, y todo lo demás en contorno, fantasma o tinta.
+- **Do** marcar selección y "ahora" en tinta: círculo negro, pastilla negra con la hora, anillo negro, relleno negro.
+- **Do** armar la agenda con horarios como columnas y actividades apiladas: tarjeta pastel para la salida con gente, fila fantasma punteada de una línea para la vacía.
+- **Do** escribir la plata con `Money` y números tabulares: "Debe $ X" en rojo, "Todo cobrado" con tilde en verde.
+- **Do** atenuar lo que ya salió aclarando el pastel, nunca la tinta.
+- **Do** abrir la reserva, la carga y el cobro en cajones sobre el día (pantalla completa en celular), y cerrar volviendo atrás.
+- **Do** usar la superficie plana `surface` para todo lo que flota.
+- **Do** mantener 16 px como piso de texto y 44 px como piso de toque.
 - **Do** acompañar cada ícono de navegación con su palabra.
-- **Do** escribir cada estado vacío como una frase que dice qué hacer.
-- **Do** marcar en pantalla los datos de ejemplo.
+- **Do** mantener las animaciones entre 120 y 220 ms, con dirección, y apagarlas con "reducir movimiento".
 
 ### Don't:
-- **Don't** poner texto blanco sobre el naranja puro #EA6524.
-- **Don't** volver a una segunda familia tipográfica ni a un display informal.
-- **Don't** usar un tono de estado para una actividad ni un tono de actividad para un estado.
-- **Don't** repetir "Pagado" o "Debe" con un badge que diga lo mismo.
-- **Don't** usar gris claro sobre blanco ni tamaños menores a 16 px.
-- **Don't** volver a bloques de degradé saturado ni usar `backdrop-filter` en cada fila; vidrio sobre vidrio tampoco.
+- **Don't** volver al vidrio (Liquid Glass): nada de `backdrop-filter`, blancos translúcidos, cantos especulares ni mesh de color de fondo.
+- **Don't** usar degradés en superficies, bandas o botones; el degradé es del logo y queda en el logo.
+- **Don't** volver a la banda de cifras sueltas ni al "tablero" con celdas de cupo y columna "Para resolver".
+- **Don't** pintar de naranja una acción secundaria, un borde, un ícono o una selección.
+- **Don't** usar un tono de estado para una actividad ni un pastel de actividad para un estado.
+- **Don't** darle a una salida vacía el mismo peso que a una con gente.
+- **Don't** poner sombra a las tarjetas de salida en reposo, ni sombras duras o desplazadas en ningún lado.
+- **Don't** usar los tamaños `xs` o `sm` de shadcn para texto ni para botones.
 - **Don't** agregar modo oscuro.
-- **Don't** aclarar el botón primario en hover hasta perder AA con el texto blanco.

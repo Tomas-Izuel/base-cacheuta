@@ -1,136 +1,149 @@
 import Link from "next/link";
-import { ChevronLeft, CircleAlert, CircleCheck, Phone } from "lucide-react";
+import { CalendarDays, ChevronLeft, CircleAlert, CircleCheck, Mail, Phone, StickyNote, Users } from "lucide-react";
+import { SheetTitle } from "@/components/ui/sheet";
 import { formatDayLong, formatTime } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import type { Account, BookingDetail } from "@/models/types";
-import { PaymentForm } from "@/views/payments/payment-form";
+import { CollectPayment } from "@/views/payments/collect-payment";
 import { PaymentList } from "@/views/payments/payment-list";
 import { ActivityPill } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
+import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
+import { Owed } from "@/views/shared/owed";
 import { PageContainer } from "@/views/shared/page-container";
-import { BookingStatusBadge, PaymentStatusBadge } from "@/views/shared/status-badge";
+import { BookingStatusBadge } from "@/views/shared/status-badge";
 import { BookingActions } from "./booking-actions";
+import { BookingDrawer, BOOKING_TITLE_ID } from "./booking-drawer";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ icon: Icon, children }: { icon: typeof Users; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{children}</dd>
-    </div>
+    <li className="flex items-start gap-3">
+      <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+      <span className="min-w-0">{children}</span>
+    </li>
   );
 }
 
-export function BookingDetailView({ booking: b, accounts }: { booking: BookingDetail; accounts: Account[] }) {
+/**
+ * Una reserva contada como una conversación: quién es, la plata arriba de todo (cuánto falta y un solo botón para
+ * cobrar), qué reservó, los pagos bajando como una línea de tiempo, y al final el estado. `inDrawer`: el mismo
+ * contenido en el panel lateral sobre el día, para cobrar sin salir de la agenda.
+ */
+export function BookingDetailView({ booking: b, accounts, inDrawer }: { booking: BookingDetail; accounts: Account[]; inDrawer?: boolean }) {
   const cancelled = b.effectiveStatus === "cancelled";
-  return (
-    <PageContainer className="max-w-3xl">
-      <Link href={`/dia/${b.date}`} className="inline-flex min-h-11 items-center gap-1 self-start font-medium text-primary">
-        <ChevronLeft className="size-5" aria-hidden />
-        Volver al día
-      </Link>
-
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="text-[1.75rem] leading-tight font-semibold text-balance">{b.holderName}</h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <ActivityPill activityId={b.activityId} name={b.activityName} />
-            <span className="first-letter:uppercase">{formatDayLong(b.date)}</span>
-            <span className="font-semibold tabular-nums">{formatTime(b.startTime)}</span>
-          </p>
-          <p className="flex flex-wrap gap-2">
-            <BookingStatusBadge status={b.effectiveStatus} />
-            {!cancelled && <PaymentStatusBadge status={b.paymentStatus} />}
-          </p>
+  const depositCovered = b.coveredCents >= b.depositCents;
+  const titleClass = "text-[1.75rem] leading-tight font-semibold text-balance";
+  const body = (
+    <>
+      <header className={cn("flex items-center gap-4", inDrawer && "pr-12")}>
+        <HolderAvatar name={b.holderName} activityId={b.activityId} className="size-14 text-xl sm:size-16 sm:text-2xl" />
+        <div className="flex min-w-0 flex-col">
+          {inDrawer ? (
+            <SheetTitle id={BOOKING_TITLE_ID} tabIndex={-1} className={cn(titleClass, "outline-none")}>
+              {b.holderName}
+            </SheetTitle>
+          ) : (
+            <h1 className={titleClass}>{b.holderName}</h1>
+          )}
+          <a
+            href={`tel:${b.holderPhone}`}
+            className="inline-flex min-h-11 w-fit items-center gap-1.5 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <Phone className="size-4" aria-hidden />
+            {b.holderPhone}
+          </a>
         </div>
-        <BookingActions id={b.id} status={b.effectiveStatus} collectedCents={b.collectedCents} />
       </header>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <ActivityPill activityId={b.activityId} name={b.activityName} />
+        <BookingStatusBadge status={b.effectiveStatus} />
+      </div>
+
       {cancelled && (
-        <p className="glass-flat rounded-2xl p-4">
+        <p className="rounded-2xl bg-chrome p-4">
           Reserva cancelada{b.cancelReason ? `: ${b.cancelReason}` : ""}. La seña cobrada no se devuelve.
         </p>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <section aria-labelledby="holder-title" className="glass-flat rounded-2xl p-5">
-          <h2 id="holder-title" className="text-xl font-semibold">
-            Datos
-          </h2>
-          <dl className="mt-2 divide-y divide-border">
-            <Row label="Teléfono">
-              <a href={`tel:${b.holderPhone}`} className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline">
-                <Phone className="size-4" aria-hidden />
-                {b.holderPhone}
-              </a>
-            </Row>
-            <Row label="Mail">
-              {b.holderEmail ? <span className="break-all">{b.holderEmail}</span> : <span className="font-normal text-muted-foreground">Sin mail cargado</span>}
-            </Row>
-            <Row label="Personas">
-              <span className="tabular-nums">{b.passengers}</span>
-            </Row>
-            <Row label="Precio por persona">
-              <Money cents={b.unitPriceCents} />
-            </Row>
-            {b.extras.map((e) => (
-              <Row key={e.extraId} label={e.name}>
-                <span className="tabular-nums">{e.quantity} × </span>
-                <Money cents={e.unitPriceCents} />
-              </Row>
-            ))}
-            {b.notes && <Row label="Notas">{b.notes}</Row>}
-          </dl>
-        </section>
-
-        <section aria-labelledby="money-title" className="glass-flat rounded-2xl p-5">
-          <h2 id="money-title" className="text-xl font-semibold">
-            Plata
-          </h2>
-          <dl className="mt-2 divide-y divide-border">
-            <Row label="Total">
-              <Money cents={b.totalCents} className="text-lg font-semibold" />
-            </Row>
-            <Row label="Cobrado">
-              <Money cents={b.collectedCents} />
-            </Row>
-            {b.collectedCents !== b.coveredCents && (
-              <Row label="Cubierto, con descuentos">
-                <Money cents={b.coveredCents} />
-              </Row>
+      <section aria-labelledby="money-title" className="surface flex flex-col gap-4 rounded-3xl p-5">
+        <h2 id="money-title" className="sr-only">
+          Plata
+        </h2>
+        <dl className="grid grid-cols-2 gap-4">
+          <div>
+            <dt className="text-muted-foreground">Total</dt>
+            <dd className="text-xl font-semibold">
+              <Money cents={b.totalCents} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Pagado</dt>
+            <dd className="text-xl font-semibold">
+              <Money cents={b.coveredCents} />
+            </dd>
+          </div>
+        </dl>
+        {!cancelled && (
+          <div className="border-t border-line pt-4">
+            {b.balanceCents > 0 ? (
+              <p className="flex flex-col">
+                <span className="text-muted-foreground">Falta</span>
+                <Money cents={b.balanceCents} className="text-5xl leading-tight font-semibold tracking-[-0.02em] text-danger" />
+              </p>
+            ) : (
+              <Owed cents={0} paidLabel="Todo cobrado" className="text-3xl [&_svg]:size-7" />
             )}
-            {!cancelled && (
-              <Row label="Saldo">
-                {b.balanceCents > 0 ? (
-                  <Money cents={b.balanceCents} className="text-lg font-semibold text-danger" />
-                ) : (
-                  <span className="text-lg font-semibold text-ok">Pagado</span>
-                )}
-              </Row>
-            )}
-          </dl>
-          {!cancelled && (
-            <p className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-              {b.coveredCents >= b.depositCents ? (
+            <p className="mt-3 flex items-center gap-2">
+              {depositCovered ? (
                 <CircleCheck className="size-5 shrink-0 text-ok" aria-hidden />
               ) : (
                 <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />
               )}
-              <span>
-                Seña de <Money cents={b.depositCents} className="font-medium" />:{" "}
-                {b.coveredCents >= b.depositCents ? (
-                  <strong className="text-ok">cubierta</strong>
-                ) : (
-                  <strong className="text-warn">
-                    faltan <Money cents={b.depositCents - b.coveredCents} />
-                  </strong>
-                )}
-              </span>
+              {depositCovered ? (
+                <strong className="text-ok">Seña cubierta</strong>
+              ) : (
+                <strong className="text-warn">
+                  Faltan <Money cents={b.depositCents - b.coveredCents} /> para la seña
+                </strong>
+              )}
             </p>
-          )}
-        </section>
-      </div>
+          </div>
+        )}
+        {b.collectedCents !== b.coveredCents && (
+          <p className="text-muted-foreground">
+            Cubierto <Money cents={b.coveredCents} /> · Cobrado <Money cents={b.collectedCents} /> (con descuentos)
+          </p>
+        )}
+        {/* Sin cobro en reservas canceladas: el comprobante subido quedaría huérfano. */}
+        {!cancelled && b.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={b.balanceCents} accounts={accounts} />}
+      </section>
 
-      <section aria-labelledby="payments-title" className="glass-flat flex flex-col gap-4 rounded-2xl p-5">
+      <ul className="flex flex-col gap-3">
+        <Fact icon={CalendarDays}>
+          <span className="first-letter:uppercase">{formatDayLong(b.date)}</span>, <span className="font-semibold tabular-nums">{formatTime(b.startTime)}</span>
+        </Fact>
+        <Fact icon={Users}>
+          <span className="tabular-nums">
+            {b.passengers} {b.passengers === 1 ? "persona" : "personas"}
+          </span>
+          <span className="text-muted-foreground"> × <Money cents={b.unitPriceCents} /></span>
+          {b.extras.map((e) => (
+            <span key={e.extraId} className="block text-muted-foreground">
+              {e.name}: <span className="tabular-nums">{e.quantity} ×</span> <Money cents={e.unitPriceCents} />
+            </span>
+          ))}
+        </Fact>
+        {b.holderEmail && (
+          <Fact icon={Mail}>
+            <span className="break-all">{b.holderEmail}</span>
+          </Fact>
+        )}
+        {b.notes && <Fact icon={StickyNote}>{b.notes}</Fact>}
+      </ul>
+
+      <section aria-labelledby="payments-title" className="flex flex-col gap-4">
         <h2 id="payments-title" className="text-xl font-semibold">
           Pagos
         </h2>
@@ -139,26 +152,31 @@ export function BookingDetailView({ booking: b, accounts }: { booking: BookingDe
         ) : (
           <PaymentList payments={b.payments} />
         )}
+        {!cancelled && b.balanceCents === 0 && b.payments.length > 0 && (
+          <p className="text-muted-foreground">Está paga completa. Si hubo un error, anulá el pago que corresponda y cobralo de nuevo.</p>
+        )}
       </section>
 
-      {/* Sin formulario en reservas canceladas: el comprobante subido quedaría huérfano. */}
-      {!cancelled && (
-        <section aria-labelledby="new-payment-title" className="glass-flat flex flex-col gap-4 rounded-2xl p-5">
-          <h2 id="new-payment-title" className="text-xl font-semibold">
-            Cargar un pago
-          </h2>
-          {b.balanceCents > 0 ? (
-            <PaymentForm
-              key={`${b.balanceCents}-${b.payments.length}`}
-              bookingId={b.id}
-              balanceCents={b.balanceCents}
-              accounts={accounts}
-            />
-          ) : (
-            <p>Esta reserva está paga completa. Si hubo un error, anulá el pago de arriba y cargalo de nuevo.</p>
-          )}
-        </section>
-      )}
+      <section aria-labelledby="status-title" className="flex flex-col gap-3 border-t border-line pt-6">
+        <h2 id="status-title" className="text-xl font-semibold">
+          Estado de la reserva
+        </h2>
+        <BookingActions id={b.id} status={b.effectiveStatus} collectedCents={b.collectedCents} />
+      </section>
+    </>
+  );
+
+  if (inDrawer) return <BookingDrawer>{body}</BookingDrawer>;
+  return (
+    <PageContainer className="max-w-2xl gap-5">
+      <Link
+        href={`/dia/${b.date}?salida=${b.departureId}`}
+        className="-ml-2 inline-flex min-h-11 items-center gap-1 self-start rounded-full px-2 font-medium hover:bg-chrome"
+      >
+        <ChevronLeft className="size-5" aria-hidden />
+        Volver a la salida
+      </Link>
+      {body}
     </PageContainer>
   );
 }

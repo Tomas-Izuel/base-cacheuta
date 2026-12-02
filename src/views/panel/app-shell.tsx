@@ -1,58 +1,75 @@
 import Image from "next/image";
 import Link from "next/link";
-import { KeyRound } from "lucide-react";
+import { AccountMenu } from "./account-menu";
+import { ActivityFilterProvider, AgendaOnly } from "./activity-filter";
+import { CalendarProvider } from "./booking-counts";
+import { MiniCalendar } from "./mini-calendar";
 import { NavLinks } from "./nav-links";
-import { SignOutButton } from "./sign-out-button";
+import { NewBookingLink } from "./new-booking-link";
+import { WeekStrip } from "./week-strip";
 
 /**
- * Marco del panel en Liquid Glass: el menú lateral es un panel de vidrio flotante a 12 px del borde en escritorio;
- * en celular, la barra de arriba y la de abajo son cápsulas flotantes (respetan el área segura del equipo).
- * `userName` llega ya envuelto en su propio Suspense desde el layout, así el marco no espera a la sesión.
+ * Marco del panel: a la izquierda, en gris muy claro, el calendario del mes, las actividades y el menú;
+ * a la derecha el área de trabajo, blanca. En celular, barra de arriba con la acción principal, la cuenta y la
+ * semana, y menú de abajo. `userName` y `activities` llegan ya envueltos en su Suspense desde el layout, así el
+ * marco sale sin esperar a la sesión ni a la base.
  */
-export function AppShell({ userName, children }: { userName: React.ReactNode; children: React.ReactNode }) {
+export function AppShell({
+  userName,
+  activities,
+  children,
+}: {
+  userName: React.ReactNode;
+  activities: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17.25rem_1fr]">
-      <aside className="hidden glass lg:sticky lg:top-3 lg:m-3 lg:mr-0 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:flex-col lg:rounded-3xl lg:px-4 lg:py-6">
-        <Link href="/" className="mb-8 flex items-center gap-3 px-2" aria-label="Base Cacheuta, ir a hoy">
-          <Image src="/brand/base-cacheuta.svg" alt="" width={46} height={48} priority />
-          <span className="text-xl leading-tight font-semibold tracking-tight text-brand-plum">
-            Base
-            <br />
-            Cacheuta
-          </span>
-        </Link>
-        <nav aria-label="Principal" className="[&_a]:rounded-full">
-          <NavLinks variant="side" />
-        </nav>
-        <div className="mt-auto border-t border-sidebar-border pt-4">
-          <div className="truncate px-2 font-medium">{userName}</div>
-          <Link
-            href="/cambiar-contrasena"
-            className="mt-1 flex h-11 items-center gap-3 rounded-full px-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+    <ActivityFilterProvider>
+      <CalendarProvider>
+        <div className="min-h-dvh lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
+          <aside className="hidden bg-chrome lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+            {/* Lo de arriba se desliza si la pantalla es baja; el menú y la cuenta quedan siempre a la vista. */}
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pt-4 pb-3">
+              <Link href="/" className="flex items-center gap-3 px-2" aria-label="Base Cacheuta, ir a hoy">
+                <Image src="/brand/base-cacheuta.svg" alt="" width={40} height={42} priority />
+                <span className="text-xl font-semibold tracking-tight">Base Cacheuta</span>
+              </Link>
+              <NewBookingLink className="w-full" />
+              <MiniCalendar />
+              <AgendaOnly>{activities}</AgendaOnly>
+            </div>
+            <div className="shrink-0 border-t border-sidebar-border px-3 py-2">
+              <nav aria-label="Principal">
+                <NavLinks variant="side" />
+              </nav>
+              <div className="mt-2 border-t border-sidebar-border pt-2">
+                <AccountMenu userName={userName} variant="side" />
+              </div>
+            </div>
+          </aside>
+
+          <header className="sticky top-0 z-20 border-b border-line bg-white pt-[env(safe-area-inset-top)] lg:hidden">
+            <div className="flex h-14 items-center gap-2 px-3">
+              <Link href="/" aria-label="Base Cacheuta, ir a hoy" className="flex shrink-0 items-center gap-2">
+                <Image src="/brand/base-cacheuta.svg" alt="" width={32} height={34} />
+                <span className="font-semibold max-sm:sr-only">Base Cacheuta</span>
+              </Link>
+              <NewBookingLink className="ml-auto h-11 px-4 text-base" />
+              <AccountMenu userName={userName} variant="top" />
+            </div>
+            <WeekStrip />
+          </header>
+
+          <main className="min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
+
+          <nav
+            aria-label="Principal"
+            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
           >
-            <KeyRound className="size-5" aria-hidden />
-            Cambiar contraseña
-          </Link>
-          <SignOutButton className="w-full text-muted-foreground hover:text-foreground" />
+            <NavLinks variant="bottom" />
+          </nav>
         </div>
-      </aside>
-
-      <header className="sticky top-[max(0.75rem,env(safe-area-inset-top))] z-20 mx-3 mt-[max(0.75rem,env(safe-area-inset-top))] flex h-16 items-center gap-3 rounded-full glass [--glass-bg:var(--glass-bg-strong)] pr-3 pl-4 lg:hidden">
-        <Link href="/" aria-label="Base Cacheuta, ir a hoy" className="-ml-1.5 flex size-11 items-center justify-center rounded-full">
-          <Image src="/brand/base-cacheuta.svg" alt="" width={34} height={36} />
-        </Link>
-        <div className="ml-auto min-w-0 truncate text-muted-foreground">{userName}</div>
-        <SignOutButton className="gap-2 px-3" />
-      </header>
-
-      <main className="min-w-0 pb-[calc(6.75rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
-
-      <nav
-        aria-label="Principal"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-full glass [--glass-bg:var(--glass-bg-strong)] p-1.5 lg:hidden [&_a]:h-14 [&_a]:rounded-full [&_a[aria-current=page]]:bg-white [&_a[aria-current=page]]:shadow-[inset_0_1px_0_#fff,0_2px_8px_-2px_rgb(118_22_78/0.25)]"
-      >
-        <NavLinks variant="bottom" />
-      </nav>
-    </div>
+      </CalendarProvider>
+    </ActivityFilterProvider>
   );
 }

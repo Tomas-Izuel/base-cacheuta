@@ -1,17 +1,34 @@
-// Color estable por actividad (por id). Familia aparte de los tonos de estado: el color dice
-// "actividad" y nunca se confunde con un estado. Todos AA. Ver DESIGN.md.
+import { Compass, Footprints, Mountain, Trees, Waves, type LucideIcon } from "lucide-react";
+
+// Color estable por actividad (por id). `bg` es el pastel de la tarjeta, `fg` la tinta del mismo tono
+// (AA sobre su pastel: 6:1 o más) y `dot` el tono sólido para puntos y casillas. El color dice
+// "actividad" y nunca se confunde con un estado (rojo y verde son de la plata).
 const TONES = [
-  { fg: "#0e6b66", bg: "#dcf2ef" },
-  { fg: "#3f4ba8", bg: "#e7e9fa" },
-  { fg: "#6b3fa0", bg: "#efe8f8" },
-  { fg: "#5c4a3d", bg: "#ece6e0" },
-  { fg: "#5b6611", bg: "#eef1d6" },
-  { fg: "#3e5566", bg: "#e6ecf0" },
+  { fg: "#4b3a9a", bg: "#e9e4fb", dot: "#7c5ce0" },
+  { fg: "#14634a", bg: "#d8f3e6", dot: "#2db784" },
+  { fg: "#1d5a8c", bg: "#d9ecfa", dot: "#3b9ae1" },
+  { fg: "#8a3f12", bg: "#fde6d6", dot: "#f08a4b" },
+  { fg: "#6b5200", bg: "#fbf0c6", dot: "#e0b400" },
+  { fg: "#922b52", bg: "#fadde6", dot: "#e0527f" },
 ];
 
 export const activityTone = (activityId: number) => TONES[(activityId - 1) % TONES.length];
 
-/** Pastilla completa con punto: así se reconoce una actividad (el estado es un rectángulo redondeado). */
+// Las actividades se cargan en Ajustes, así que el pictograma sale de una palabra del nombre.
+const ICONS: [RegExp, LucideIcon][] = [
+  [/raft|kayak|canot/, Waves],
+  [/cabalg|caball/, Trees],
+  [/trek|sender|caminat/, Footprints],
+  [/rapel|rappel|escal|monta/, Mountain],
+];
+
+export function ActivityIcon({ name, className }: { name: string; className?: string }) {
+  const key = name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const Icon = ICONS.find(([re]) => re.test(key))?.[1] ?? Compass;
+  return <Icon className={className} aria-hidden />;
+}
+
+/** Pastilla tinta con punto, para listas y pantallas que no son la agenda. */
 export function ActivityPill({ activityId, name }: { activityId: number; name: string }) {
   const tone = activityTone(activityId);
   return (
@@ -19,7 +36,18 @@ export function ActivityPill({ activityId, name }: { activityId: number; name: s
       className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[1.0625rem] font-semibold"
       style={{ color: tone.fg, background: tone.bg }}
     >
-      <span className="size-2.5 rounded-full" style={{ background: tone.fg }} aria-hidden />
+      <span className="size-2.5 rounded-full" style={{ background: tone.dot }} aria-hidden />
+      {name}
+    </span>
+  );
+}
+
+/** Pastilla blanca con pictograma y nombre: va sobre el pastel de una salida. */
+export function ActivityTag({ activityId, name }: { activityId: number; name: string }) {
+  const tone = activityTone(activityId);
+  return (
+    <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-white px-3.5 text-base font-semibold" style={{ color: tone.fg }}>
+      <ActivityIcon name={name} className="size-4" />
       {name}
     </span>
   );

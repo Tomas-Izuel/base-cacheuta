@@ -1,30 +1,34 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Banknote, Landmark } from "lucide-react";
+import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { payGuide } from "@/controllers/guides.actions";
 import { formatDayLong } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { payGuideSchema } from "@/models/guides.schema";
 import { DialogForm, FormDialog } from "@/views/shared/form-dialog";
-import { TextField } from "@/views/shared/form-field";
+import { DateField } from "@/views/shared/date-field";
+import { FormField } from "@/views/shared/form-field";
 import { useActionForm } from "@/views/shared/use-action-form";
 
 const METHODS = [
-  { value: "cash", label: "Efectivo" },
-  { value: "transfer", label: "Transferencia" },
+  { value: "cash", label: "Efectivo", icon: Banknote },
+  { value: "transfer", label: "Transferencia", icon: Landmark },
 ] as const;
 
 type Props = { guideId: number; guideName: string; until: string; today: string; pendingCents: number };
 
-/** Hay un Pagar por guía: el botón primario de la pantalla es el de confirmar dentro del diálogo. */
+/** Un "Pagar $ X" por guía, con el monto a la vista; el diálogo lo repite y pide cómo se paga. */
 export function PayGuideButton(props: Props) {
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="lg">
-          Pagar a {props.guideName}
+        <Button size="lg" aria-label={`Pagar ${formatMoney(props.pendingCents)} a ${props.guideName}`}>
+          Pagar {formatMoney(props.pendingCents)}
         </Button>
       }
       title={`Pagar a ${props.guideName}`}
@@ -52,7 +56,7 @@ function PayForm({ guideId, until, today, pendingCents, close }: Props & { close
       close();
     },
   });
-  const { register, formState } = form;
+  const { control, register, formState } = form;
   const methodError = formState.errors.method?.message;
 
   return (
@@ -64,22 +68,21 @@ function PayForm({ guideId, until, today, pendingCents, close }: Props & { close
       submitLabel={`Confirmar pago de ${formatMoney(pendingCents)}`}
       pendingLabel="Pagando…"
     >
-      <p className="rounded-xl bg-accent p-4 text-accent-foreground">
+      <p className="rounded-xl bg-chrome p-4">
         Se le paga
-        <span className="block text-[1.75rem] leading-tight font-semibold tabular-nums">{formatMoney(pendingCents)}</span>
+        <span className="block text-[2rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{formatMoney(pendingCents)}</span>
       </p>
-
-      <TextField label="Fecha del pago" type="date" max={today} error={formState.errors.paidOn?.message} {...register("paidOn")} />
 
       <fieldset aria-describedby={methodError ? "pay-method-error" : undefined} className="flex flex-col gap-2">
         <legend className="mb-2 font-medium">Cómo se le paga</legend>
         <div className="grid grid-cols-2 gap-3">
-          {METHODS.map(({ value, label }) => (
+          {METHODS.map(({ value, label, icon: Icon }) => (
             <label
               key={value}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-input bg-background px-3 font-medium transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-input bg-white px-3 font-medium transition-colors hover:bg-chrome has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input type="radio" value={value} className="sr-only" {...register("method")} />
+              <Icon aria-hidden />
               {label}
             </label>
           ))}
@@ -90,6 +93,16 @@ function PayForm({ guideId, until, today, pendingCents, close }: Props & { close
           </p>
         )}
       </fieldset>
+
+      <Controller
+        control={control}
+        name="paidOn"
+        render={({ field }) => <DateField label="Fecha del pago" value={field.value} max={today} error={formState.errors.paidOn?.message} onChange={field.onChange} />}
+      />
+
+      <FormField label="Nota (opcional)" error={formState.errors.notes?.message}>
+        {(control) => <Textarea {...control} maxLength={500} className="min-h-16" {...register("notes")} />}
+      </FormField>
     </DialogForm>
   );
 }

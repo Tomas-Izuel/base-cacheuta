@@ -56,6 +56,7 @@ export function VoidPaymentButton({ paymentId, amountCents, paidOn }: { paymentI
         description={`El pago de ${formatMoney(amountCents)} del ${formatDayLong(paidOn)} queda en el historial, tachado y con tu motivo. Sus bajadas vuelven a estar pendientes.`}
         confirmLabel="Anular pago"
         pending={pending}
+        destructive
         onConfirm={confirm}
       >
         <FormAlert message={formError} />

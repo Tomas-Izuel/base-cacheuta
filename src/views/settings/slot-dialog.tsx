@@ -1,10 +1,11 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { addScheduleSlot } from "@/controllers/settings.actions";
 import { scheduleSlotSchema } from "@/models/settings.schema";
-import { TextField } from "@/views/shared/form-field";
+import { TimeField } from "@/views/shared/time-field";
 import { useActionForm } from "@/views/shared/use-action-form";
 import { DialogForm, FormDialog } from "@/views/shared/form-dialog";
 
@@ -17,7 +18,7 @@ function SlotForm({ target, close }: { target: Target; close: () => void }) {
     action: addScheduleSlot,
     onSuccess: close,
   });
-  const { register, formState } = form;
+  const { control, formState } = form;
   const { errors } = formState;
 
   return (
@@ -29,7 +30,11 @@ function SlotForm({ target, close }: { target: Target; close: () => void }) {
       formError={formError ?? errors.seasonId?.message ?? errors.activityId?.message ?? null}
       submitLabel="Agregar horario"
     >
-      <TextField label="Hora de salida" type="time" error={errors.startTime?.message} {...register("startTime")} />
+      <Controller
+        control={control}
+        name="startTime"
+        render={({ field }) => <TimeField label="Hora de salida" value={field.value} error={errors.startTime?.message} onChange={field.onChange} />}
+      />
     </DialogForm>
   );
 }

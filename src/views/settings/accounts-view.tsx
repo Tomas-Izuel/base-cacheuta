@@ -5,8 +5,8 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
 import { AccountDialog } from "./account-dialog";
-import { ActiveToggle } from "@/views/shared/active-toggle";
-import { RowFact, RowFacts, SettingsList, SettingsRow } from "./settings-list";
+import { ActiveSwitch } from "@/views/shared/active-switch";
+import { RowDetail, SettingsList, SettingsRow } from "./settings-list";
 
 export function AccountsView({ accounts }: { accounts: Account[] }) {
   return (
@@ -30,8 +30,7 @@ export function AccountsView({ accounts }: { accounts: Account[] }) {
               active={account.active}
               actions={
                 <>
-                  <AccountDialog account={account} />
-                  <ActiveToggle
+                  <ActiveSwitch
                     id={account.id}
                     active={account.active}
                     name={account.label}
@@ -39,16 +38,14 @@ export function AccountsView({ accounts }: { accounts: Account[] }) {
                     deactivateTitle={`Desactivar ${account.label}`}
                     deactivateDescription="Deja de aparecer para cargar pagos nuevos. No se borra nada: los pagos que ya entraron ahí quedan guardados y la podés reactivar cuando quieras."
                   />
+                  <AccountDialog account={account} />
                 </>
               }
             >
-              <RowFacts>
-                <RowFact label="Titular">{account.holderName}</RowFact>
-                <RowFact label="Alias">{account.alias ?? "Sin alias"}</RowFact>
-                <RowFact label="CBU o CVU">
-                  <span className="break-all">{account.cbu ?? "Sin CBU"}</span>
-                </RowFact>
-              </RowFacts>
+              <RowDetail>Titular: {account.holderName}</RowDetail>
+              <RowDetail>
+                Alias: {account.alias ?? "sin alias"} · CBU o CVU: <span className="break-all">{account.cbu ?? "sin CBU"}</span>
+              </RowDetail>
             </SettingsRow>
           ))}
         </SettingsList>

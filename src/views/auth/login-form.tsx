@@ -24,6 +24,7 @@ export function LoginForm() {
         type="email"
         inputMode="email"
         autoComplete="username"
+        className="h-12"
         autoCapitalize="none"
         spellCheck={false}
         error={formState.errors.email?.message}
@@ -32,10 +33,11 @@ export function LoginForm() {
       <PasswordField
         label="Contraseña"
         autoComplete="current-password"
+        className="h-12"
         error={formState.errors.password?.message}
         {...register("password")}
       />
-      <SubmitButton size="lg" pending={pending} pendingLabel="Ingresando…">
+      <SubmitButton size="lg" className="w-full" pending={pending} pendingLabel="Ingresando…">
         Ingresar
       </SubmitButton>
     </form>

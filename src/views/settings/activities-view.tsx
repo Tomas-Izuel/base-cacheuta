@@ -6,9 +6,9 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
-import { ActiveToggle } from "@/views/shared/active-toggle";
+import { ActiveSwitch } from "@/views/shared/active-switch";
 import { ActivityDialog } from "./activity-dialog";
-import { RowFact, RowFacts, SettingsList, SettingsRow } from "./settings-list";
+import { RowAmount, RowDetail, SettingsList, SettingsRow } from "./settings-list";
 
 export function ActivitiesView({ activities }: { activities: Activity[] }) {
   return (
@@ -31,10 +31,14 @@ export function ActivitiesView({ activities }: { activities: Activity[] }) {
               key={activity.id}
               title={activity.name}
               active={activity.active}
+              aside={
+                <RowAmount label="por persona">
+                  <Money cents={activity.priceCents} />
+                </RowAmount>
+              }
               actions={
                 <>
-                  <ActivityDialog activity={activity} />
-                  <ActiveToggle
+                  <ActiveSwitch
                     id={activity.id}
                     active={activity.active}
                     name={activity.name}
@@ -42,22 +46,20 @@ export function ActivitiesView({ activities }: { activities: Activity[] }) {
                     deactivateTitle={`Desactivar ${activity.name}`}
                     deactivateDescription="Deja de ofrecerse para reservar. No se borra nada: las reservas y los conteos que ya tiene quedan guardados y la podés reactivar cuando quieras."
                   />
+                  <ActivityDialog activity={activity} />
                 </>
               }
             >
-              <RowFacts>
-                <RowFact label="Precio por persona">
-                  <Money cents={activity.priceCents} />
-                </RowFact>
-                <RowFact label="Cupo por salida">{activity.capacity} personas</RowFact>
-                <RowFact label="Pago al guía por bajada">
-                  {activity.guideRateCents === 0 ? (
-                    <Badge variant="warn">Falta cargarlo</Badge>
-                  ) : (
-                    <Money cents={activity.guideRateCents} />
-                  )}
-                </RowFact>
-              </RowFacts>
+              <RowDetail>Cupo {activity.capacity} personas</RowDetail>
+              <RowDetail>
+                {activity.guideRateCents === 0 ? (
+                  <Badge variant="warn">Falta cargar el pago al guía</Badge>
+                ) : (
+                  <>
+                    Guía: <Money cents={activity.guideRateCents} /> por bajada
+                  </>
+                )}
+              </RowDetail>
             </SettingsRow>
           ))}
         </SettingsList>

@@ -8,7 +8,8 @@ import { addGuideCount } from "@/controllers/guides.actions";
 import { formatMoney } from "@/lib/money";
 import { guideCountSchema } from "@/models/guides.schema";
 import { FormAlert } from "@/views/shared/form-alert";
-import { FormField, TextField } from "@/views/shared/form-field";
+import { FormField } from "@/views/shared/form-field";
+import { QuantityStepper } from "@/views/shared/quantity-stepper";
 import { SubmitButton } from "@/views/shared/submit-button";
 import { useActionForm } from "@/views/shared/use-action-form";
 import type { CountViewData } from "./count-view";
@@ -28,14 +29,16 @@ export function AddCountForm({ date, guides, activities }: Pick<CountViewData, "
     onSuccess: () => {
       toast.success("Bajadas anotadas.");
       form.resetField("runs");
+      // Para anotar la siguiente solo falta escribir las bajadas.
+      form.setFocus("runs");
     },
   });
-  const { register, formState } = form;
+  const { formState } = form;
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Anotar bajadas" className="glass-flat flex flex-col gap-4 rounded-2xl p-5">
+    <form onSubmit={onSubmit} noValidate aria-label="Anotar bajadas" className="flex flex-col gap-3 rounded-2xl bg-chrome p-4">
       <FormAlert message={formError ?? formState.errors.workDate?.message} />
-      <div className="grid gap-4 md:grid-cols-[1fr_1.4fr_8rem]">
+      <div className="grid items-start gap-4 md:grid-cols-[1fr_1.2fr_auto_auto]">
         <Controller
           control={form.control}
           name="guideId"
@@ -80,21 +83,19 @@ export function AddCountForm({ date, guides, activities }: Pick<CountViewData, "
             </FormField>
           )}
         />
-        <TextField
-          label="Bajadas"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          step={1}
-          autoComplete="off"
-          error={formState.errors.runs?.message}
-          {...register("runs")}
+        <Controller
+          control={form.control}
+          name="runs"
+          render={({ field, fieldState }) => (
+            <FormField label="Bajadas" error={fieldState.error?.message}>
+              {(control) => <QuantityStepper {...control} {...field} value={String(field.value ?? "")} max={50} />}
+            </FormField>
+          )}
         />
-      </div>
-      <div>
-        <SubmitButton size="lg" pending={pending} pendingLabel="Anotando…">
+        {/* Alinea el botón con los campos: baja lo que ocupa la etiqueta. */}
+        <SubmitButton pending={pending} pendingLabel="Agregando…" className="md:mt-8">
           <Plus aria-hidden />
-          Anotar bajadas
+          Agregar
         </SubmitButton>
       </div>
     </form>

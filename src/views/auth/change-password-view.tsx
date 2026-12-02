@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/views/panel/sign-out-button";
 import { AuthFrame } from "./auth-frame";
 import { ChangePasswordForm } from "./change-password-form";
@@ -17,9 +18,9 @@ export function ChangePasswordView({ forced }: { forced: boolean }) {
     >
       <ChangePasswordForm />
       {forced ? (
-        <SignOutButton className="justify-center border border-border" />
+        <SignOutButton className="h-12 w-full justify-center rounded-full border border-border px-5" />
       ) : (
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
           Volver sin cambiarla
         </Link>
       )}

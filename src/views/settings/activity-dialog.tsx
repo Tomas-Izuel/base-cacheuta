@@ -1,12 +1,14 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { saveActivity } from "@/controllers/settings.actions";
 import { activitySchema } from "@/models/settings.schema";
 import type { Activity } from "@/models/types";
-import { TextField } from "@/views/shared/form-field";
+import { FormField, TextField } from "@/views/shared/form-field";
 import { MoneyField } from "@/views/shared/money-field";
+import { QuantityStepper } from "@/views/shared/quantity-stepper";
 import { useActionForm } from "@/views/shared/use-action-form";
 import { DialogForm, FormDialog } from "@/views/shared/form-dialog";
 import { moneyInputText } from "@/lib/money";
@@ -35,13 +37,14 @@ function ActivityForm({ activity, close }: { activity?: Activity; close: () => v
     >
       <TextField label="Nombre" autoComplete="off" error={formState.errors.name?.message} {...register("name")} />
       <MoneyField label="Precio por persona" error={formState.errors.price?.message} {...register("price")} />
-      <TextField
-        label="Cupo por salida"
-        hint="Cuántas personas entran en cada salida."
-        inputMode="numeric"
-        autoComplete="off"
-        error={formState.errors.capacity?.message}
-        {...register("capacity")}
+      <Controller
+        control={form.control}
+        name="capacity"
+        render={({ field, fieldState }) => (
+          <FormField label="Cupo por salida" hint="Cuántas personas entran en cada salida." error={fieldState.error?.message}>
+            {(c) => <QuantityStepper {...c} {...field} value={String(field.value ?? "")} />}
+          </FormField>
+        )}
       />
       <MoneyField
         label="Pago al guía por bajada"

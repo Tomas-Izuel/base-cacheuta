@@ -2,48 +2,39 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { resetPassword, setUserActive } from "@/controllers/users.actions";
 import type { AppUser } from "@/models/types";
+import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/models/users.schema";
+import { ActiveSwitch } from "@/views/shared/active-switch";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { FormAlert } from "@/views/shared/form-alert";
 import { TemporaryPasswordDialog } from "./temporary-password-dialog";
 
 export function UserRow({ user, isSelf }: { user: AppUser; isSelf: boolean }) {
-  const [confirm, setConfirm] = useState<"reset" | "deactivate" | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function run(task: () => Promise<void>) {
+  const reset = () => {
     setError(null);
     startTransition(async () => {
-      await task();
-      setConfirm(null);
-    });
-  }
-
-  const reset = () =>
-    run(async () => {
       const result = await resetPassword(user.id);
       if (result.ok) setTemporaryPassword(result.data.temporaryPassword);
       else setError(result.message);
+      setConfirmingReset(false);
     });
-
-  const toggleActive = (active: boolean) =>
-    run(async () => {
-      const result = await setUserActive(user.id, active);
-      if (result.ok) toast.success(active ? `${user.fullName} puede ingresar de nuevo.` : `${user.fullName} ya no puede ingresar.`);
-      else setError(result.message);
-    });
+  };
 
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <p className="font-semibold">{user.fullName}</p>
+    <li className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className={user.active ? "text-[1.0625rem] font-semibold" : "text-[1.0625rem] font-semibold text-muted-foreground"}>
+          {user.fullName}
+        </p>
         <p className="break-all text-muted-foreground">{user.email}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
@@ -53,47 +44,41 @@ export function UserRow({ user, isSelf }: { user: AppUser; isSelf: boolean }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 sm:items-end">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
           {isSelf ? (
-            <Link href="/cambiar-contrasena" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/cambiar-contrasena" className={cn(buttonVariants({ variant: "outline" }))}>
               Cambiar mi contraseña
             </Link>
-          ) : user.active ? (
-            <>
-              <Button variant="outline" onClick={() => setConfirm("reset")}>
-                Restablecer contraseña
-              </Button>
-              <Button variant="destructive" onClick={() => setConfirm("deactivate")}>
-                Desactivar
-              </Button>
-            </>
           ) : (
-            <Button variant="outline" disabled={pending} onClick={() => toggleActive(true)}>
-              Reactivar
-            </Button>
+            <>
+              <ActiveSwitch
+                id={user.id}
+                active={user.active}
+                name={user.fullName}
+                action={setUserActive}
+                deactivateTitle={`Desactivar a ${user.fullName}`}
+                deactivateDescription="Se le cierra la sesión y no va a poder ingresar. No se borra nada: lo que cargó queda guardado y la podés reactivar cuando quieras."
+              />
+              {user.active && (
+                <Button variant="outline" onClick={() => setConfirmingReset(true)}>
+                  Restablecer contraseña
+                </Button>
+              )}
+            </>
           )}
         </div>
         <FormAlert message={error} />
       </div>
 
       <ConfirmDialog
-        open={confirm === "reset"}
-        onOpenChange={(open) => !open && setConfirm(null)}
+        open={confirmingReset}
+        onOpenChange={setConfirmingReset}
         title={`Restablecer la contraseña de ${user.fullName}`}
         description="Se le cierra la sesión y la contraseña anterior deja de servir. Vas a ver una contraseña temporal, una sola vez, para pasársela."
         confirmLabel="Restablecer contraseña"
         pending={pending}
         onConfirm={reset}
-      />
-      <ConfirmDialog
-        open={confirm === "deactivate"}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        title={`Desactivar a ${user.fullName}`}
-        description="Se le cierra la sesión y no va a poder ingresar. No se borra nada: lo que cargó queda guardado y la podés reactivar cuando quieras."
-        confirmLabel="Desactivar"
-        pending={pending}
-        onConfirm={() => toggleActive(false)}
       />
       {temporaryPassword && (
         <TemporaryPasswordDialog

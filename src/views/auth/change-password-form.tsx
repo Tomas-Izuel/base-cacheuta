@@ -22,16 +22,18 @@ export function ChangePasswordForm() {
         label="Contraseña nueva"
         hint="Al menos 8 caracteres."
         autoComplete="new-password"
+        className="h-12"
         error={formState.errors.password?.message}
         {...register("password")}
       />
       <PasswordField
         label="Repetí la contraseña nueva"
         autoComplete="new-password"
+        className="h-12"
         error={formState.errors.confirm?.message}
         {...register("confirm")}
       />
-      <SubmitButton size="lg" pending={pending} pendingLabel="Guardando…">
+      <SubmitButton size="lg" className="w-full" pending={pending} pendingLabel="Guardando…">
         Guardar contraseña
       </SubmitButton>
     </form>

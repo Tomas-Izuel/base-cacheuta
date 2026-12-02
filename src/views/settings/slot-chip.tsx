@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { removeScheduleSlot } from "@/controllers/settings.actions";
 import { formatTime } from "@/lib/dates";
+import { activityTone } from "@/views/shared/activity-pill";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 
 /** Un horario de la temporada con su "Quitar". Quitarlo no toca las salidas que ya están creadas. */
@@ -14,13 +15,14 @@ export function SlotChip({
   activityName,
   seasonName,
 }: {
-  slot: { id: number; startTime: string };
+  slot: { id: number; activityId: number; startTime: string };
   activityName: string;
   seasonName: string;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
   const time = formatTime(slot.startTime);
+  const tone = activityTone(slot.activityId);
 
   function remove() {
     startTransition(async () => {
@@ -32,11 +34,15 @@ export function SlotChip({
   }
 
   return (
-    <li className="flex items-center rounded-xl border border-border bg-white/70 pl-3">
-      <span className="font-semibold tabular-nums">{time}</span>
+    <li
+      className="flex w-fit items-center rounded-full pl-3.5 font-semibold"
+      style={{ background: tone.bg, color: tone.fg }}
+    >
+      <span className="tabular-nums">{time}</span>
       <Button
         variant="ghost"
         size="icon"
+        className="rounded-full hover:bg-white/60 hover:text-inherit"
         aria-label={`Quitar el horario de las ${time} de ${activityName}`}
         onClick={() => setConfirming(true)}
       >

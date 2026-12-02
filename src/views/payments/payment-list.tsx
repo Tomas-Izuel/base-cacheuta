@@ -10,13 +10,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getReceiptUrl, voidPayment } from "@/controllers/payments.actions";
 import { formatDayLong } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { voidPaymentSchema, PAYMENT_METHOD_LABELS } from "@/models/payments.schema";
 import type { Payment } from "@/models/types";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { FormAlert } from "@/views/shared/form-alert";
 import { Money } from "@/views/shared/money";
+import { METHOD_ICONS } from "./method-icons";
 
-/** Pagos de la reserva. Los anulados quedan a la vista, tachados y con el motivo: la plata no se borra. */
+/** Pagos de la reserva. Los anulados quedan a la vista, con el monto tachado y el motivo: la plata no se borra. */
 export function PaymentList({ payments }: { payments: Payment[] }) {
   const [target, setTarget] = useState<Payment | null>(null);
   const [reason, setReason] = useState("");
@@ -39,7 +41,7 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
     startTransition(async () => {
       const result = await voidPayment(target.id, parsed.data);
       if (result.ok) {
-        toast.success("El pago quedó anulado. Sigue en la lista, tachado.");
+        toast.success("El pago quedó anulado. Sigue en la lista, con el monto tachado.");
         return close();
       }
       const fieldError = result.fieldErrors?.reason?.[0];
@@ -69,69 +71,62 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
   return (
     <div className="flex flex-col gap-3">
       <FormAlert message={error} />
-      <ul className="divide-y divide-border">
+      <ul>
         {payments.map((p) => {
           const voided = p.voidedAt !== null;
           const discount = p.coveredCents - p.collectedCents;
+          const Icon = METHOD_ICONS[p.method];
           return (
-            <li key={p.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className={voided ? "text-muted-foreground line-through" : undefined}>
-                  <span className="font-semibold first-letter:uppercase">{formatDayLong(p.paidOn)}</span>
-                  <span className="mx-2" aria-hidden>
-                    ·
-                  </span>
-                  <span className="font-medium">{PAYMENT_METHOD_LABELS[p.method]}</span>
-                  {p.accountLabel && <span> a {p.accountLabel}</span>}
-                </p>
+            // La línea fina une cada pago con el siguiente, como una conversación que baja.
+            <li
+              key={p.id}
+              className="relative flex gap-3 pb-6 before:absolute before:top-11 before:bottom-0 before:left-[1.375rem] before:w-px before:bg-line last:pb-0 last:before:hidden"
+            >
+              <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-chrome">
+                <Icon className="size-5" />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className={cn("flex items-start justify-between gap-3", voided && "text-muted-foreground")}>
+                  <p className="min-w-0 text-[1.0625rem] font-semibold">
+                    {PAYMENT_METHOD_LABELS[p.method]}
+                    {p.accountLabel && <span className="font-normal"> a {p.accountLabel}</span>}
+                  </p>
+                  <Money cents={p.collectedCents} className={cn("shrink-0 text-xl font-semibold", voided && "line-through")} />
+                </div>
                 <p className="text-muted-foreground">
+                  <span className="first-letter:uppercase">{formatDayLong(p.paidOn)}</span>
+                  {" · "}
                   {p.createdByName ? `Lo cargó ${p.createdByName}` : "Cargado desde el sistema"}
-                  {p.notes ? `. ${p.notes}` : ""}
                 </p>
+                {discount > 0 && (
+                  <p className="text-muted-foreground">
+                    Descuento {p.discountPercent}% (<Money cents={discount} />). Cubre <Money cents={p.coveredCents} /> de la reserva.
+                  </p>
+                )}
+                {p.notes && <p className="text-muted-foreground">{p.notes}</p>}
                 {voided && (
                   <p className="flex flex-wrap items-baseline gap-2">
-                    <Badge variant="muted">Anulado</Badge>
+                    <Badge variant="danger">Anulado</Badge>
                     <span>
                       {p.voidReason}
                       {p.voidedByName && <span className="text-muted-foreground"> · Lo anuló {p.voidedByName}</span>}
                     </span>
                   </p>
                 )}
-                <div className="mt-1 flex flex-wrap gap-2">
+                <div className="-ml-3 flex flex-wrap gap-1">
                   {p.hasReceipt && (
-                    <Button variant="outline" disabled={receiptPending} onClick={() => openReceipt(p.id)}>
+                    <Button variant="ghost" disabled={receiptPending} onClick={() => openReceipt(p.id)}>
                       <FileText aria-hidden />
                       Ver comprobante
                     </Button>
                   )}
                   {!voided && (
-                    <Button variant="destructive" onClick={() => setTarget(p)}>
+                    <Button variant="ghost" className="text-danger hover:bg-danger-soft hover:text-danger" onClick={() => setTarget(p)}>
                       Anular pago
                     </Button>
                   )}
                 </div>
               </div>
-
-              <dl
-                className={`grid shrink-0 grid-cols-[auto_auto] items-baseline justify-end gap-x-4 max-sm:self-end gap-y-0.5 sm:text-right ${voided ? "text-muted-foreground line-through" : ""}`}
-              >
-                <dt className="text-muted-foreground">Cubre</dt>
-                <dd className="text-right">
-                  <Money cents={p.coveredCents} />
-                </dd>
-                {discount > 0 && (
-                  <>
-                    <dt className="text-muted-foreground">Descuento {p.discountPercent}%</dt>
-                    <dd className="text-right">
-                      <Money cents={discount} />
-                    </dd>
-                  </>
-                )}
-                <dt className="font-medium">Cobrado</dt>
-                <dd className="text-right text-lg font-semibold">
-                  <Money cents={p.collectedCents} />
-                </dd>
-              </dl>
             </li>
           );
         })}
@@ -141,7 +136,7 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
         open={target !== null}
         onOpenChange={(open) => !open && close()}
         title="¿Anular este pago?"
-        description="El pago no se borra: queda en la lista tachado, con el motivo, y el saldo de la reserva vuelve a subir por lo que cubría."
+        description="El pago no se borra: queda en la lista con el monto tachado y el motivo, y el saldo de la reserva vuelve a subir por lo que cubría."
         confirmLabel="Anular pago"
         destructive
         pending={pending}

@@ -5,9 +5,9 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
-import { ActiveToggle } from "@/views/shared/active-toggle";
+import { ActiveSwitch } from "@/views/shared/active-switch";
 import { ExtraDialog } from "./extra-dialog";
-import { RowFact, RowFacts, SettingsList, SettingsRow } from "./settings-list";
+import { RowAmount, SettingsList, SettingsRow } from "./settings-list";
 
 export function ExtrasView({ extras }: { extras: Extra[] }) {
   return (
@@ -28,10 +28,14 @@ export function ExtrasView({ extras }: { extras: Extra[] }) {
               title={extra.name}
               active={extra.active}
               inactiveLabel="Inactivo"
+              aside={
+                <RowAmount label="por persona">
+                  <Money cents={extra.priceCents} />
+                </RowAmount>
+              }
               actions={
                 <>
-                  <ExtraDialog extra={extra} />
-                  <ActiveToggle
+                  <ActiveSwitch
                     id={extra.id}
                     active={extra.active}
                     name={extra.name}
@@ -39,15 +43,10 @@ export function ExtrasView({ extras }: { extras: Extra[] }) {
                     deactivateTitle={`Desactivar ${extra.name}`}
                     deactivateDescription="Deja de ofrecerse en las reservas nuevas. No se borra nada: las reservas que ya lo tienen quedan igual y lo podés reactivar cuando quieras."
                   />
+                  <ExtraDialog extra={extra} />
                 </>
               }
-            >
-              <RowFacts>
-                <RowFact label="Precio por persona">
-                  <Money cents={extra.priceCents} />
-                </RowFact>
-              </RowFacts>
-            </SettingsRow>
+            />
           ))}
         </SettingsList>
       )}

@@ -2,52 +2,56 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-/** La lista de cada pantalla de Ajustes: una sola superficie de vidrio con divisores, sin tarjetas anidadas. */
+/** La lista de cada pantalla de Ajustes: una sola superficie con divisores finos, sin tarjetas anidadas. */
 export function SettingsList({ children }: { children: ReactNode }) {
-  return <ul className="glass-flat divide-y divide-border overflow-hidden rounded-2xl">{children}</ul>;
+  return <ul className="surface divide-y divide-line overflow-hidden rounded-2xl">{children}</ul>;
 }
 
 /**
- * Una fila: nombre, datos y, a la derecha, las acciones. Lo inactivo no se aclara con opacidad
- * (bajaría el contraste): va en gris ciruela y con su etiqueta.
+ * Una fila: nombre y datos en gris a la izquierda, `aside` (la plata) alineado a la derecha, y al final
+ * las acciones. Lo inactivo no se aclara con opacidad (bajaría el contraste): va en gris y con su etiqueta.
  */
 export function SettingsRow({
   title,
   active = true,
   inactiveLabel = "Inactiva",
+  aside,
   actions,
   children,
 }: {
   title: string;
   active?: boolean;
   inactiveLabel?: string;
+  aside?: ReactNode;
   actions: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <li className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 basis-60">
         <div className="flex flex-wrap items-center gap-2">
           <p className={cn("text-[1.0625rem] font-semibold", !active && "text-muted-foreground")}>{title}</p>
           {!active && <Badge variant="muted">{inactiveLabel}</Badge>}
         </div>
         {children}
       </div>
-      <div className="flex flex-wrap gap-2 lg:justify-end">{actions}</div>
+      {aside}
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">{actions}</div>
     </li>
   );
 }
 
-/** Un dato rotulado de la fila ("Precio por persona", "$ 12.500"). */
-export function RowFact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium tabular-nums">{children}</dd>
-    </div>
-  );
+/** Dato secundario de la fila, en gris. */
+export function RowDetail({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("text-muted-foreground", className)}>{children}</p>;
 }
 
-export function RowFacts({ children }: { children: ReactNode }) {
-  return <dl className="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-3">{children}</dl>;
+/** Cifra a la derecha de la fila ("$ 29.400" y debajo, en gris, "por persona"). */
+export function RowAmount({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <p className="text-[1.0625rem] sm:text-right leading-snug font-semibold tabular-nums">
+      {children}
+      <span className="block text-base font-normal text-muted-foreground">{label}</span>
+    </p>
+  );
 }

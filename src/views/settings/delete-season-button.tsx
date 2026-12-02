@@ -22,7 +22,7 @@ export function DeleteSeasonButton({ id, name }: { id: number; name: string }) {
 
   return (
     <>
-      <Button variant="destructive" aria-label={`Eliminar la temporada ${name}`} onClick={() => setConfirming(true)}>
+      <Button variant="ghost" className="text-danger" aria-label={`Eliminar la temporada ${name}`} onClick={() => setConfirming(true)}>
         Eliminar
       </Button>
       <ConfirmDialog

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import type { GuideCount } from "@/models/types";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { FormAlert } from "@/views/shared/form-alert";
 import { FormField } from "@/views/shared/form-field";
+import { ActivityPill } from "@/views/shared/activity-pill";
 import { Money } from "@/views/shared/money";
 
 /** Un renglón del cuaderno. Pendiente: se corrige o se quita. Pagado: cerrado, sin acciones (para corregirlo se anula el pago). */
@@ -42,19 +44,21 @@ export function CountRow({ count }: { count: GuideCount }) {
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <p className="font-semibold">{count.activityName}</p>
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <ActivityPill activityId={count.activityId} name={count.activityName} />
         <p className="text-muted-foreground">
-          <span className="tabular-nums">{count.runs}</span> {count.runs === 1 ? "bajada" : "bajadas"} a{" "}
-          <Money cents={count.unitRateCents} /> cada una
+          <span className="tabular-nums">{count.runs}</span> {count.runs === 1 ? "bajada" : "bajadas"} a <Money cents={count.unitRateCents} /> cada una
         </p>
       </div>
 
       <div className="flex flex-col gap-3 sm:items-end">
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-          <Money cents={count.subtotalCents} className="min-w-24 text-right text-[1.0625rem] font-semibold" />
+          <Money cents={count.subtotalCents} className="min-w-24 text-[1.0625rem] font-semibold sm:text-right" />
           {closed ? (
-            <Badge variant="ok">Pagado</Badge>
+            <Badge variant="ok">
+              <Check aria-hidden strokeWidth={3} />
+              Pagado
+            </Badge>
           ) : editing ? null : (
             <>
               <Button variant="outline" onClick={() => setEditing(true)}>
@@ -89,7 +93,7 @@ export function CountRow({ count }: { count: GuideCount }) {
                     onChange={(e) => setRuns(e.target.value)}
                     className="w-28"
                   />
-                  <Button type="submit" variant="secondary" disabled={pending}>
+                  <Button type="submit" disabled={pending}>
                     Guardar
                   </Button>
                   <Button

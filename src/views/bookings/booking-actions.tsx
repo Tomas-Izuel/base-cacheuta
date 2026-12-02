@@ -57,45 +57,46 @@ export function BookingActions({
     });
   }
 
-  const cancel = (
-    <Button variant="destructive" disabled={pending} onClick={() => setCancelOpen(true)}>
-      Cancelar reserva
-    </Button>
-  );
+  const canCancel = status === "pending" || status === "expired" || status === "confirmed";
 
   return (
-    <div className="flex flex-col gap-3 sm:items-end">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {(status === "pending" || status === "expired") && (
-          <>
-            <Button disabled={pending} onClick={() => change("confirmed")}>
-              Confirmar reserva
-            </Button>
-            {cancel}
-          </>
+          <Button variant="outline" size="lg" disabled={pending} onClick={() => change("confirmed")}>
+            Confirmar reserva
+          </Button>
         )}
         {status === "confirmed" && (
           <>
-            <Button disabled={pending} onClick={() => change("done")}>
+            <Button variant="outline" size="lg" disabled={pending} onClick={() => change("done")}>
               Marcar realizada
             </Button>
-            <Button variant="outline" disabled={pending} onClick={() => change("no_show")}>
+            <Button variant="outline" size="lg" disabled={pending} onClick={() => change("no_show")}>
               No se presentó
             </Button>
-            {cancel}
           </>
         )}
         {(status === "done" || status === "no_show") && (
-          <Button variant="outline" disabled={pending} onClick={() => change("confirmed")}>
+          <Button variant="outline" size="lg" disabled={pending} onClick={() => change("confirmed")}>
             Deshacer: volver a confirmada
           </Button>
         )}
         {status === "cancelled" && (
-          <Button variant="outline" disabled={pending} onClick={() => change("confirmed")}>
+          <Button variant="outline" size="lg" disabled={pending} onClick={() => change("confirmed")}>
             Reactivar reserva
           </Button>
         )}
       </div>
+      {/* Cancelar va solo, lejos de "Cobrar" y de los demás estados: no se toca de casualidad. */}
+      {canCancel && (
+        <div className="mt-6 flex flex-col items-start gap-2 border-t border-line pt-6">
+          <p className="text-muted-foreground">¿El cliente no viene? La seña cobrada queda registrada y no se devuelve.</p>
+          <Button variant="destructive" size="lg" disabled={pending} onClick={() => setCancelOpen(true)}>
+            Cancelar reserva
+          </Button>
+        </div>
+      )}
       <FormAlert message={error} />
 
       <ConfirmDialog

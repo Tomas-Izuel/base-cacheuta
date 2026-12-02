@@ -1,7 +1,11 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { formatTime } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import type { Activity, ScheduleSlot, Season } from "@/models/types";
 import { SettingsNav } from "@/views/panel/settings-nav";
+import { ActivityPill } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
@@ -59,10 +63,15 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
       slots: season.slots.filter((s) => s.activityId === activity.id).sort((a, b) => a.startTime.localeCompare(b.startTime)),
     }))
     .filter(({ activity, slots }) => activity.active || slots.length > 0);
+  // Las columnas de la grilla son los horarios que existen en la temporada, de menor a mayor.
+  const hours = [...new Set(season.slots.map((s) => formatTime(s.startTime)))].sort();
+  const columns = { "--hours": Math.max(hours.length, 1) } as CSSProperties;
+  const hoursGrid = "md:grid md:grid-cols-[repeat(var(--hours),minmax(5.5rem,1fr))] md:items-center md:gap-x-3";
+  const rowGrid = "md:grid md:grid-cols-[11rem_minmax(0,1fr)_11.5rem] md:items-center md:gap-x-4";
 
   return (
-    <section aria-labelledby={`season-${season.id}`} className="glass-flat rounded-2xl">
-      <header className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <section aria-labelledby={`season-${season.id}`} className="surface overflow-hidden rounded-2xl">
+      <header className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
           <h2 id={`season-${season.id}`} className="text-[1.25rem] leading-snug font-semibold">
             {season.name}
@@ -76,26 +85,48 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
           <DeleteSeasonButton id={season.id} name={season.name} />
         </div>
       </header>
-      <ul className="divide-y divide-border border-t border-border">
-        {rows.map(({ activity, slots }) => (
-          <li key={activity.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[1.0625rem] font-semibold">{activity.name}</p>
-              {slots.length === 0 && <p className="text-muted-foreground">Sin horarios en esta temporada.</p>}
-              {slots.length > 0 && (
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {slots.map((slot) => (
-                    <SlotChip key={slot.id} slot={slot} activityName={activity.name} seasonName={season.name} />
-                  ))}
+      {/* Horarios como grilla: una fila por actividad y una columna por hora. En celular, cada actividad lista sus horas. */}
+      <div style={columns} className="border-t border-line">
+        {hours.length > 0 && (
+          <div className={cn("hidden bg-chrome px-5 py-2 text-base font-medium text-muted-foreground tabular-nums", rowGrid)} aria-hidden>
+            <span />
+            <div className={hoursGrid}>
+              {hours.map((h) => (
+                <span key={h}>{h}</span>
+              ))}
+            </div>
+            <span />
+          </div>
+        )}
+        <ul className="divide-y divide-line">
+          {rows.map(({ activity, slots }) => (
+            <li key={activity.id} className={cn("flex flex-col gap-3 px-4 py-4 sm:px-5", rowGrid)}>
+              <ActivityPill activityId={activity.id} name={activity.name} />
+              {slots.length === 0 ? (
+                <p className="text-muted-foreground">Sin horarios en esta temporada.</p>
+              ) : (
+                <ul className={cn("flex flex-wrap gap-2", hoursGrid)}>
+                  {hours.map((h) => {
+                    const slot = slots.find((s) => formatTime(s.startTime) === h);
+                    return slot ? (
+                      <SlotChip key={h} slot={slot} activityName={activity.name} seasonName={season.name} />
+                    ) : (
+                      <li key={h} aria-hidden className="hidden text-muted-foreground md:block">
+                        –
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
-            </div>
-            <SlotDialog
-              target={{ seasonId: season.id, seasonName: season.name, activityId: activity.id, activityName: activity.name }}
-            />
-          </li>
-        ))}
-      </ul>
+              <div className="md:justify-self-end">
+                <SlotDialog
+                  target={{ seasonId: season.id, seasonName: season.name, activityId: activity.id, activityName: activity.name }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
