@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { GuideDay, GuideDayLine } from "@/models/types";
 import { ActivityPill, activityTone } from "@/views/shared/activity-pill";
+import { BackToNow, DateStepper } from "@/views/shared/date-stepper";
 import { EmptyState } from "@/views/shared/empty-state";
 import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
@@ -18,8 +18,6 @@ export type CountViewData = {
   guides: GuideDay[];
   activities: { id: number; name: string; guideRateCents: number }[];
 };
-
-const dayButton = cn(buttonVariants({ variant: "outline", size: "icon" }));
 
 // Más palitos que esto no suman: el número siempre está al lado.
 const MAX_STICKS = 20;
@@ -67,33 +65,21 @@ export function CountView({ data }: { data: CountViewData }) {
   return (
     <PageContainer>
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance first-letter:uppercase sm:text-[2.25rem]">
-            {formatDayLong(date)}
-          </h1>
+        <div className="min-w-0">
+          <DateStepper
+            label="Cambiar de día"
+            prev={{ href: `/guias/conteo/${addDays(date, -1)}`, label: "Día anterior" }}
+            next={isToday ? null : { href: `/guias/conteo/${addDays(date, 1)}`, label: "Día siguiente" }}
+          >
+            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance first-letter:uppercase sm:text-[2.25rem]">
+              {formatDayLong(date)}
+            </h1>
+          </DateStepper>
           <p className="text-muted-foreground">Al cerrar el día, anotá cuántas bajadas hizo cada guía. Lo anotado es lo que se liquida.</p>
         </div>
-        <nav aria-label="Cambiar de día" className="flex items-center gap-1.5">
-          <Link href={`/guias/conteo/${addDays(date, -1)}`} aria-label="Día anterior" className={dayButton}>
-            <ChevronLeft aria-hidden />
-          </Link>
-          <Link
-            href={`/guias/conteo/${today}`}
-            aria-current={isToday ? "date" : undefined}
-            className={cn(buttonVariants({ variant: "outline" }), "px-5 aria-[current=date]:bg-chrome")}
-          >
-            Hoy
-          </Link>
-          {isToday ? (
-            <span aria-hidden className={cn(dayButton, "pointer-events-none opacity-50")}>
-              <ChevronRight />
-            </span>
-          ) : (
-            <Link href={`/guias/conteo/${addDays(date, 1)}`} aria-label="Día siguiente" className={dayButton}>
-              <ChevronRight aria-hidden />
-            </Link>
-          )}
-        </nav>
+        <BackToNow href={`/guias/conteo/${today}`} isNow={isToday}>
+          Volver a hoy
+        </BackToNow>
       </header>
 
       {guides.length === 0 ? (

@@ -11,13 +11,13 @@ export default async function DayPage({ params, searchParams }: PageProps<"/dia/
   await requireRole("admin");
   const [{ fecha }, { salida }] = await Promise.all([params, searchParams]);
   if (!isCalendarDate(fecha)) notFound();
-  const { schedule, monthResult } = await getDay(fecha);
+  const { schedule, todayFinance } = await getDay(fecha);
   return (
     // La key cambia con el día: así el cuerpo sale y entra con un fundido corto (ver globals.css).
     <ViewTransition key={fecha} enter="agenda-body" exit="agenda-body" default="none">
       <DayView
         schedule={schedule}
-        monthResult={monthResult}
+        todayFinance={todayFinance}
         now={fecha === todayInArgentina() ? nowTimeInArgentina() : null}
         selectedDepartureId={typeof salida === "string" && /^\d+$/.test(salida) ? Number(salida) : null}
       />

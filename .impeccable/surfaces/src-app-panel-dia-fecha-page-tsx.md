@@ -21,7 +21,7 @@ related_targets: ["src/views/day/day-view.tsx","src/app/(panel)/reservas/[id]/pa
 
 ## Direction contract
 
-THESIS: el día es una agenda, como la vista de un día de Google Calendar: las horas bajan por la izquierda y cada salida es un bloque del color de su actividad. La reserva se abre al costado como una conversación de WhatsApp, con la plata arriba. Rechaza el panel de tarjetas con cifras sueltas.
+THESIS: el día es una agenda, como la vista de un día de Google Calendar: las horas bajan por la izquierda y cada salida es un bloque del color de su actividad. La reserva se abre al costado como una conversación de WhatsApp, con la plata arriba. Rechaza el panel de cuatro cifras sueltas iguales (en hoy, tres tarjetas con un dibujo distinto cada una: Resumen de Hoy).
 
 OWN-WORLD: la referencia de agenda del usuario. Cromo gris muy claro #F4F5F7 en el panel izquierdo, área de trabajo blanca, tinta #1F2328, líneas de hora de 1 px #ECEDEF, sin vidrio ni degradés. Selección y "ahora" en negro (día elegido en círculo negro; pastilla negra con la hora y línea negra fina); el naranja de marca #C4470F marca la acción principal de cada pantalla ("Nueva reserva", "Cobrar", "Guardar"); todo lo demás va en contorno o tinta (decisión del usuario 2026-12-02, tras la revisión final). Salidas como tarjetas de evento pastel por actividad (radio 16 px): pastilla blanca con el pictograma y la actividad, "⋯", el título "14 de 24 personas", la deuda de la salida, y al pie las iniciales superpuestas de los titulares. Plata: "Debe $ X" en rojo #B42318, "Todo cobrado" en verde con tilde. Plus Jakarta Sans, números tabulares.
 
@@ -35,14 +35,11 @@ FORM: vista de un día de Google Calendar con panel de conversación estilo What
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Resumen de Hoy (pedido del usuario, 2026-12-02)
+## Resumen de Hoy (pedido del usuario, 2026-12-02; reescrito el mismo día)
 
-Pedido: "en Hoy deberíamos mostrar uno o dos resultados arriba de todo, cosas como balance de este mes". Dos resultados, solo en el día de hoy (en otros días queda la línea de personas como está), en una **frase** debajo de la fecha, nunca en tarjetas de cifras (rechazado: la banda con cuatro cifras y el panel de tarjetas sueltas; además es el molde "número grande + etiqueta" que esta casa no usa). Es la misma voz del veredicto de Balance.
+Primero fue una frase; el usuario la rechazó ("no quiero eso en texto") y pidió una fila de tarjetas de cifras como una captura de KPI (tarjeta blanca redondeada, ícono redondo arriba a la izquierda, etiqueta gris, cifra grande, pastilla chica de variación), pero con componentes distintos y con barras apiladas en capas para ingresos y egresos. Solo en el día de hoy; en otros días queda la línea gris de personas. Detalle de cada tarjeta, la leyenda siempre visible del gráfico y las reglas de responsive en DESIGN.md → Resumen de Hoy.
 
-- **Línea**: reemplaza a "N personas en M salidas" en hoy. Tres tramos separados por un punto medio gris, que bajan de renglón en celular (cada tramo entero, nunca cortado):
-  1. "14 personas en 3 salidas" (o "Todavía sin reservas"), en gris como hoy.
-  2. **Lo de hoy**: "Falta cobrar **$ 117.600**" con la cifra en `danger` semibold; si no falta nada y hay reservas, "Todo cobrado" con tilde en `ok`; sin reservas, el tramo no va.
-  3. **El mes**: "Diciembre: ganancia de **$ 1.230.000**" con la cifra en tinta semibold (pérdida: "Diciembre: pérdida de $ X" en `danger`), y todo el tramo es un enlace a Balance (subrayado al pasar, chevron de 16 px). Período: del 1 del mes a hoy, como el atajo "Este mes" de Balance.
-- **Tamaño**: 17 px; las cifras en 20 px semibold tabular. Es lo primero que se lee después de la fecha, pero no compite con ella (36 px).
-- **Datos**: lo que falta cobrar sale de `day_schedule.owedCents` (suma de la base, misma regla que cada salida). El mes sale de `finance_summary(1 del mes, hoy)`. La página del día ya es solo de administración.
-- **Rechazado**: tarjetas, mini gráficos, porcentajes sueltos. Si alguna vez se quiere más, se va a Balance.
+- **Tres tarjetas, tres dibujos**: Falta cobrar hoy (barra partida por salida que debe, color de su actividad) · Rentabilidad de diciembre (el margen en %, "de cada $ 100 quedaron $ X", el margen de los mismos días del mes anterior (una pérdida se lee con "Pérdida" en rojo sobre la cifra en tinta) y la barra salió / por pagar a guías / quedó; enlace a Balance; el resultado en pesos va solo en el gráfico) · Ingresos y egresos (Día / Semana, barras apiladas con signo, leyenda siempre visible, tooltip como desglose).
+- **Celular**: solo Hoy y Mes; el gráfico se esconde por debajo de `md`. Con el panel de la salida abierto, las dos chicas arriba y el gráfico debajo a todo el ancho (por contenedor).
+- **Datos**: `getDay` trae `todayFinance` (mes, mismos días del mes anterior, 30 días, 12 semanas), todo de `finance_summary`. Lo que falta cobrar sigue saliendo de `day_schedule.owedCents`. La vista no suma ni resta plata: el margen y su comparación salen de `marginPercent`.
+- **Rechazado**: cuatro tarjetas iguales "número + etiqueta + sparkline", dibujos que no salgan de un dato, un resultado en pesos repetido en dos tarjetas.

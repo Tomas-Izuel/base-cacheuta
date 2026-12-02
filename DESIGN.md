@@ -53,6 +53,7 @@ colors:
   chart-income: "#2f9e63"
   chart-expense: "#e2766a"
   chart-faded: "#e8e9ec"
+  chart-pending: "#8b9099"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans, sans-serif"
@@ -301,7 +302,7 @@ El panel es la vista de un día de Google Calendar llevada a la base: a la izqui
 
 Es plano, blanco y aireado. No hay vidrio, ni degradés, ni manchas de color de fondo: el color vive en las tarjetas de salida (un pastel por actividad) y en la plata (rojo lo que se debe, verde lo cobrado). La selección y el "ahora" van en tinta casi negra: el día elegido es un círculo negro, la hora actual es una pastilla negra con una línea fina, la opción elegida de un grupo se rellena de negro. El naranja de marca aparece en una sola cosa: la acción principal ("Nueva reserva", "Cobrar $ X", "Guardar reserva", "Registrar pago"); todo lo demás va en contorno o en tinta. La densidad es cómoda: cuerpo de 16 px, zonas de toque de 44 px, una sola familia tipográfica.
 
-Se rechazaron, por decisión del usuario (2026-12-02): la banda con degradé y cuatro cifras sueltas, las tarjetas de vidrio (Liquid Glass) con su mesh pastel, y la maqueta "tablero" con celdas de cupo y columna "Para resolver" ("feo y complejo de entender"). Solo modo claro: las variantes `dark:` de shadcn quedan anuladas por diseño.
+Se rechazaron, por decisión del usuario (2026-12-02): la banda con degradé y cuatro cifras sueltas (en hoy, desde esa misma fecha, sí van tres tarjetas de cifras con un dibujo distinto cada una: ver Resumen de Hoy), las tarjetas de vidrio (Liquid Glass) con su mesh pastel, y la maqueta "tablero" con celdas de cupo y columna "Para resolver" ("feo y complejo de entender"). Solo modo claro: las variantes `dark:` de shadcn quedan anuladas por diseño.
 
 **Key Characteristics:**
 - Cromo gris muy claro alrededor, área de trabajo blanca, tinta casi negra; superficies planas con borde fino y sombra apenas insinuada.
@@ -313,7 +314,7 @@ Se rechazaron, por decisión del usuario (2026-12-02): la banda con degradé y c
 
 ## Colors
 
-Neutros fríos y planos con tres familias de color que no se tocan: el pastel de cada actividad, los tonos de la plata y el estado, y los de las categorías de gasto (solo en Balance); el naranja de marca, solo en la acción principal.
+Neutros fríos y planos con tres familias de color que no se tocan: el pastel de cada actividad, los tonos de la plata y el estado, y los de las categorías de gasto (solo en Balance y en el gráfico de Hoy); el naranja de marca, solo en la acción principal.
 
 ### Primary
 - **Naranja Cacheuta** (primary): el relleno de la acción principal de cada pantalla, con texto blanco (AA). En hover baja a **Naranja Tostado** (primary-hover). También el texto de los enlaces `link`. No se usa de fondo, ni en bordes, ni en íconos sueltos.
@@ -342,7 +343,8 @@ Seis tonos en ciclo estable por id de actividad (`activityTone` en `src/views/sh
 
 ### Quaternary: categorías de gasto (decisión del usuario, 2026-12-02)
 Ocho tonos fijos, uno por categoría, más vivos que los pasteles de actividad para que la dona se lea de lejos: **Sueldos** lila (`category-sueldos`, ícono HandCoins), **Termas** turquesa (Waves), **Comida** amarillo (Utensils), **Alquiler** azul (House), **Transporte** rosa (Bus), **Nafta** lima (Fuel), **Servicios** celeste (Zap), **Otros** gris (Ellipsis). Solo rellenan segmentos de la dona y el punto de la lista de categorías; el ícono va encima en tinta. Nunca texto: el nombre va en tinta al lado. Viven en la vista (`src/views/finance/`), no en el modelo.
-- **Entró / Salió** (`chart-income` verde, `chart-expense` coral): las barras del gráfico día por día y la barra partida salió/quedó del veredicto. No son `ok` ni `danger`: un gasto no es un error. En texto, la palabra "Ganancia" va en `ok`, "Pérdida" en `danger`, y la cifra siempre en tinta.
+- **Entró / Salió** (`chart-income` verde, `chart-expense` coral): las barras del gráfico día por día y la barra partida salió/quedó del veredicto. No son `ok` ni `danger`: un gasto no es un error. En texto, la palabra "Ganancia" va en `ok`, "Pérdida" en `danger`, y la cifra siempre en tinta. **Única excepción** (pedido explícito del usuario, 2026-12-02): las etiquetas de la leyenda de "Día por día" (Entró, Salió) llevan el tono de su serie, oscurecido con `color-mix(… 60%, black)` para llegar a AA sobre blanco; el marcador queda en el tono puro.
+- **Por pagar a guías** (`chart-pending`, `#8b9099`, 3,2:1 sobre blanco): las bajadas trabajadas y todavía sin liquidar, en gris. Tramo de la barra del veredicto y última capa bajo la línea de base de las barras de Hoy. No es `category-otros` (que es el gris de la categoría Otros y se confundiría justo al lado) ni `chart-faded` (1,2:1, no se ve como barra). Se muestra, no se suma: no cambia ninguna cifra de resultado.
 - **Apagado** (`chart-faded`): los segmentos no elegidos de la dona cuando hay una elegida.
 
 ### Named Rules
@@ -350,7 +352,7 @@ Ocho tonos fijos, uno por categoría, más vivos que los pasteles de actividad p
 
 **The Black Is Selection Rule.** Lo elegido y lo actual se marcan en tinta: círculo negro, pastilla negra, anillo negro, relleno negro. Nunca en naranja ni en un color de actividad.
 
-**The Three Families Rule.** Los tonos de la plata y el estado (verde, rojo, ámbar, azul) nunca se usan para una actividad ni una categoría; los pasteles de actividad nunca para un estado ni una categoría; los tonos de categoría nunca salen de Balance. Una actividad nueva toma el siguiente tono del ciclo; las categorías son ocho y fijas. Donde se cruzan (la dona de ingresos por actividad), cada cosa usa su propia familia: la actividad, su `-dot`.
+**The Three Families Rule.** Los tonos de la plata y el estado (verde, rojo, ámbar, azul) nunca se usan para una actividad ni una categoría; los pasteles de actividad nunca para un estado ni una categoría; los tonos de categoría nunca salen de Balance y de su resumen en Hoy (el gráfico de Ingresos y egresos). Una actividad nueva toma el siguiente tono del ciclo; las categorías son ocho y fijas. Donde se cruzan (la dona de ingresos por actividad), cada cosa usa su propia familia: la actividad, su `-dot`.
 
 ## Typography
 
@@ -457,17 +459,22 @@ Pastillas con palabra; el ícono acompaña.
 - **Fila fantasma:** la actividad sin gente no compite con las que salen: una sola línea de 48 px en cromo con borde punteado, pictograma y nombre en gris, y "+ Agregar" en tinta a la derecha (con la columna angosta queda solo el "+"). Si tiene reservas canceladas o vencidas, suma "Ver las N reservas" subrayado.
 - **Ahora:** solo en el día de hoy. Una pastilla negra "Ahora 11:16" en blanco semibold tabular y una línea negra de 1 px: en escritorio vertical, en el borde entre el último horario que salió y el siguiente (u horizontal sobre la grilla si todavía no salió ninguno); en celular, horizontal entre bloques.
 - **Horarios que ya salieron:** el pastel se aclara al 45% con blanco, la tinta queda igual para que se siga leyendo, y la cabecera suma "Ya salió" en gris.
-- **Panel de la salida:** cabecera blanca fija con Cerrar, la etiqueta de la actividad, "N de M personas" en 24 px, día y hora, "Falta cobrar $ X" o "Todo cobrado" y "Agregar reserva" en contorno; debajo, las reservas como chats: avatar de 44 px con las iniciales en el pastel (gris si la reserva ya no cuenta), nombre en 17 px, "Debe $ X" a la derecha, teléfono tocable y el detalle en gris. Las que ya no cuentan van al final.
+- **Panel de la salida:** columna estirada de 352 px cuya parte interior se pega arriba (`sticky top-0 max-h-dvh`) y desplaza sola, así la página no mide más que su contenido; cabecera blanca fija con Cerrar, la etiqueta de la actividad, "N de M personas" en 24 px, día y hora, "Falta cobrar $ X" o "Todo cobrado" y "Agregar reserva" en contorno; debajo, las reservas como chats: avatar de 44 px con las iniciales en el pastel (gris si la reserva ya no cuenta), nombre en 17 px, "Debe $ X" a la derecha, teléfono tocable y el detalle en gris. Las que ya no cuentan van al final.
 
 ### Resumen de Hoy
-Solo en el día de hoy, debajo de la fecha y en lugar de la línea de personas: una frase en 17 px con tres tramos separados por punto medio gris, que bajan de renglón enteros: "14 personas en 3 salidas" en gris · "Falta cobrar $ X" (cifra en `danger` 20 px semibold) o "Todo cobrado" con tilde en `ok` · "Diciembre: ganancia de $ X" (cifra en tinta 20 px semibold; pérdida en `danger`), enlace a Balance con chevron. Nunca tarjetas de cifras.
+Decisión del usuario, 2026-12-02: reemplaza la frase de una línea ("no quiero eso en texto") por **una fila de tres tarjetas de cifras** solo en el día de hoy, cada una con un dibujo distinto que codifica un dato real. Tarjeta = `surface`, radio 18 px, relleno 16 px; arriba un ícono redondo de 40 px en `chrome` con tinta (`CardHead`) y la etiqueta en gris; la cifra en 28 px semibold tabular. Texto nunca menor a 16 px.
+- **Falta cobrar hoy:** la cifra en `danger` (o "Todo cobrado" con tilde en `ok`; sin reservas, "Todavía sin reservas" en gris), "N personas en M salidas" debajo y una barra partida con un tramo por salida que debe, en el `-dot` de su actividad.
+- **Rentabilidad de diciembre** (decisión del usuario, 2026-12-02: la ganancia en pesos ya vive en el gráfico, "es redundante"): la cifra grande es el margen, "82%" en tinta (`marginPercent` de la base), con "De cada $ 100 que entraron, quedaron $ 82." debajo (en pérdida, "se perdieron"; la misma frase de Balance, componente `MarginSentence`); una pastilla gris con el margen de los mismos días del mes anterior, dicho llano ("Del 1 al 2 de noviembre: 76%", sin "puntos"; oculta si ese margen es null) y la barra partida del veredicto de Balance con su leyenda. Sin ingresos: "Sin ingresos todavía" en gris, "Salieron $ X" si hubo egresos y sin barra. Un margen negativo se lee como en Balance: la palabra "Pérdida" en `danger` sobre la cifra en tinta y sin signo ("35%"). La leyenda de la barra no repite el "Quedó X%" (ya está arriba); con gris sí dice "Quedaría Y%", que es un dato nuevo. Toda la tarjeta es un enlace a Balance. El resultado en pesos va solo en la tarjeta de Ingresos y egresos.
+- **Ingresos y egresos:** control Día / Semana (30 días / 12 semanas, precargadas, no navega) y gráfico de barras finas apiladas con signo (recharts): arriba de la línea de base lo que entró, por actividad (su `-dot`); abajo lo que salió, por categoría (su tono), y al final lo por pagar a guías en `chart-pending`. Cifra = resultado de la ventana, fechas de inicio y fin en gris. **Leyenda siempre visible** (decisión del usuario, 2026-12-02: "las leyendas deberían estar siempre visibles, el hover debería ser el desglose"): dos grupos, "Entró" con cada actividad y "Salió" con cada categoría y "Por pagar a guías", solo las capas de la ventana activa. El tooltip de cada barra es el desglose (fecha, cada capa, resultado, lo por pagar con "se trabajó, todavía no se pagó"); se abre al costado de la barra y se da vuelta a la izquierda si no entra; en vertical queda anclado al gráfico: hacia abajo cuando la fila está en una sola línea (sigue la agenda) y hacia arriba cuando el gráfico está apilado bajo Hoy y Mes, para que no caiga bajo el borde de la pantalla; con teclado, flechas sobre el gráfico (una sola parada). Una tabla `sr-only` repite las cifras.
+- **Responsive por contenedor** (el panel de la salida angosta la columna): ancho (desde 56 rem) las tres en una fila; angosto, Hoy y Mes juntas y el gráfico debajo; celular, una debajo de otra y **el gráfico se esconde por debajo de `md`** (decisión del usuario). La fila mide unos 250 px de alto a 1440 (no los 180 del plan: variación, barra con leyenda y leyenda del gráfico la agrandaron).
+- **Don't:** volver a cuatro tarjetas iguales "número + etiqueta + sparkline", a la banda con degradé, ni dibujar nada que no salga de un dato.
 
 ### Balance (firma)
 Brief: `.impeccable/surfaces/src-app-panel-balance-page-tsx.md`; comp: `.impeccable/comps/balance.html`.
-- **Veredicto:** bloque abierto (sin tarjeta, con línea abajo) con el rango en gris de 20 px, la palabra "Ganancia" en `ok` (o "Pérdida" en `danger`; en cero, "Resultado" en tinta) a 24 px y la cifra en tinta a 40–48 px semibold, la frase "Entraron $ X y salieron $ Y. De cada $ 100 que entraron, quedaron $ Z" y una barra de 12 px partida en salió (coral) y quedó (verde), con su leyenda.
+- **Veredicto:** bloque abierto (sin tarjeta, con línea abajo) con el rango en gris de 20 px, la palabra "Ganancia" en `ok` (o "Pérdida" en `danger`; en cero, "Resultado" en tinta) a 24 px y la cifra en tinta a 40–48 px semibold, la frase "Entraron $ X y salieron $ Y. De cada $ 100 que entraron, quedaron $ Z" y una barra de 12 px partida en salió (coral), por pagar a guías (gris, solo si hay) y quedó (verde, "Quedaría" si hay gris), con su leyenda; en pérdida, coral y gris pesados por sus pesos. Es el componente `VerdictBar`, que usa también la tarjeta del mes en Hoy.
 - **Pastillas de período:** grupo de botones de 44 px; la elegida en tinta con texto blanco (The Black Is Selection Rule). "Elegir fechas" abre dos `DateField`.
 - **Dona:** SVG a mano, un `<circle>` por segmento (radio 116, trazo 40, puntas redondas, hueco de trazo + 10 entre segmentos, empieza arriba). Solo el ícono de 20 px en tinta sobre cada segmento, nunca la cifra. Al centro, el total con "salieron" / "entraron"; al elegir un segmento o su fila, los demás pasan a `chart-faded` (180 ms) y el centro muestra esa categoría o actividad. La lista de al lado es la fuente accesible (botones `aria-pressed` con punto, nombre, monto y porcentaje); la dona es decorativa. Un solo segmento: anillo entero sin hueco. Sin datos: anillo `line` y la frase en el centro.
-- **Día por día:** barras agrupadas entró/salió, ejes con números redondos en gris, gutter de 84 px para que las cifras no pisen las barras, leyenda arriba a la derecha; el tramo es día, semana o mes según el largo del período.
+- **Día por día** (gráfica elegida por el usuario, 2026-12-02): barras verdes de punta redondeada para lo que entró y una línea coral suave (monotone) con un punto por tramo para lo que salió, con líneas horizontales finas, eje Y con pesos compactos (`$1,5 M`, `$120 k`; `formatMoneyCompact`) en un gutter de 56 px (era 84 con la cifra entera) y leyenda centrada abajo, con el texto en el tono del dibujo oscurecido (AA) y el marcador en el tono puro; el tramo es día, semana o mes según el largo del período.
 - **Rentabilidad por actividad:** tabla Entró · Salió · Quedó · De cada $ 100, con la `ActivityPill`, la fila "General" en gris para lo que no tiene actividad y el total con borde de tinta de 2 px; en celular cada actividad es un bloque apilado.
 
 ### Cajones
@@ -502,7 +509,7 @@ Caja de cromo con borde punteado y 18 px de radio, con una frase que dice qué p
 ### Don't:
 - **Don't** volver al vidrio (Liquid Glass): nada de `backdrop-filter`, blancos translúcidos, cantos especulares ni mesh de color de fondo.
 - **Don't** usar degradés en superficies, bandas o botones; el degradé es del logo y queda en el logo.
-- **Don't** volver a la banda de cifras sueltas ni al "tablero" con celdas de cupo y columna "Para resolver".
+- **Don't** volver a la banda de cifras sueltas con degradé ni al "tablero" con celdas de cupo y columna "Para resolver".
 - **Don't** pintar de naranja una acción secundaria, un borde, un ícono o una selección.
 - **Don't** usar un tono de estado para una actividad ni un pastel de actividad para un estado.
 - **Don't** darle a una salida vacía el mismo peso que a una con gente.

@@ -256,8 +256,23 @@ export type FinanceSummary = {
   /** De mayor a menor; solo las categorías con movimiento (la vista agrega las de $ 0). */
   byCategory: { category: ExpenseCategory; amountCents: number }[];
   /** Un tramo por día, semana (lunes) o mes según `bucket`, con ceros en los tramos vacíos. */
-  series: { start: string; incomeCents: number; expenseCents: number; resultCents: number }[];
+  series: {
+    start: string;
+    incomeCents: number;
+    expenseCents: number;
+    resultCents: number;
+    /** Capas del tramo: solo las que tuvieron movimiento (cents > 0), [] si no hubo. Todo cobro tiene actividad. */
+    incomeBy: { activityId: number; cents: number }[];
+    expenseBy: { category: ExpenseCategory; cents: number }[];
+    /** Bajadas trabajadas en el tramo y todavía sin pagar; no entran en egresos ni en el resultado. */
+    pendingGuideCents: number;
+  }[];
+  /** Parte de lo que entró que se llevarían las bajadas sin pagar, con tope en lo que quedó (nunca más que el margen). null sin ingresos. */
+  pendingGuidePercent: number | null;
 };
+
+/** Lo que la tarjeta de Hoy lee de `finance_summary`: el mes, los mismos días del mes anterior, 30 días y 12 semanas. */
+export type TodayFinance = { month: FinanceSummary; previousMonth: FinanceSummary; byDay: FinanceSummary; byWeek: FinanceSummary };
 
 /** Un cobro (pago de una reserva). `collectedCents` es lo cobrado, después del descuento. */
 export type IncomeEntry = {

@@ -46,9 +46,9 @@ export function ActivityPill({ activityId, name }: { activityId: number; name: s
 export function ActivityTag({ activityId, name }: { activityId: number; name: string }) {
   const tone = activityTone(activityId);
   return (
-    <span className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-white px-3.5 text-base font-semibold" style={{ color: tone.fg }}>
-      <ActivityIcon name={name} className="size-4" />
-      {name}
+    <span className="inline-flex min-h-8 w-fit max-w-full min-w-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-base font-semibold" style={{ color: tone.fg }}>
+      <ActivityIcon name={name} className="size-4 shrink-0" />
+      <span className="truncate">{name}</span>
     </span>
   );
 }

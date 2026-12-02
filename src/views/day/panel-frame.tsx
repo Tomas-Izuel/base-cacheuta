@@ -24,9 +24,11 @@ export function PanelFrame({ closeHref, children }: { closeHref: string; childre
     return (
       <aside
         aria-labelledby="panel-title"
-        className="sticky top-0 h-dvh w-88 shrink-0 overflow-y-auto rounded-tl-2xl border-t border-l border-line max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:w-full max-lg:bg-white"
+        className="w-88 shrink-0 rounded-tl-2xl border-t border-l border-line max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:w-full max-lg:bg-white"
       >
-        {children}
+        {/* La columna mide lo que el contenido de la agenda; solo el interior se pega arriba y desplaza. Con h-dvh en la
+            columna el documento medía encabezado + 100dvh y, en un día corto, la página bajaba hasta el blanco. */}
+        <div className="sticky top-0 max-h-dvh overflow-y-auto">{children}</div>
       </aside>
     );
   }

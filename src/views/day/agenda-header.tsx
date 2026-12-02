@@ -1,19 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
-import { buttonVariants } from "@/components/ui/button";
 import { addDays, addMonths, formatDayLong, formatMonth, todayInArgentina } from "@/lib/dates";
 import { seasonDetail, seasonsBetween, seasonsInMonth, seasonsLabel } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
 import { useCalendar } from "@/views/panel/booking-counts";
+import { BackToNow, DateStepper } from "@/views/shared/date-stepper";
 import { ViewSwitch } from "@/views/shared/view-switch";
 
 /**
- * Encabezado de la agenda (título grande, ‹ Hoy › y Día / Mes). Cuelga del layout de `(agenda)` y no se vuelve a
+ * Encabezado de la agenda (‹ título grande ›, Volver a hoy y Día / Mes). Cuelga del layout de `(agenda)` y no se vuelve a
  * montar al pasar de día a día ni de día a mes: lo que muestra sale de la ruta. El título entra deslizándose en la
  * dirección del viaje (siguiente: desde la derecha; anterior: desde la izquierda) y se funde si solo cambia la vista.
  */
@@ -56,11 +54,17 @@ export function AgendaHeader() {
   return (
     <header className="flex flex-wrap-reverse items-center justify-between gap-x-6 gap-y-3 px-4 pt-5 pb-2 sm:px-6 lg:pt-6">
       <div className="min-w-0">
-        <h1 className="overflow-hidden text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">
-          <span key={value + view} className={cn("block first-letter:uppercase", shown.motion)}>
-            {view === "day" ? formatDayLong(value) : formatMonth(value)}
-          </span>
-        </h1>
+        <DateStepper
+          label={view === "day" ? "Cambiar de día" : "Cambiar de mes"}
+          prev={{ href: step(-1), label: what }}
+          next={{ href: step(1), label: whatNext }}
+        >
+          <h1 className="overflow-hidden text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">
+            <span key={value + view} className={cn("block first-letter:uppercase", shown.motion)}>
+              {view === "day" ? formatDayLong(value) : formatMonth(value)}
+            </span>
+          </h1>
+        </DateStepper>
         {/* Solo en la vista día: en la del mes los nombres están en la grilla. Fuera del h1 para que el título siga siendo la fecha. */}
         {view === "day" && holidays[value] && (
           <p className="overflow-hidden text-base font-medium text-danger">
@@ -70,22 +74,10 @@ export function AgendaHeader() {
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <nav aria-label={view === "day" ? "Cambiar de día" : "Cambiar de mes"} className="flex items-center gap-1.5">
-          <Link href={step(-1)} aria-label={what} className={buttonVariants({ variant: "outline", size: "icon" })}>
-            <ChevronLeft aria-hidden />
-          </Link>
-          <Link
-            href={nowHref}
-            aria-current={isNow ? "date" : undefined}
-            className={cn(buttonVariants({ variant: "outline" }), "px-5 aria-[current=date]:bg-chrome")}
-          >
-            Hoy
-          </Link>
-          <Link href={step(1)} aria-label={whatNext} className={buttonVariants({ variant: "outline", size: "icon" })}>
-            <ChevronRight aria-hidden />
-          </Link>
-        </nav>
+      <div className="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:justify-end">
+        <BackToNow href={nowHref} isNow={isNow}>
+          {view === "day" ? "Volver a hoy" : "Volver a este mes"}
+        </BackToNow>
         <ViewSwitch
           current={view}
           dayHref={view === "day" ? `/dia/${value}` : `/dia/${today.startsWith(month) ? today : `${month}-01`}`}

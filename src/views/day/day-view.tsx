@@ -1,33 +1,33 @@
 import Link from "next/link";
-import { CalendarOff, ChevronRight, CircleCheck } from "lucide-react";
+import { CalendarOff } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { formatMonth, formatTime } from "@/lib/dates";
+import { formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { DaySchedule, DaySlot } from "@/models/types";
+import type { DaySchedule, DaySlot, TodayFinance } from "@/models/types";
 import { ActivityGate } from "@/views/panel/activity-filter";
 import { EmptyState } from "@/views/shared/empty-state";
-import { Money } from "@/views/shared/money";
 import { DepartureCard } from "./departure-card";
 import { DeparturePanel } from "./departure-panel";
 import { NowScroller } from "./now-scroller";
+import { TodayCards } from "./today-cards";
 
 /**
  * Cuerpo de la agenda del día (el encabezado con la fecha y los controles vive en el layout de la agenda): una columna por horario y, en cada una, las actividades una encima de otra (las que salen
  * primero, las vacías después, en gris). En celular las columnas se apilan: una sección por horario.
  * `now` ("HH:MM", hora argentina) solo llega cuando se mira hoy: marca qué horarios ya salieron y dibuja la
  * pastilla negra de "ahora" en el borde entre los que salieron y los que faltan.
- * `monthResult` también solo llega hoy: la línea de arriba suma lo que falta cobrar y el resultado del mes.
+ * `todayFinance` también solo llega hoy: reemplaza la línea de personas por las tarjetas de lo que falta cobrar, el mes y el gráfico.
  * `selectedDepartureId` abre al costado las reservas de esa salida.
  */
 export function DayView({
   schedule,
   now,
-  monthResult,
+  todayFinance,
   selectedDepartureId,
 }: {
   schedule: DaySchedule;
   now: string | null;
-  monthResult: { month: string; resultCents: number } | null;
+  todayFinance: TodayFinance | null;
   selectedDepartureId: number | null;
 }) {
   const { date, slots } = schedule;
@@ -53,7 +53,7 @@ export function DayView({
     <div className="flex">
       <div className="min-w-0 flex-1">
         <div className="px-4 pb-4 sm:px-6">
-          {monthResult === null ? <p className="text-muted-foreground">{peopleText}</p> : <TodaySummary peopleText={peopleText} schedule={schedule} monthResult={monthResult} />}
+          {todayFinance === null ? <p className="text-muted-foreground">{peopleText}</p> : <TodayCards schedule={schedule} finance={todayFinance} peopleText={peopleText} />}
         </div>
 
         <div className="px-4 pb-8 sm:px-6">
@@ -116,58 +116,6 @@ export function DayView({
         </div>
       </div>
       {selected && <DeparturePanel slot={selected} date={date} time={formatTime(selected.startTime)} />}
-    </div>
-  );
-}
-
-/**
- * La línea de hoy: personas · lo que falta cobrar · el resultado del mes (enlace a Balance). Cada tramo baja entero
- * de renglón. Desde sm cada tramo lleva su punto medio adelante y la lista corre a la izquierda lo que mide el punto:
- * el primero de cada renglón queda fuera de la caja y no se ve, así nunca queda un punto colgando al final.
- */
-function TodaySummary({
-  peopleText,
-  schedule,
-  monthResult,
-}: {
-  peopleText: string;
-  schedule: DaySchedule;
-  monthResult: { month: string; resultCents: number };
-}) {
-  const { owedCents, occupied } = schedule;
-  const { resultCents } = monthResult;
-  const loss = resultCents < 0;
-  // "diciembre de 2026" → "Diciembre"
-  const monthName = formatMonth(monthResult.month).split(" ")[0].replace(/^./, (c) => c.toUpperCase());
-  const item = "sm:before:inline-block sm:before:w-7 sm:before:text-center sm:before:text-muted-foreground sm:before:content-['·']";
-  return (
-    // El margen y el relleno de 4 px dejan lugar al anillo de foco del enlace dentro de la caja que recorta.
-    <div className="-m-1 overflow-hidden p-1">
-      <ul className="flex flex-col text-[17px] sm:-ml-7 sm:flex-row sm:flex-wrap sm:items-baseline">
-        <li className={cn(item, "text-muted-foreground")}>{peopleText}</li>
-        {owedCents > 0 ? (
-          <li className={item}>
-            Falta cobrar <Money cents={owedCents} className="text-xl font-semibold text-danger" />
-          </li>
-        ) : (
-          occupied > 0 && (
-            <li className={cn(item, "text-ok")}>
-              <CircleCheck className="mr-1.5 inline size-5 align-[-0.25em]" aria-hidden />
-              Todo cobrado
-            </li>
-          )
-        )}
-        <li className={item}>
-          <Link href="/balance" className="group inline-flex min-h-11 items-center gap-1">
-            <span className={cn("group-hover:underline", loss && "text-danger")}>
-              {/* Como en Balance: en cero no es ganancia ni pérdida. */}
-              {monthName}: {resultCents === 0 ? "resultado" : loss ? "pérdida" : "ganancia"} de{" "}
-              <Money cents={Math.abs(resultCents)} className="text-xl font-semibold" />
-            </span>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-          </Link>
-        </li>
-      </ul>
     </div>
   );
 }

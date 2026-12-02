@@ -65,6 +65,7 @@
   --color-chart-income: var(--chart-income);
   --color-chart-expense: var(--chart-expense);
   --color-chart-faded: var(--chart-faded);
+  --color-chart-pending: var(--chart-pending);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -125,6 +126,8 @@
   --chart-income: #2f9e63;
   --chart-expense: #e2766a;
   --chart-faded: #e8e9ec;
+  /* Bajadas de guías sin pagar: gris propio (3,2:1 sobre blanco), distinto de category-otros, que va al lado bajo la línea de base. */
+  --chart-pending: #8b9099;
 
   --chart-1: #c4470f;
   --chart-2: #4b3a9a;

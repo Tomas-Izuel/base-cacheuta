@@ -75,7 +75,7 @@ export function DepartureCard({
       scroll={false}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "group flex flex-col rounded-[16px] bg-(--tint) transition-shadow hover:shadow-[0_6px_18px_-8px_rgb(31_35_40/0.3)]",
+        "group @container flex flex-col rounded-[16px] bg-(--tint) transition-shadow hover:shadow-[0_6px_18px_-8px_rgb(31_35_40/0.3)]",
         selected && "ring-2 ring-ink ring-offset-2",
       )}
       style={{ "--tint": past ? `color-mix(in srgb, ${tone.bg} 45%, white)` : tone.bg } as React.CSSProperties}
@@ -83,7 +83,7 @@ export function DepartureCard({
       <div className="flex flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-2">
           <ActivityTag activityId={s.activityId} name={s.activityName} />
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/70 group-hover:bg-white">
+          <span aria-hidden className="flex size-8 shrink-0 items-center @max-[13rem]:hidden justify-center rounded-full bg-white/70 group-hover:bg-white">
             <ChevronRight className="size-4" />
           </span>
         </div>

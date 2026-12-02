@@ -35,19 +35,77 @@ function Card({ title, subtitle, aside, children }: { title: string; subtitle: s
 
 const resultTone = (cents: number) => (cents < 0 ? "text-danger" : "text-ok");
 
+/**
+ * La barra partida del veredicto y su leyenda (Balance y la tarjeta Mes de Hoy). Los pesos son porcentajes enteros que
+ * da la base, así no se restan centavos acá: coral salió, gris lo que falta pagar a guías (todavía no es egreso) y
+ * verde lo que quedaría. En pérdida no hay "partes de lo que entró": coral y gris se pesan por sus centavos.
+ * Sin ingresos no hay margen ni barra: solo se gastó. `showKept={false}` omite el "Quedó X%" cuando ya está escrito al lado.
+ */
+export function VerdictBar({ summary, className, showKept = true }: { summary: FinanceSummary; className?: string; showKept?: boolean }) {
+  const { incomeCents, expenseCents, resultCents, marginPercent, pendingGuideCents, pendingGuidePercent } = summary;
+  if (incomeCents === 0) return null;
+  const loss = resultCents < 0;
+  const kept = marginPercent ?? 0;
+  const pending = pendingGuidePercent ?? 0;
+  const hasPending = loss ? pendingGuideCents > 0 : pending > 0;
+  const quedaria = kept - pending;
+  const dot = "size-3 rounded-full";
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <div aria-hidden className="flex h-3.5 gap-[3px]">
+        <span className="rounded-full bg-chart-expense" style={{ flex: loss ? expenseCents : 100 - kept }} />
+        {hasPending && <span className="rounded-full bg-chart-pending" style={{ flex: loss ? pendingGuideCents : pending }} />}
+        {!loss && quedaria > 0 && <span className="rounded-full bg-chart-income" style={{ flex: quedaria }} />}
+      </div>
+      <p className="flex flex-wrap gap-x-5 text-muted-foreground">
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden className={cn(dot, "bg-chart-expense")} />
+          {loss ? "Salió más de lo que entró" : `Salió ${100 - kept}%`}
+        </span>
+        {hasPending && (
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden className={cn(dot, "bg-chart-pending")} />
+            Por pagar a guías {loss ? <Money cents={pendingGuideCents} /> : `${pending}%`}
+          </span>
+        )}
+        {!loss && (showKept || hasPending) && (
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden className={cn(dot, "bg-chart-income")} />
+            {hasPending ? "Quedaría" : "Quedó"} {quedaria}%
+          </span>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** "De cada $ 100 que entraron, quedaron $ 82.": el margen en pesos de cada $ 100, igual en Balance y en la tarjeta de Hoy. */
+export function MarginSentence({ marginPercent }: { marginPercent: number }) {
+  return (
+    <>
+      {marginPercent < 0 ? "De cada $ 100 que entraron, se perdieron" : "De cada $ 100 que entraron, quedaron"} <Money cents={Math.abs(marginPercent) * 100} className="font-semibold" />.
+    </>
+  );
+}
+
+/** Ganancia / Pérdida / Resultado en el tono de la plata (la cifra va aparte, en tinta). */
+export function ResultWord({ cents, className }: { cents: number; className?: string }) {
+  return (
+    <span className={cn("font-semibold", cents === 0 ? "text-ink" : cents < 0 ? "text-danger" : "text-ok", className)}>
+      {cents === 0 ? "Resultado" : cents < 0 ? "Pérdida" : "Ganancia"}
+    </span>
+  );
+}
+
 function Verdict({ summary }: { summary: FinanceSummary }) {
   const { incomeCents, expenseCents, resultCents, marginPercent } = summary;
-  const loss = resultCents < 0;
-  // Sin ingresos no hay margen ni barra: solo se gastó.
-  const kept = marginPercent ?? 0;
 
   return (
     <section aria-label="Resultado del período" className="flex flex-col gap-2 border-b border-line pb-6">
       <p className="text-[1.25rem] text-muted-foreground">{periodText({ from: summary.from, to: summary.to })}</p>
       <p className="flex flex-wrap items-baseline gap-x-3.5">
-        <span className={cn("text-[1.5rem] font-semibold", resultCents === 0 ? "text-ink" : loss ? "text-danger" : "text-ok")}>
-          {resultCents === 0 ? "Resultado" : loss ? "Pérdida" : "Ganancia"}
-        </span>
+        <ResultWord cents={resultCents} className="text-[1.5rem]" />
         <Money cents={Math.abs(resultCents)} className="text-[2.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[3rem]" />
       </p>
       <p className="max-w-[62ch] text-[1.125rem]">
@@ -55,31 +113,11 @@ function Verdict({ summary }: { summary: FinanceSummary }) {
         {marginPercent !== null && (
           <>
             {" "}
-            {loss ? "De cada $ 100 que entraron, se perdieron" : "De cada $ 100 que entraron, quedaron"}{" "}
-            <Money cents={Math.abs(marginPercent) * 100} className="font-semibold" />.
+            <MarginSentence marginPercent={marginPercent} />
           </>
         )}
       </p>
-      {incomeCents > 0 && (
-        <>
-          <div aria-hidden className="mt-2 flex h-3.5 max-w-xl gap-[3px]">
-            <span className="rounded-full bg-chart-expense" style={{ flex: loss ? 1 : 100 - kept }} />
-            {!loss && kept > 0 && <span className="rounded-full bg-chart-income" style={{ flex: kept }} />}
-          </div>
-          <p className="flex flex-wrap gap-x-5 text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden className="size-3 rounded-full bg-chart-expense" />
-              {loss ? "Salió más de lo que entró" : `Salió ${100 - kept}%`}
-            </span>
-            {!loss && (
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden className="size-3 rounded-full bg-chart-income" />
-                Quedó {kept}%
-              </span>
-            )}
-          </p>
-        </>
-      )}
+      <VerdictBar summary={summary} className="mt-2 max-w-xl" />
     </section>
   );
 }
@@ -285,18 +323,6 @@ export function ResultsView({ summary }: { summary: FinanceSummary }) {
           <Card
             title="Día por día"
             subtitle={`Lo que entró y lo que salió ${BUCKET_WORD[summary.bucket]}.`}
-            aside={
-              <p aria-hidden className="flex gap-5 text-muted-foreground">
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-3 rounded-[3px] bg-chart-income" />
-                  Entró
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-3 rounded-[3px] bg-chart-expense" />
-                  Salió
-                </span>
-              </p>
-            }
           >
             <div className="mt-4">
               <DailyChart

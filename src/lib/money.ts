@@ -11,6 +11,13 @@ const withCents = new Intl.NumberFormat("es-AR", {
   minimumFractionDigits: 2,
 });
 
+const compact = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", notation: "compact", maximumFractionDigits: 1 });
+
+/** 150000000 → "$1,5 M": para los ejes de los gráficos, donde la cifra entera no entra. */
+export function formatMoneyCompact(cents: number): string {
+  return compact.format(cents / 100);
+}
+
 /** 1250000 → "$ 12.500". Muestra centavos solo si los hay. */
 export function formatMoney(cents: number): string {
   return (cents % 100 === 0 ? whole : withCents).format(cents / 100);
