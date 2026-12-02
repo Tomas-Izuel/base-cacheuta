@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,9 @@ import { Money } from "@/views/shared/money";
 import { CATEGORY_STYLE } from "./categories";
 import { DailyChart } from "./daily-chart";
 import { Donut, type DonutSegment } from "./donut";
+import { FilterSelect } from "./filter-select";
 import { balanceHref } from "./hrefs";
+import { IncomeMethods } from "./income-methods";
 import { periodText } from "./period-text";
 
 const BUCKET_WORD = { day: "cada día", week: "cada semana", month: "cada mes" } as const;
@@ -98,12 +101,17 @@ export function ResultWord({ cents, className }: { cents: number; className?: st
   );
 }
 
-function Verdict({ summary }: { summary: FinanceSummary }) {
+type Activity = { id: number; name: string };
+
+function Verdict({ summary, activity }: { summary: FinanceSummary; activity: Activity | null }) {
   const { incomeCents, expenseCents, resultCents, marginPercent } = summary;
 
   return (
     <section aria-label="Resultado del período" className="flex flex-col gap-2 border-b border-line pb-6">
-      <p className="text-[1.25rem] text-muted-foreground">{periodText({ from: summary.from, to: summary.to })}</p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.25rem] text-muted-foreground">
+        {periodText({ from: summary.from, to: summary.to })}
+        {activity && <ActivityPill activityId={activity.id} name={activity.name} />}
+      </p>
       <p className="flex flex-wrap items-baseline gap-x-3.5">
         <ResultWord cents={resultCents} className="text-[1.5rem]" />
         <Money cents={Math.abs(resultCents)} className="text-[2rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[3rem]" />
@@ -118,11 +126,19 @@ function Verdict({ summary }: { summary: FinanceSummary }) {
         )}
       </p>
       <VerdictBar summary={summary} className="mt-2 max-w-xl" />
+      {activity && (
+        <p className="mt-1 max-w-[62ch] text-muted-foreground">
+          Solo lo de {activity.name}. No cuenta los gastos generales (alquiler, servicios…), que no son de ninguna actividad.{" "}
+          <Link href={balanceHref("/balance/egresos", summary, { actividad: 0 })} className="font-semibold text-ink underline">
+            Ver los gastos generales
+          </Link>
+        </p>
+      )}
     </section>
   );
 }
 
-function categorySegments(summary: FinanceSummary): DonutSegment[] {
+function categorySegments(summary: FinanceSummary, activityId: number | null): DonutSegment[] {
   const withMoney = new Map(summary.byCategory.map((c) => [c.category, c.amountCents]));
   const segment = (key: (typeof EXPENSE_CATEGORIES)[number]): DonutSegment => ({
     key,
@@ -130,7 +146,7 @@ function categorySegments(summary: FinanceSummary): DonutSegment[] {
     name: EXPENSE_CATEGORY_LABELS[key],
     cents: withMoney.get(key) ?? 0,
     color: CATEGORY_STYLE[key].color,
-    href: balanceHref("/balance/egresos", { from: summary.from, to: summary.to }, { categoria: key }),
+    href: balanceHref("/balance/egresos", { from: summary.from, to: summary.to }, { categoria: key, actividad: activityId }),
   });
   // Las que tuvieron movimiento, de mayor a menor como llegan; las de $ 0 al final, en gris.
   return [...summary.byCategory.map((c) => segment(c.category)), ...EXPENSE_CATEGORIES.filter((c) => !withMoney.has(c)).map(segment)];
@@ -182,11 +198,14 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
         General
       </span>
     ) : (
-      <ActivityPill activityId={r.activityId} name={r.activityName ?? ""} />
+      // Entrada a Resultados de esa sola actividad; el área de toque es de 44 px aunque la pastilla sea más baja.
+      <Link href={balanceHref("/balance", period, { actividad: r.activityId })} className="inline-flex min-h-11 items-center rounded-full hover:opacity-75">
+        <ActivityPill activityId={r.activityId} name={r.activityName ?? ""} />
+      </Link>
     );
 
   return (
-    <Card title="Rentabilidad por actividad" subtitle="Cuánto deja cada una: lo que entró, lo que salió, lo que quedó y el margen (lo que queda de lo que entró).">
+    <Card title="Rentabilidad por actividad" subtitle="Cuánto deja cada una: lo que entró, lo que salió, lo que quedó y el margen (lo que queda de lo que entró). Tocá una actividad para ver solo sus números.">
       <Table className="mt-3 hidden md:table">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -288,19 +307,46 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
   );
 }
 
-/** Resultados: una frase con el resultado del período, dos donas (en qué se fue, de dónde entró), el día por día y la rentabilidad. */
-export function ResultsView({ summary }: { summary: FinanceSummary }) {
+/** Resultados: una frase con el resultado del período, dos donas (en qué se fue, de dónde entró), cómo entró, el día por día y la rentabilidad. Con una actividad elegida, todo es de ella. */
+export function ResultsView({ summary, activityId, activities }: { summary: FinanceSummary; activityId: number | null; activities: Activity[] }) {
   const period = { from: summary.from, to: summary.to };
   const empty = summary.incomeCents === 0 && summary.expenseCents === 0;
+  const filtered = activityId !== null;
+  // Un id que no existe llega igual (la base da ceros): sin nombre, la pantalla dice "esa actividad".
+  const activity = activities.find((a) => a.id === activityId) ?? null;
+  const emptyAction = filtered && (
+    <Link href={balanceHref("/balance", period)} className={buttonVariants({ variant: "outline" })}>
+      Ver todas las actividades
+    </Link>
+  );
+
+  const methodsCard = (
+    <Card title="Cómo entró" subtitle="Lo cobrado por medio de pago y por cuenta. Tocá un medio para ver sus cobros.">
+      <IncomeMethods summary={summary} activityId={activityId} />
+    </Card>
+  );
 
   return (
     <PageContainer className="pt-6 lg:pt-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <FilterSelect
+          label="Actividad"
+          param="actividad"
+          value={filtered ? String(activityId) : null}
+          allLabel="Todas"
+          options={activities.map((a) => ({ value: String(a.id), label: a.name }))}
+          baseHref={balanceHref("/balance", period)}
+        />
+      </div>
+
       {empty ? (
-        <EmptyState>
-          No hay movimientos en este período. Los ingresos salen de los cobros de las reservas y los egresos de lo que cargues acá. Probá con otro período o cargá un egreso.
+        <EmptyState action={emptyAction}>
+          {filtered
+            ? `No hay movimientos de ${activity?.name ?? "esa actividad"} en este período. Probá con otro período o mirá todas las actividades.`
+            : "No hay movimientos en este período. Los ingresos salen de los cobros de las reservas y los egresos de lo que cargues acá. Probá con otro período o cargá un egreso."}
         </EmptyState>
       ) : (
-        <Verdict summary={summary} />
+        <Verdict summary={summary} activity={activity} />
       )}
 
       {summary.pendingGuideCents > 0 && (
@@ -308,7 +354,7 @@ export function ResultsView({ summary }: { summary: FinanceSummary }) {
           tone="warn"
           message={
             <p className="text-ink">
-              Hay <Money cents={summary.pendingGuideCents} className="font-semibold" /> de bajadas de guías sin pagar en este período. Todavía no cuentan como egreso.{" "}
+              Hay <Money cents={summary.pendingGuideCents} className="font-semibold" /> de bajadas {filtered ? `de ${activity?.name ?? "esa actividad"}` : "de guías"} sin pagar en este período. Todavía no cuentan como egreso.{" "}
               <Link href={`/guias/liquidacion?hasta=${summary.to}`} className="font-semibold text-warn underline">
                 Ir a Liquidación
               </Link>
@@ -322,27 +368,34 @@ export function ResultsView({ summary }: { summary: FinanceSummary }) {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card title="En qué se fue" subtitle="Egresos por categoría. Tocá una para verla sola.">
               <Donut
-                segments={categorySegments(summary)}
+                segments={categorySegments(summary, activityId)}
                 totalCents={summary.expenseCents}
                 totalLabel="salieron"
                 summary={`Salieron ${formatMoney(summary.expenseCents)}. El detalle por categoría está en la lista de abajo.`}
                 emptyLabel="Sin gastos en el período"
                 moreLabel="Ver los egresos"
-                moreHref={balanceHref("/balance/egresos", period)}
+                moreHref={balanceHref("/balance/egresos", period, { actividad: activityId })}
               />
             </Card>
-            <Card title="De dónde entró" subtitle="Ingresos por actividad, con sus adicionales.">
-              <Donut
-                segments={activitySegments(summary)}
-                totalCents={summary.incomeCents}
-                totalLabel="entraron"
-                summary={`Entraron ${formatMoney(summary.incomeCents)}. El detalle por actividad está en la lista de abajo.`}
-                emptyLabel="Sin cobros en el período"
-                moreLabel="Ver los ingresos"
-                moreHref={balanceHref("/balance/ingresos", period)}
-              />
-            </Card>
+            {/* Con una actividad, "De dónde entró" sería un solo segmento: su lugar lo toma "Cómo entró". */}
+            {filtered ? (
+              methodsCard
+            ) : (
+              <Card title="De dónde entró" subtitle="Ingresos por actividad, con sus adicionales.">
+                <Donut
+                  segments={activitySegments(summary)}
+                  totalCents={summary.incomeCents}
+                  totalLabel="entraron"
+                  summary={`Entraron ${formatMoney(summary.incomeCents)}. El detalle por actividad está en la lista de abajo.`}
+                  emptyLabel="Sin cobros en el período"
+                  moreLabel="Ver los ingresos"
+                  moreHref={balanceHref("/balance/ingresos", period)}
+                />
+              </Card>
+            )}
           </div>
+
+          {!filtered && methodsCard}
 
           <Card
             title="Día por día"
@@ -357,7 +410,7 @@ export function ResultsView({ summary }: { summary: FinanceSummary }) {
             </div>
           </Card>
 
-          <Profitability summary={summary} />
+          {!filtered && <Profitability summary={summary} />}
         </>
       )}
     </PageContainer>

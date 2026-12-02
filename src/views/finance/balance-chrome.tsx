@@ -13,7 +13,7 @@ import { PeriodBar } from "./period-bar";
 
 const TABS = { results: "/balance", income: "/balance/ingresos", expenses: "/balance/egresos" } as const;
 // Los filtros de cada pestaña que sobreviven al cambiar el período.
-const FILTERS = { results: [], income: ["actividad", "medio"], expenses: ["categoria", "actividad"] } as const;
+const FILTERS = { results: ["actividad"], income: ["actividad", "medio"], expenses: ["categoria", "actividad"] } as const;
 
 function Chrome({ today, presets, activities }: BalanceChromeProps) {
   const pathname = usePathname();
