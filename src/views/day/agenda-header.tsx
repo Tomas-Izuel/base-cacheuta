@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { toast } from "sonner";
 import { addDays, addMonths, formatDayLong, formatMonth, todayInArgentina } from "@/lib/dates";
@@ -29,12 +29,17 @@ export function AgendaHeader() {
     setShown({ view, value, motion });
   }
 
-  // La temporada a la vista: la del día, o las que tocan el mes. El aviso salta solo cuando cambia, no en cada día.
+  // La temporada a la vista: la del día, o las que tocan el mes. El aviso salta solo cuando, recorriendo la agenda, la
+  // temporada (o "fuera de temporada") pasa a ser otra que la última vista: nunca al cargar ni al volver a la misma desde otra sección.
   const { seasons, holidays } = useCalendar();
   const inView = !match || !seasons ? null : view === "day" ? seasonsBetween(seasons, value) : seasonsInMonth(seasons, value.slice(0, 7));
   const seasonKey = inView?.map((s) => `${s.name}|${s.startsOn}`).join(",");
+  const lastSeasonKey = useRef<string>(undefined);
   useEffect(() => {
     if (!inView || seasonKey === undefined) return;
+    const previous = lastSeasonKey.current;
+    lastSeasonKey.current = seasonKey;
+    if (previous === undefined || previous === seasonKey) return;
     if (inView.length) toast.info(seasonsLabel(inView), { id: "season", description: inView.length === 1 ? seasonDetail(inView[0]) : undefined });
     else toast.info("Fuera de temporada", { id: "season", description: `Este ${view === "day" ? "día" : "mes"} no tiene horarios fijos; las salidas se cargan sueltas.` });
     // Solo cuando cambia la temporada: `view` y `inView` se leen de la misma renderización.
