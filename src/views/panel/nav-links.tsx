@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Settings, Sun, Users } from "lucide-react";
+import { ChartPie, Settings, Sun, Users } from "lucide-react";
 import { todayInArgentina } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", match: null, label: "Hoy", icon: Sun },
   { href: "/guias/liquidacion", match: "/guias", label: "Guías", icon: Users },
+  { href: "/balance", match: "/balance", label: "Balance", icon: ChartPie },
   { href: "/ajustes/actividades", match: "/ajustes", label: "Ajustes", icon: Settings },
 ] as const;
 
-/** Lateral en escritorio y barra de abajo en celular (las mismas tres entradas). Siempre ícono y palabra. */
+/** Lateral en escritorio y barra de abajo en celular (las mismas cuatro entradas). Siempre ícono y palabra. */
 export function NavLinks({ variant }: { variant: "side" | "bottom" }) {
   const pathname = usePathname();
 

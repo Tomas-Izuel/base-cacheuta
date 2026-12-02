@@ -218,3 +218,81 @@ export type FieldErrors = Partial<Record<string, string[]>>;
 export type ActionResult<T = void> =
   | { ok: true; data: T }
   | { ok: false; message: string; fieldErrors?: FieldErrors; code?: string; detail?: unknown };
+
+// ---------------------------------------------------------------------------------------------
+// Balance: egresos y lecturas de ingresos, egresos y rentabilidad (00-plan.md). Plata en centavos,
+// fechas "YYYY-MM-DD" argentinas. Las formas son las del jsonb que devuelven las RPC.
+// ---------------------------------------------------------------------------------------------
+
+export type ExpenseCategory = "sueldos" | "termas" | "comida" | "alquiler" | "transporte" | "nafta" | "servicios" | "otros";
+
+/** Rango de fechas (inclusive) que se lee: `desde` / `hasta` de la dirección, ya normalizado. */
+export type Period = { from: string; to: string };
+
+export type FinanceBucket = "day" | "week" | "month";
+
+/** `finance_summary`: solo movimientos vigentes. `activityId` null = "General" (gastos sin actividad). */
+export type FinanceSummary = {
+  from: string;
+  to: string;
+  bucket: FinanceBucket;
+  incomeCents: number;
+  expenseCents: number;
+  resultCents: number;
+  /** Porcentaje entero; null si el período no tuvo ingresos. */
+  marginPercent: number | null;
+  /** Bajadas de guías del período todavía sin pagar: no cuentan como egreso hasta liquidarse. */
+  pendingGuideCents: number;
+  byActivity: {
+    activityId: number | null;
+    activityName: string | null;
+    incomeCents: number;
+    expenseCents: number;
+    resultCents: number;
+    marginPercent: number | null;
+  }[];
+  /** De mayor a menor; solo las categorías con movimiento (la vista agrega las de $ 0). */
+  byCategory: { category: ExpenseCategory; amountCents: number }[];
+  /** Un tramo por día, semana (lunes) o mes según `bucket`, con ceros en los tramos vacíos. */
+  series: { start: string; incomeCents: number; expenseCents: number; resultCents: number }[];
+};
+
+/** Un cobro (pago de una reserva). `collectedCents` es lo cobrado, después del descuento. */
+export type IncomeEntry = {
+  paymentId: number;
+  date: string;
+  activityId: number;
+  activityName: string;
+  bookingId: number;
+  holderName: string;
+  method: PaymentMethod;
+  accountLabel: string | null;
+  discountPercent: number;
+  collectedCents: number;
+  voided: boolean;
+  voidReason: string | null;
+};
+
+/** `rows` y `collectedCents` son los del filtro entero (vigentes), no los de la página. */
+export type IncomeList = { rows: number; collectedCents: number; items: IncomeEntry[] };
+
+/**
+ * Un egreso cargado a mano (`source` "expense") o una línea de un pago a guía ("guide_payment":
+ * una por actividad; el anulado es una sola, sin actividad). Los de guía no se anulan desde Egresos.
+ */
+export type ExpenseEntry = {
+  source: "expense" | "guide_payment";
+  sourceId: number;
+  date: string;
+  category: ExpenseCategory;
+  detail: string | null;
+  guideName: string | null;
+  activityId: number | null;
+  activityName: string | null;
+  amountCents: number;
+  voided: boolean;
+  voidReason: string | null;
+  createdByName: string | null;
+};
+
+export type ExpenseList = { rows: number; amountCents: number; items: ExpenseEntry[] };

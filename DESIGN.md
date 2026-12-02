@@ -42,6 +42,17 @@ colors:
   activity-rose: "#922b52"
   activity-rose-soft: "#fadde6"
   activity-rose-dot: "#e0527f"
+  category-sueldos: "#b39dfa"
+  category-termas: "#3fd3c3"
+  category-comida: "#ffcb45"
+  category-alquiler: "#74a9ff"
+  category-transporte: "#f08ae6"
+  category-nafta: "#b7e24f"
+  category-servicios: "#84d7f5"
+  category-otros: "#c9ccd2"
+  chart-income: "#2f9e63"
+  chart-expense: "#e2766a"
+  chart-faded: "#e8e9ec"
 typography:
   display:
     fontFamily: "Plus Jakarta Sans, sans-serif"
@@ -302,7 +313,7 @@ Se rechazaron, por decisión del usuario (2026-12-02): la banda con degradé y c
 
 ## Colors
 
-Neutros fríos y planos con dos familias de color que no se tocan: el pastel de cada actividad y los tonos de la plata y el estado; el naranja de marca, solo en la acción principal.
+Neutros fríos y planos con tres familias de color que no se tocan: el pastel de cada actividad, los tonos de la plata y el estado, y los de las categorías de gasto (solo en Balance); el naranja de marca, solo en la acción principal.
 
 ### Primary
 - **Naranja Cacheuta** (primary): el relleno de la acción principal de cada pantalla, con texto blanco (AA). En hover baja a **Naranja Tostado** (primary-hover). También el texto de los enlaces `link`. No se usa de fondo, ni en bordes, ni en íconos sueltos.
@@ -329,12 +340,17 @@ Neutros fríos y planos con dos familias de color que no se tocan: el pastel de 
 ### Tertiary: tonos de actividad
 Seis tonos en ciclo estable por id de actividad (`activityTone` en `src/views/shared/activity-pill.tsx`): **Lila** (activity-lilac), **Menta** (activity-mint), **Celeste** (activity-sky), **Durazno** (activity-peach), **Sol** (activity-sun) y **Rosa** (activity-rose). Cada uno tiene tres valores: `-soft` es el pastel de la tarjeta de salida y del fondo de avatares y líneas del mes; el tono base es la tinta del mismo color (6:1 o más sobre su pastel), para el texto de la pastilla, las iniciales y el borde de la casilla; `-dot` es el punto sólido del filtro y de las pastillas.
 
+### Quaternary: categorías de gasto (decisión del usuario, 2026-12-02)
+Ocho tonos fijos, uno por categoría, más vivos que los pasteles de actividad para que la dona se lea de lejos: **Sueldos** lila (`category-sueldos`, ícono HandCoins), **Termas** turquesa (Waves), **Comida** amarillo (Utensils), **Alquiler** azul (House), **Transporte** rosa (Bus), **Nafta** lima (Fuel), **Servicios** celeste (Zap), **Otros** gris (Ellipsis). Solo rellenan segmentos de la dona y el punto de la lista de categorías; el ícono va encima en tinta. Nunca texto: el nombre va en tinta al lado. Viven en la vista (`src/views/finance/`), no en el modelo.
+- **Entró / Salió** (`chart-income` verde, `chart-expense` coral): las barras del gráfico día por día y la barra partida salió/quedó del veredicto. No son `ok` ni `danger`: un gasto no es un error. En texto, la palabra "Ganancia" va en `ok`, "Pérdida" en `danger`, y la cifra siempre en tinta.
+- **Apagado** (`chart-faded`): los segmentos no elegidos de la dona cuando hay una elegida.
+
 ### Named Rules
 **The Orange Means Go Rule.** El naranja marca la acción principal de la pantalla y nada más. En pantalla conviven, como mucho, el "Nueva reserva" del marco y la acción principal del contenido o del cajón abierto; cualquier otra acción va en contorno, fantasma o tinta.
 
 **The Black Is Selection Rule.** Lo elegido y lo actual se marcan en tinta: círculo negro, pastilla negra, anillo negro, relleno negro. Nunca en naranja ni en un color de actividad.
 
-**The Two Families Rule.** Los tonos de la plata y el estado (verde, rojo, ámbar, azul) nunca se usan para una actividad, y los pasteles de actividad nunca para un estado. Una actividad nueva toma el siguiente tono del ciclo.
+**The Three Families Rule.** Los tonos de la plata y el estado (verde, rojo, ámbar, azul) nunca se usan para una actividad ni una categoría; los pasteles de actividad nunca para un estado ni una categoría; los tonos de categoría nunca salen de Balance. Una actividad nueva toma el siguiente tono del ciclo; las categorías son ocho y fijas. Donde se cruzan (la dona de ingresos por actividad), cada cosa usa su propia familia: la actividad, su `-dot`.
 
 ## Typography
 
@@ -427,7 +443,8 @@ Pastillas con palabra; el ícono acompaña.
 
 ### Navigation
 - **Menú lateral:** ítems de 44 px, 14 px de radio, ícono de 20 px y palabra en 500; activo con fondo `sidebar-accent`, 600 y trazo del ícono más grueso.
-- **Barra inferior (celular):** tres columnas de 64 px, ícono arriba y palabra abajo en gris; la activa en tinta y 600. Nunca solo íconos.
+- **Entradas (2026-12-02):** Hoy, Guías, Balance (ícono ChartPie) y Ajustes, en ese orden, en el lateral y en la barra.
+- **Barra inferior (celular):** cuatro columnas de 64 px, ícono arriba y palabra abajo en gris; la activa en tinta y 600. Nunca solo íconos.
 - **Control Día / Mes:** fondo de cromo y una pastilla blanca con sombra `thumb` que se desliza (200 ms, salida suave) del segmento actual al otro; el segmento activo en tinta, el otro en gris.
 - **Mini calendario:** cabecera en `sidebar-accent` con el mes y flechas blancas redondas; días en círculos de 36 px, el elegido en tinta con número blanco, hoy con anillo fino de tinta; la cantidad de reservas del día en un circulito blanco en la esquina superior derecha (solo un número, nunca un mapa de calor). La tira de la semana del celular repite la misma gramática.
 - **Temporada (decisión del usuario, 2026-12-02):** los días dentro de una temporada llevan de fondo la banda `season`, continua como en un selector de rango: los días seguidos se unen y se redondea el primero y el último de la temporada y los bordes de cada semana. El círculo del elegido, el anillo de hoy y la cantidad quedan encima. Debajo del mes, solo si el mes visible toca una temporada, una leyenda de 16 px con el punto del color y "Temporada de verano 2026-27" (o "Temporadas: A y B"): un color solo no dice nada. Los días de temporada suman ", temporada de …" a su nombre accesible. `MonthGrid` acepta `inSeason(date)`; el selector de día todavía no lo enciende. La tira del celular lleva la misma banda, sin leyenda.
@@ -441,6 +458,14 @@ Pastillas con palabra; el ícono acompaña.
 - **Ahora:** solo en el día de hoy. Una pastilla negra "Ahora 11:16" en blanco semibold tabular y una línea negra de 1 px: en escritorio vertical, en el borde entre el último horario que salió y el siguiente (u horizontal sobre la grilla si todavía no salió ninguno); en celular, horizontal entre bloques.
 - **Horarios que ya salieron:** el pastel se aclara al 45% con blanco, la tinta queda igual para que se siga leyendo, y la cabecera suma "Ya salió" en gris.
 - **Panel de la salida:** cabecera blanca fija con Cerrar, la etiqueta de la actividad, "N de M personas" en 24 px, día y hora, "Falta cobrar $ X" o "Todo cobrado" y "Agregar reserva" en contorno; debajo, las reservas como chats: avatar de 44 px con las iniciales en el pastel (gris si la reserva ya no cuenta), nombre en 17 px, "Debe $ X" a la derecha, teléfono tocable y el detalle en gris. Las que ya no cuentan van al final.
+
+### Balance (firma)
+Brief: `.impeccable/surfaces/src-app-panel-balance-page-tsx.md`; comp: `.impeccable/comps/balance.html`.
+- **Veredicto:** bloque abierto (sin tarjeta, con línea abajo) con el rango en gris de 20 px, la palabra "Ganancia" en `ok` (o "Pérdida" en `danger`; en cero, "Resultado" en tinta) a 24 px y la cifra en tinta a 40–48 px semibold, la frase "Entraron $ X y salieron $ Y. De cada $ 100 que entraron, quedaron $ Z" y una barra de 12 px partida en salió (coral) y quedó (verde), con su leyenda.
+- **Pastillas de período:** grupo de botones de 44 px; la elegida en tinta con texto blanco (The Black Is Selection Rule). "Elegir fechas" abre dos `DateField`.
+- **Dona:** SVG a mano, un `<circle>` por segmento (radio 116, trazo 40, puntas redondas, hueco de trazo + 10 entre segmentos, empieza arriba). Solo el ícono de 20 px en tinta sobre cada segmento, nunca la cifra. Al centro, el total con "salieron" / "entraron"; al elegir un segmento o su fila, los demás pasan a `chart-faded` (180 ms) y el centro muestra esa categoría o actividad. La lista de al lado es la fuente accesible (botones `aria-pressed` con punto, nombre, monto y porcentaje); la dona es decorativa. Un solo segmento: anillo entero sin hueco. Sin datos: anillo `line` y la frase en el centro.
+- **Día por día:** barras agrupadas entró/salió, ejes con números redondos en gris, gutter de 84 px para que las cifras no pisen las barras, leyenda arriba a la derecha; el tramo es día, semana o mes según el largo del período.
+- **Rentabilidad por actividad:** tabla Entró · Salió · Quedó · De cada $ 100, con la `ActivityPill`, la fila "General" en gris para lo que no tiene actividad y el total con borde de tinta de 2 px; en celular cada actividad es un bloque apilado.
 
 ### Cajones
 - **Reserva y Nueva reserva:** se abren desde la agenda por ruta interceptada (`@drawer/(...)reservas`), así el día queda detrás y la URL se puede compartir. En escritorio (desde 640 px), cajón a la derecha flotando a 12 px de los bordes, hasta 560 px de ancho, 18 px de radio, `surface`; el resto se vela en tinta al 30%. En celular, pantalla completa sin radio, respetando el área segura. Entra con un fundido y 40 px de desplazamiento en 200 ms. Cerrar (X, Escape o el velo) es volver atrás; el foco entra por el título.

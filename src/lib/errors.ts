@@ -10,6 +10,7 @@ const MESSAGES = {
   booking_cancelled: "La reserva está cancelada: no se le pueden cargar pagos.",
   exceeds_balance: "El monto supera lo que falta pagar.",
   payment_already_voided: "Ese pago ya estaba anulado.",
+  expense_already_voided: "Ese egreso ya estaba anulado.",
   account_required: "Con transferencia hay que elegir la cuenta a la que llegó. En efectivo, ninguna.",
   future_payment_date: "La fecha del pago no puede ser posterior a hoy.",
   future_date: "La fecha no puede ser posterior a hoy.",

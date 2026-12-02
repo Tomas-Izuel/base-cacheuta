@@ -155,6 +155,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"expenses": {
+                  Row: {
+                    "activity_id": number | null,"amount_cents": number,"category": string,"created_at": string,"created_by": string | null,"detail": string | null,"id": number,"spent_on": string,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id"?: number | null,"amount_cents": number,"category": string,"created_at"?: string,"created_by"?: string | null,"detail"?: string | null,"id"?: never,"spent_on": string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "activity_id"?: number | null,"amount_cents"?: number,"category"?: string,"created_at"?: string,"created_by"?: string | null,"detail"?: string | null,"id"?: never,"spent_on"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_activity_id_fkey"
+      columns: ["activity_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"extras": {
                   Row: {
                     "active": boolean,"created_at": string,"created_by": string | null,"id": number,"name": string,"price_cents": number
@@ -419,7 +451,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "calendar_range":
+            "add_expense":
+{ Args: { "p_activity_id": number,"p_amount_cents": number,"p_category": string,"p_detail": string,"p_spent_on": string }; Returns: number
+                           },
+"calendar_range":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "create_booking":
@@ -427,6 +462,12 @@ isOneToOne: false
                            },
 "day_schedule":
 { Args: { "p_date": string }; Returns: Json
+                           },
+"expense_list":
+{ Args: { "p_activity_id": number,"p_category": string,"p_from": string,"p_limit": number,"p_offset": number,"p_to": string }; Returns: Json
+                           },
+"finance_summary":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "guide_day_totals":
 { Args: { "p_date": string }; Returns: Json
@@ -436,6 +477,9 @@ isOneToOne: false
                            },
 "import_holidays":
 { Args: { "p_rows": Json,"p_year": number }; Returns: Json
+                           },
+"income_list":
+{ Args: { "p_activity_id": number,"p_from": string,"p_limit": number,"p_method": string,"p_offset": number,"p_to": string }; Returns: Json
                            },
 "pay_guide":
 { Args: { "p_expected_cents": number,"p_guide_id": number,"p_method": string,"p_notes": string,"p_paid_on": string,"p_period_to": string }; Returns: number
@@ -451,6 +495,9 @@ isOneToOne: false
                            },
 "set_guide_day_counts":
 { Args: { "p_counts": Json,"p_guide_id": number,"p_work_date": string }; Returns: undefined
+                           },
+"void_expense":
+{ Args: { "p_expense_id": number,"p_reason": string }; Returns: undefined
                            },
 "void_guide_payment":
 { Args: { "p_payment_id": number,"p_reason": string }; Returns: undefined

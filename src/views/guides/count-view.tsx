@@ -11,7 +11,6 @@ import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
 import { DayCountsDialog } from "./day-counts-dialog";
-import { GuidesNav } from "./guides-nav";
 
 export type CountViewData = {
   date: string;
@@ -67,8 +66,6 @@ export function CountView({ data }: { data: CountViewData }) {
 
   return (
     <PageContainer>
-      <GuidesNav current="count" today={today} />
-
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance first-letter:uppercase sm:text-[2.25rem]">

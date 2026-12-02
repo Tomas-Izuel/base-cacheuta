@@ -7,7 +7,6 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
-import { GuidesNav } from "./guides-nav";
 import { PayGuideButton } from "./pay-guide-dialog";
 import { UntilForm } from "./until-form";
 import { VoidPaymentButton } from "./void-payment-dialog";
@@ -29,8 +28,6 @@ export function SettlementView({ data }: { data: SettlementViewData }) {
 
   return (
     <PageContainer>
-      <GuidesNav current="settlement" today={today} />
-
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="max-w-prose">
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">Liquidación</h1>

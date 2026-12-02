@@ -53,6 +53,18 @@
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  /* Balance: categorías de gasto (solo Balance) y los colores de entró / salió */
+  --color-category-sueldos: var(--category-sueldos);
+  --color-category-termas: var(--category-termas);
+  --color-category-comida: var(--category-comida);
+  --color-category-alquiler: var(--category-alquiler);
+  --color-category-transporte: var(--category-transporte);
+  --color-category-nafta: var(--category-nafta);
+  --color-category-servicios: var(--category-servicios);
+  --color-category-otros: var(--category-otros);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-faded: var(--chart-faded);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -99,6 +111,20 @@
   --danger-soft: #fde8e6;
   --info: #1d5a8c;
   --info-soft: #e0eefa;
+
+  /* Balance: una familia propia para las ocho categorías de gasto, más viva que los pasteles de actividad. */
+  --category-sueldos: #b39dfa;
+  --category-termas: #3fd3c3;
+  --category-comida: #ffcb45;
+  --category-alquiler: #74a9ff;
+  --category-transporte: #f08ae6;
+  --category-nafta: #b7e24f;
+  --category-servicios: #84d7f5;
+  --category-otros: #c9ccd2;
+  /* Entró y salió: ni el verde ni el rojo de la plata, un gasto no es un error. */
+  --chart-income: #2f9e63;
+  --chart-expense: #e2766a;
+  --chart-faded: #e8e9ec;
 
   --chart-1: #c4470f;
   --chart-2: #4b3a9a;

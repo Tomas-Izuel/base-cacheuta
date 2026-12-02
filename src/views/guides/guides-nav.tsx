@@ -1,24 +1,23 @@
-import Link from "next/link";
+"use client";
 
-/** Las dos pantallas del cuaderno de guías como el control Día / Mes de la agenda: anotar bajadas y liquidar. */
-export function GuidesNav({ current, today }: { current: "count" | "settlement"; today: string }) {
-  const items = [
-    { key: "count", href: `/guias/conteo/${today}`, label: "Anotar bajadas" },
-    { key: "settlement", href: "/guias/liquidacion", label: "Liquidación" },
-  ] as const;
+import { useSelectedLayoutSegment } from "next/navigation";
+import { SegmentedNav } from "@/views/shared/segmented-nav";
 
+/**
+ * Las dos pantallas del cuaderno de guías: anotar bajadas y liquidar. Cuelga del layout de Guías para no volver a montarse.
+ * "Anotar bajadas" va a /guias/conteo, que redirige a hoy: el layout persiste y un "hoy" guardado acá quedaría viejo.
+ */
+export function GuidesNav() {
+  const current = useSelectedLayoutSegment() === "conteo" ? "count" : "settlement";
   return (
-    <nav aria-label="Guías" className="flex w-fit rounded-full bg-chrome p-1">
-      {items.map(({ key, href, label }) => (
-        <Link
-          key={key}
-          href={href}
-          aria-current={key === current ? "page" : undefined}
-          className="flex h-11 items-center justify-center rounded-full px-5 font-medium whitespace-nowrap hover:bg-white aria-[current=page]:bg-ink aria-[current=page]:text-white"
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <SegmentedNav
+      label="Guías"
+      current={current}
+      itemClassName="sm:px-5"
+      items={[
+        { key: "count", href: "/guias/conteo", label: "Anotar bajadas" },
+        { key: "settlement", href: "/guias/liquidacion", label: "Liquidación" },
+      ]}
+    />
   );
 }

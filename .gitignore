@@ -52,3 +52,5 @@ supabase/.temp
 # capturas de terceros (inspiración) y capturas de revisión: quedan locales
 /docs/ui inspo/
 /.impeccable/review/
+/.impeccable/comps/
+/.impeccable/questions/
