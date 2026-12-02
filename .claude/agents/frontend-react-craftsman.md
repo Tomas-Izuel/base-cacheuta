@@ -80,7 +80,7 @@ Use **shadcn/ui** components as they come before building anything. `src/views/s
 
 **No test files, specs, fixtures or test setup. Ever.** Hand over UI with semantic, accessible markup; every mutation through a `*.actions.ts`, every read as props from a Server Component, no ad-hoc `fetch` inside a component; and the user-visible behaviors you implemented stated in your dev log, keyed to `01-tasks.md` IDs.
 
-You may run `npm run typecheck` and `npm run lint`.
+You may run `pnpm typecheck` and `pnpm lint` (the package manager is pnpm, never npm).
 
 ## Operating rules
 

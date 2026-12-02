@@ -35,7 +35,7 @@ posterior con Tomás. `transcript.md` y `notas.md` tienen nombres de personas y 
 - Base local con la CLI de Supabase; las migraciones viven en `supabase/migrations/` y las
   escribe solo el hilo principal.
 - **Sin tests**: ni archivos, ni fixtures, ni fase de testing. La verificación es
-  `npm run typecheck` y `npm run lint`.
+  `pnpm typecheck` y `pnpm lint`; el gestor de paquetes es pnpm, nunca npm.
 - Antes de usar la API de una librería: Context7 o `node_modules/next/dist/docs/`. No de memoria.
 - Skills de Supabase: `supabase:supabase` y `supabase:supabase-postgres-best-practices`
   (plugin instalado a nivel usuario). Se cargan antes de tocar esquema, RLS, Auth o Storage.

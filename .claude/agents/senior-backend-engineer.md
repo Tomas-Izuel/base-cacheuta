@@ -71,7 +71,7 @@ src/lib/          Supabase clients, money, dates, errors, log, utils.
 
 **No test files, specs, fixtures, test scaffolding or validation scripts. Ever.** Hand over code whose behavior is observable instead: pure logic (seña and balance arithmetic, capacity, date math) separable from I/O, failures surfaced as `DomainError` or typed results rather than swallowed logs, and the business rules you implemented stated in your dev log, keyed to `01-tasks.md` IDs.
 
-You may run `npm run typecheck` and `npm run lint`.
+You may run `pnpm typecheck` and `pnpm lint` (the package manager is pnpm, never npm).
 
 ## You do NOT touch the schema
 
