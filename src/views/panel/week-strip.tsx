@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { weekDates } from "@/lib/calendar-grid";
 import { addDays, todayInArgentina } from "@/lib/dates";
+import { seasonOf } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
+import { bandClass } from "@/views/shared/month-grid";
 import { CountBadge, dayLabel, useCalendar } from "./booking-counts";
 import { useSelectedDate } from "./selected-date";
 
@@ -15,7 +17,7 @@ const arrow = "flex size-11 shrink-0 items-center justify-center rounded-full ho
 export function WeekStrip() {
   const { selected, onDayPage } = useSelectedDate();
   const week = weekDates(selected);
-  const { counts } = useCalendar();
+  const { counts, seasons } = useCalendar();
   if (!onDayPage) return null;
   const today = todayInArgentina();
 
@@ -31,9 +33,9 @@ export function WeekStrip() {
             <Link
               key={date}
               href={`/dia/${date}`}
-              aria-label={dayLabel(date, counts[date])}
+              aria-label={dayLabel(date, counts[date], seasonOf(seasons, date))}
               aria-current={isSelected ? "date" : undefined}
-              className="flex h-16 flex-col items-center justify-center gap-0.5"
+              className={cn("flex h-16 flex-col items-center justify-center gap-0.5", bandClass(date, i, (d) => seasonOf(seasons, d) !== undefined))}
             >
               <span className="text-base text-muted-foreground" aria-hidden>
                 {LETTERS[i]}

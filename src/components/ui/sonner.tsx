@@ -9,6 +9,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       // Solo modo claro (DESIGN.md).
       theme="light"
       className="toaster group"
+      containerAriaLabel="Avisos"
       // Tres a la vista, y el aire entre avisos al abrirse (la pila de bencho.dev); el estilo vive en globals.css.
       visibleToasts={3}
       gap={10}

@@ -14,6 +14,7 @@ colors:
   input: "#7a808a"
   sidebar-accent: "#e7e9ed"
   sidebar-border: "#e3e5e9"
+  season: "#e3eefb"
   destructive: "#b42318"
   ok: "#17653a"
   ok-soft: "#dff3e6"
@@ -314,6 +315,7 @@ Neutros fríos y planos con dos familias de color que no se tocan: el pastel de 
 - **Borde** (border): el borde de la superficie plana y de los botones de contorno.
 - **Gris Texto** (muted-foreground): texto secundario ("Sin reservas", fechas, teléfonos, descripciones). Es el gris más claro permitido para texto.
 - **Borde de Campo** (input): el borde de los campos, 3:1 para controles. A media opacidad, el punteado de filas fantasma y vacíos.
+- **Banda de Temporada** (season, `#e3eefb`): un azul pálido y frío, distinto del gris del cromo (`#f4f5f7`) pero más quieto que cualquier otra cosa de la celda. Solo el fondo de los días de una temporada en el mini calendario y la tira de la semana, y el punto de la leyenda. Nunca texto ni borde.
 - **Cromo Activo** (sidebar-accent) y **Línea de Cromo** (sidebar-border): ítem activo del menú y cabecera del mini calendario; divisores dentro del panel izquierdo.
 
 ### Plata y estado
@@ -428,6 +430,8 @@ Pastillas con palabra; el ícono acompaña.
 - **Barra inferior (celular):** tres columnas de 64 px, ícono arriba y palabra abajo en gris; la activa en tinta y 600. Nunca solo íconos.
 - **Control Día / Mes:** fondo de cromo y una pastilla blanca con sombra `thumb` que se desliza (200 ms, salida suave) del segmento actual al otro; el segmento activo en tinta, el otro en gris.
 - **Mini calendario:** cabecera en `sidebar-accent` con el mes y flechas blancas redondas; días en círculos de 36 px, el elegido en tinta con número blanco, hoy con anillo fino de tinta; la cantidad de reservas del día en un circulito blanco en la esquina superior derecha (solo un número, nunca un mapa de calor). La tira de la semana del celular repite la misma gramática.
+- **Temporada (decisión del usuario, 2026-12-02):** los días dentro de una temporada llevan de fondo la banda `season`, continua como en un selector de rango: los días seguidos se unen y se redondea el primero y el último de la temporada y los bordes de cada semana. El círculo del elegido, el anillo de hoy y la cantidad quedan encima. Debajo del mes, solo si el mes visible toca una temporada, una leyenda de 16 px con el punto del color y "Temporada de verano 2026-27" (o "Temporadas: A y B"): un color solo no dice nada. Los días de temporada suman ", temporada de …" a su nombre accesible. `MonthGrid` acepta `inSeason(date)`; el selector de día todavía no lo enciende. La tira del celular lleva la misma banda, sin leyenda.
+- **Aviso de temporada:** en el encabezado persistente de la agenda, un toast `info` con id fijo `season` ("Temporada de verano 2026-27", "Del 1 de diciembre al 31 de marzo · salidas a las 12:00, 14:30 y 17:00"; o "Fuera de temporada", "Este día no tiene horarios fijos; las salidas se cargan sueltas."). Salta solo al llegar a la agenda y cuando cambia la temporada a la vista (en el mes, las que tocan ese mes); no en cada día de la misma temporada, y se retira al salir de la agenda.
 - **Filtro de actividades:** una fila blanca de 44 px por actividad, con la casilla del tono (borde en la tinta del tono, relleno pastel al marcarla), el punto `-dot` y el nombre.
 
 ### Agenda (firma)

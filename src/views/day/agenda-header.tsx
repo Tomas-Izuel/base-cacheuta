@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, addMonths, formatDayLong, formatMonth, todayInArgentina } from "@/lib/dates";
+import { seasonDetail, seasonsBetween, seasonsInMonth, seasonsLabel } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
+import { useCalendar } from "@/views/panel/booking-counts";
 import { ViewSwitch } from "@/views/shared/view-switch";
 
 /**
@@ -27,6 +30,20 @@ export function AgendaHeader() {
     const motion = shown.view !== view ? "agenda-title-fade" : value > shown.value ? "agenda-title-next" : "agenda-title-prev";
     setShown({ view, value, motion });
   }
+
+  // La temporada a la vista: la del día, o las que tocan el mes. El aviso salta solo cuando cambia, no en cada día.
+  const { seasons } = useCalendar();
+  const inView = !match || !seasons ? null : view === "day" ? seasonsBetween(seasons, value) : seasonsInMonth(seasons, value.slice(0, 7));
+  const seasonKey = inView?.map((s) => `${s.name}|${s.startsOn}`).join(",");
+  useEffect(() => {
+    if (!inView || seasonKey === undefined) return;
+    if (inView.length) toast.info(seasonsLabel(inView), { id: "season", description: inView.length === 1 ? seasonDetail(inView[0]) : undefined });
+    else toast.info("Fuera de temporada", { id: "season", description: `Este ${view === "day" ? "día" : "mes"} no tiene horarios fijos; las salidas se cargan sueltas.` });
+    // Solo cuando cambia la temporada: `view` y `inView` se leen de la misma renderización.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seasonKey]);
+  // Al salir de la agenda (Guías, Ajustes) el aviso ya no corresponde.
+  useEffect(() => () => void toast.dismiss("season"), []);
 
   if (!match) return null;
   const today = todayInArgentina();

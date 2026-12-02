@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listActivities } from "@/controllers/settings.controller";
+import { listActivities, listSeasons } from "@/controllers/settings.controller";
 import { requireSession } from "@/controllers/session.controller";
 import { ActivityFilterList } from "@/views/panel/activity-filter";
 import { AppShell } from "@/views/panel/app-shell";
+import { SeasonsSetter } from "@/views/panel/booking-counts";
 
 // La sesión se lee acá adentro y no en el layout: así el marco sale de inmediato y el nombre llega después.
 async function UserName() {
@@ -20,6 +21,23 @@ async function Activities() {
   return <ActivityFilterList activities={activities.filter((a) => a.active).map(({ id, name }) => ({ id, name }))} />;
 }
 
+// Las temporadas son un puñado de filas: se leen una vez para todo el marco (banda del calendario y aviso de la agenda).
+async function Seasons() {
+  const user = await requireSession();
+  if (user.role !== "admin") return null;
+  const seasons = await listSeasons();
+  return (
+    <SeasonsSetter
+      seasons={seasons.map(({ name, startsOn, endsOn, slots }) => ({
+        name,
+        startsOn,
+        endsOn,
+        times: [...new Set(slots.map((s) => s.startTime))].sort(),
+      }))}
+    />
+  );
+}
+
 export default function PanelLayout({ children }: LayoutProps<"/">) {
   return (
     <AppShell
@@ -31,6 +49,11 @@ export default function PanelLayout({ children }: LayoutProps<"/">) {
       activities={
         <Suspense fallback={<Skeleton className="h-40 w-full" />}>
           <Activities />
+        </Suspense>
+      }
+      seasons={
+        <Suspense fallback={null}>
+          <Seasons />
         </Suspense>
       }
     >

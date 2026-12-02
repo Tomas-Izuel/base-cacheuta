@@ -43,6 +43,7 @@
   --color-ink: var(--ink);
   --color-chrome: var(--chrome);
   --color-line: var(--line);
+  --color-season: var(--season);
   /* Tonos de estado: texto sobre su fondo, todos AA */
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
@@ -67,6 +68,8 @@
   --ink: #1f2328;
   --chrome: #f4f5f7;
   --line: #ecedef;
+  /* Banda de temporada en el calendario: más suave que el cromo activo y distinta del gris del marco. */
+  --season: #e3eefb;
 
   --background: #ffffff;
   --foreground: var(--ink);

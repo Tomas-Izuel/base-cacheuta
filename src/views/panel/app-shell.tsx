@@ -11,21 +11,24 @@ import { WeekStrip } from "./week-strip";
 /**
  * Marco del panel: a la izquierda, en gris muy claro, el calendario del mes, las actividades y el menú;
  * a la derecha el área de trabajo, blanca. En celular, barra de arriba con la acción principal, la cuenta y la
- * semana, y menú de abajo. `userName` y `activities` llegan ya envueltos en su Suspense desde el layout, así el
+ * semana, y menú de abajo. `userName`, `activities` y `seasons` llegan ya envueltos en su Suspense desde el layout, así el
  * marco sale sin esperar a la sesión ni a la base.
  */
 export function AppShell({
   userName,
   activities,
+  seasons,
   children,
 }: {
   userName: React.ReactNode;
   activities: React.ReactNode;
+  seasons: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <ActivityFilterProvider>
       <CalendarProvider>
+        {seasons}
         <div className="min-h-dvh lg:grid lg:grid-cols-[20rem_minmax(0,1fr)]">
           <aside className="hidden bg-chrome lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
             {/* Lo de arriba se desliza si la pantalla es baja; el menú y la cuenta quedan siempre a la vista. */}

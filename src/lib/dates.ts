@@ -61,3 +61,8 @@ export function formatMonth(month: string): string {
 export function formatTime(time: string): string {
   return time.slice(0, 5);
 }
+
+/** "1 de diciembre" */
+export function formatDayMonth(date: string): string {
+  return new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", day: "numeric", month: "long" }).format(toUtcNoon(date));
+}

@@ -1,12 +1,21 @@
 import { Fragment, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { monthGrid } from "@/lib/calendar-grid";
-import { addMonths, formatMonth } from "@/lib/dates";
+import { addDays, addMonths, formatMonth } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
 const arrow =
   "flex size-11 items-center justify-center rounded-full bg-white text-foreground shadow-[0_1px_2px_rgb(31_35_40/0.12)] hover:bg-chrome disabled:opacity-40 disabled:hover:bg-white";
+
+/**
+ * Clase de la banda de un rango de días (temporada), dibujada en la celda de cada día como en un selector de fechas:
+ * los días seguidos se unen, y se redondea el primero y el último del rango y los bordes de la semana (`col` 0 y 6).
+ */
+export function bandClass(date: string, col: number, inBand: (date: string) => boolean) {
+  if (!inBand(date)) return "";
+  return cn("bg-season", (col === 0 || !inBand(addDays(date, -1))) && "rounded-l-full", (col === 6 || !inBand(addDays(date, 1))) && "rounded-r-full");
+}
 
 /**
  * Mes en grilla, lunes primero, con flechas. Lo comparten el calendario del marco y el selector de día.
@@ -21,6 +30,7 @@ export function MonthGrid({
   prevDisabled,
   nextDisabled,
   badge,
+  inSeason,
   cellClassName,
   renderDay,
 }: {
@@ -32,6 +42,8 @@ export function MonthGrid({
   prevDisabled?: boolean;
   nextDisabled?: boolean;
   badge?: (date: string) => ReactNode;
+  /** Días de temporada: llevan la banda de fondo. Opcional; el selector de día todavía no la usa. */
+  inSeason?: (date: string) => boolean;
   cellClassName?: string;
   renderDay: (date: string, circle: ReactNode, className: string) => ReactNode;
 }) {
@@ -58,7 +70,7 @@ export function MonthGrid({
         ))}
       </div>
       <div className="grid grid-cols-7">
-        {monthGrid(month).map((date) => {
+        {monthGrid(month).map((date, i) => {
           const disabled = isDisabled?.(date);
           const circle = (
             <span
@@ -74,7 +86,7 @@ export function MonthGrid({
               {badge?.(date)}
             </span>
           );
-          return <Fragment key={date}>{renderDay(date, circle, cn("group flex h-10 items-center justify-center", cellClassName))}</Fragment>;
+          return <Fragment key={date}>{renderDay(date, circle, cn("group flex h-10 items-center justify-center", inSeason && bandClass(date, i % 7, inSeason), cellClassName))}</Fragment>;
         })}
       </div>
     </>
