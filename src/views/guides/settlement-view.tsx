@@ -1,8 +1,8 @@
 import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { formatDayLong } from "@/lib/dates";
+import { formatDayLong, formatDayParts } from "@/lib/dates";
 import type { GuidePaymentRow, GuideSettlement } from "@/models/types";
-import { ActivityPill } from "@/views/shared/activity-pill";
+import { ActivityPill, activityTone } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
 import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
@@ -89,19 +89,22 @@ function GuideCard({
             </h2>
             <p className="text-muted-foreground">
               {guide.lastPaidOn ? `Último pago: ${formatDayLong(guide.lastPaidOn)}` : "Todavía no se le pagó"}
+              {guide.days.length > 0 && ` · ${guide.days.length === 1 ? "1 día" : `${guide.days.length} días`} con bajadas`}
             </p>
           </div>
         </div>
         {hasPending ? (
-          <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-2">
+          <div className="flex flex-col gap-3 sm:items-end sm:gap-2">
             <Money cents={guide.pendingCents} className="text-[2rem] leading-none font-semibold tracking-[-0.02em]" />
-            <PayGuideButton
-              guideId={guide.guideId}
-              guideName={guide.guideName}
-              until={until}
-              today={today}
-              pendingCents={guide.pendingCents}
-            />
+            <div className="flex flex-col *:w-full sm:*:w-auto">
+              <PayGuideButton
+                guideId={guide.guideId}
+                guideName={guide.guideName}
+                until={until}
+                today={today}
+                pendingCents={guide.pendingCents}
+              />
+            </div>
           </div>
         ) : (
           <p className="text-muted-foreground">
@@ -110,36 +113,7 @@ function GuideCard({
         )}
       </div>
 
-      {hasPending && (
-        <>
-          <ul className="flex flex-col gap-1 border-t border-line pt-3">
-            {guide.runsByActivity.map((a) => (
-              <li key={a.activityId} className="flex items-center justify-between gap-4 py-1">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <ActivityPill activityId={a.activityId} name={a.activityName} />
-                  <span className="text-muted-foreground tabular-nums">
-                    {a.runs} {a.runs === 1 ? "bajada" : "bajadas"}
-                  </span>
-                </span>
-                <Money cents={a.subtotalCents} className="font-semibold" />
-              </li>
-            ))}
-          </ul>
-          <Disclosure summary="Ver el detalle por día">
-            <ul className="divide-y divide-line">
-              {guide.counts.map((c) => (
-                <li key={c.id} className="flex items-baseline justify-between gap-4 py-2">
-                  <span>
-                    <span className="first-letter:uppercase">{formatDayLong(c.workDate)}</span> · {c.activityName} ·{" "}
-                    <span className="tabular-nums">{c.runs}</span>
-                  </span>
-                  <Money cents={c.subtotalCents} />
-                </li>
-              ))}
-            </ul>
-          </Disclosure>
-        </>
-      )}
+      {hasPending && <NotebookSheet guide={guide} />}
 
       {payments.length > 0 && (
         <Disclosure summary={`Historial de pagos (${payments.length})`} open={!guide.active && !hasPending}>
@@ -151,6 +125,106 @@ function GuideCard({
         </Disclosure>
       )}
     </li>
+  );
+}
+
+/** La hoja del cuaderno: un renglón por día, una columna por actividad. Lo de abajo es lo que se paga. */
+function NotebookSheet({ guide }: { guide: GuideSettlement }) {
+  const { runsByActivity: activities, days } = guide;
+  return (
+    <div className="-mx-4 overflow-x-auto border-t border-line sm:-mx-5">
+      <table className="hidden w-full border-collapse xl:table">
+        <caption className="sr-only">Bajadas pendientes de {guide.guideName}, día por día</caption>
+        <thead>
+          <tr className="bg-chrome text-left text-muted-foreground">
+            <th scope="col" className="px-5 py-3 font-normal">Día</th>
+            {activities.map((a) => (
+              <th key={a.activityId} scope="col" className="px-2 py-3 text-center font-normal">
+                <ActivityPill activityId={a.activityId} name={a.activityName} />
+              </th>
+            ))}
+            <th scope="col" className="px-5 py-3 text-right font-normal">Del día</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {days.map((day) => {
+            const parts = formatDayParts(day.workDate);
+            return (
+              <tr key={day.workDate}>
+                <th scope="row" className="px-5 py-3 text-left font-normal">
+                  {parts.top}
+                  <span className="block text-muted-foreground">{parts.bottom}</span>
+                </th>
+                {activities.map((a) => {
+                  const cell = day.activities.find((x) => x.activityId === a.activityId);
+                  return (
+                    <td key={a.activityId} className="px-2 py-3 text-center text-[1.25rem] tabular-nums">
+                      {cell ? cell.runs : (
+                        <>
+                          <span aria-hidden className="text-muted-foreground">–</span>
+                          <span className="sr-only">Sin bajadas</span>
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+                <td className="px-5 py-3 text-right font-semibold">
+                  <Money cents={day.subtotalCents} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-ink">
+            <th scope="row" className="px-5 py-3 text-left font-semibold">Total</th>
+            {activities.map((a) => (
+              <td key={a.activityId} className="px-2 py-3 text-center tabular-nums">
+                <span className="block text-[1.0625rem] font-semibold">{a.runs}</span>
+                <Money cents={a.subtotalCents} className="block text-base text-muted-foreground" />
+              </td>
+            ))}
+            <td className="px-5 py-3 text-right text-[1.25rem] font-semibold">
+              <Money cents={guide.pendingCents} />
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div className="xl:hidden">
+        <ul className="divide-y divide-line">
+          {days.map((day) => {
+            const parts = formatDayParts(day.workDate);
+            return (
+              <li key={day.workDate} className="flex flex-col gap-1.5 px-4 py-3">
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="font-semibold">{parts.top} {parts.bottom}</span>
+                  <Money cents={day.subtotalCents} className="font-semibold" />
+                </p>
+                <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {day.activities.map((a) => (
+                    <span key={a.activityId} className="flex items-center gap-1.5 tabular-nums">
+                      <span aria-hidden className="size-2.5 rounded-full" style={{ background: activityTone(a.activityId).dot }} />
+                      {a.activityName} {a.runs}
+                      <span className="sr-only"> {a.runs === 1 ? "bajada" : "bajadas"}</span>
+                    </span>
+                  ))}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="flex flex-col gap-1 border-t-2 border-ink px-4 py-3">
+          <p className="flex items-baseline justify-between gap-3 font-semibold">
+            Total
+            <Money cents={guide.pendingCents} className="text-[1.25rem]" />
+          </p>
+          <p className="text-muted-foreground tabular-nums">
+            {activities.map((a) => `${a.runs} de ${a.activityName.toLowerCase()}`).join(" · ")}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 

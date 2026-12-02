@@ -66,3 +66,15 @@ export function formatTime(time: string): string {
 export function formatDayMonth(date: string): string {
   return new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", day: "numeric", month: "long" }).format(toUtcNoon(date));
 }
+
+/** "2026-11-27" → { top: "Viernes 27", bottom: "de noviembre" }: las dos líneas de un renglón del cuaderno. */
+export function formatDayParts(date: string): { top: string; bottom: string } {
+  // Igual que formatDayLong: el año solo si no es el actual, así un año mal cargado salta a la vista.
+  const otherYear = date.slice(0, 4) !== todayInArgentina().slice(0, 4);
+  const parts = new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).formatToParts(
+    toUtcNoon(date),
+  );
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const weekday = get("weekday");
+  return { top: `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${get("day")}`, bottom: `de ${get("month")}${otherYear ? ` de ${date.slice(0, 4)}` : ""}` };
+}

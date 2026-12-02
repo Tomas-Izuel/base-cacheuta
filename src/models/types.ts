@@ -154,18 +154,11 @@ export type Guide = {
   active: boolean;
 };
 
-export type GuideCount = {
-  id: number;
-  guideId: number;
+/** Bajadas pendientes de un guía en un día: una entrada por actividad, ya sumadas por la base. */
+export type GuideSettlementDay = {
   workDate: string;
-  activityId: number;
-  activityName: string;
-  runs: number;
-  unitRateCents: number;
-  /** runs × tarifa, calculado por la base. */
   subtotalCents: number;
-  /** null = pendiente (se puede corregir o quitar); con valor = cerrado por ese pago. */
-  guidePaymentId: number | null;
+  activities: { activityId: number; activityName: string; runs: number; subtotalCents: number }[];
 };
 
 /** Una actividad de un guía en un día: pagadas y pendientes sumadas (`guide_day_totals`). */
@@ -214,7 +207,8 @@ export type GuideSettlement = {
   active: boolean;
   pendingCents: number;
   runsByActivity: { activityId: number; activityName: string; runs: number; subtotalCents: number }[];
-  counts: GuideCount[];
+  /** Lo pendiente, día por día (hoja del cuaderno). */
+  days: GuideSettlementDay[];
   lastPaidOn: string | null;
 };
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { GuideDay } from "@/models/types";
-import { ActivityPill } from "@/views/shared/activity-pill";
+import type { GuideDay, GuideDayLine } from "@/models/types";
+import { ActivityPill, activityTone } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
 import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
@@ -22,10 +22,48 @@ export type CountViewData = {
 
 const dayButton = cn(buttonVariants({ variant: "outline", size: "icon" }));
 
+// Más palitos que esto no suman: el número siempre está al lado.
+const MAX_STICKS = 20;
+
+// El violeta de la primera actividad: el ejemplo de la leyenda nunca se parece al verde de "pagada".
+const LEGEND_PENDING = activityTone(1).dot;
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+
+function Stick({ paid, color }: { paid: boolean; color?: string }) {
+  return <span aria-hidden className={cn("h-5 w-1 shrink-0 rounded-full", paid && "bg-ok")} style={paid ? undefined : { background: color }} />;
+}
+
+/** El cuaderno: un palito por bajada, de a cinco. Los primeros `paidRuns` van en verde. Decorativo: el número dice lo mismo. */
+function Tally({ activityId, runs, paidRuns }: { activityId: number; runs: number; paidRuns: number }) {
+  const color = activityTone(activityId).dot;
+  const shown = Math.min(runs, MAX_STICKS);
+  const groups = Array.from({ length: Math.ceil(shown / 5) }, (_, g) => Array.from({ length: Math.min(5, shown - g * 5) }, (_, i) => g * 5 + i));
+  return (
+    <span aria-hidden className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      {groups.map((group) => (
+        <span key={group[0]} className="flex gap-1">
+          {group.map((n) => (
+            <Stick key={n} paid={n < paidRuns} color={color} />
+          ))}
+        </span>
+      ))}
+      {runs > MAX_STICKS && <span className="font-semibold text-muted-foreground">+</span>}
+    </span>
+  );
+}
+
+function PaidNote({ line }: { line: GuideDayLine }) {
+  if (line.paidRuns === 0) return null;
+  if (line.paidRuns < line.runs) return <span className="text-ok">{line.paidRuns} de {line.runs} pagadas</span>;
+  return <span className="text-ok">{line.runs === 1 ? "Pagada" : "Pagadas"}</span>;
+}
+
 /** El cuaderno del día: una tarjeta por guía con lo anotado, y un solo diálogo para cargar o corregir todas sus bajadas. */
 export function CountView({ data }: { data: CountViewData }) {
   const { date, today, guides, activities } = data;
   const isToday = date === today;
+  const hasLines = guides.some((g) => g.lines.length > 0);
 
   return (
     <PageContainer>
@@ -72,7 +110,7 @@ export function CountView({ data }: { data: CountViewData }) {
               Ninguna actividad tiene tarifa por bajada. Cargala en Ajustes, en la actividad, y volvé.
             </EmptyState>
           )}
-          <section aria-label="Bajadas de cada guía" className="flex flex-col gap-4">
+          <section aria-label="Bajadas de cada guía" className="grid items-start gap-4 xl:grid-cols-2">
             {guides.map((guide) => (
               <article key={guide.guideId} aria-label={guide.fullName} className="surface overflow-hidden rounded-2xl">
                 <header className="flex flex-wrap items-center gap-x-3 gap-y-3 p-4">
@@ -87,7 +125,7 @@ export function CountView({ data }: { data: CountViewData }) {
                         "Sin bajadas anotadas"
                       ) : (
                         <>
-                          {guide.runs === 1 ? "1 bajada" : `${guide.runs} bajadas`} · <Money cents={guide.subtotalCents} />
+                          {plural(guide.runs, "bajada", "bajadas")} · <Money cents={guide.subtotalCents} />
                         </>
                       )}
                     </p>
@@ -97,21 +135,18 @@ export function CountView({ data }: { data: CountViewData }) {
                 {guide.lines.length > 0 && (
                   <ul className="divide-y divide-line border-t border-line bg-chrome/60">
                     {guide.lines.map((line) => (
-                      <li key={line.activityId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
-                        <div className="flex min-w-0 flex-col items-start gap-1">
-                          <ActivityPill activityId={line.activityId} name={line.activityName} />
-                          <p className="text-muted-foreground tabular-nums">{line.runs === 1 ? "1 bajada" : `${line.runs} bajadas`}</p>
+                      <li key={line.activityId} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+                        <ActivityPill activityId={line.activityId} name={line.activityName} />
+                        <div className="flex items-center gap-3">
+                          <Tally activityId={line.activityId} runs={line.runs} paidRuns={line.paidRuns} />
+                          <span className="text-[1.25rem] leading-none font-bold tabular-nums">
+                            {line.runs}
+                            <span className="sr-only"> {line.runs === 1 ? "bajada" : "bajadas"}</span>
+                          </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="ml-auto flex shrink-0 flex-col items-end text-right tabular-nums">
                           <Money cents={line.subtotalCents} className="text-[1.0625rem] font-semibold" />
-                          {line.paidRuns === line.runs ? (
-                            <Badge variant="ok">
-                              <Check aria-hidden strokeWidth={3} />
-                              Pagado
-                            </Badge>
-                          ) : (
-                            line.paidRuns > 0 && <Badge variant="muted">{line.paidRuns === 1 ? "1 pagada" : `${line.paidRuns} pagadas`}</Badge>
-                          )}
+                          <PaidNote line={line} />
                         </div>
                       </li>
                     ))}
@@ -120,6 +155,18 @@ export function CountView({ data }: { data: CountViewData }) {
               </article>
             ))}
           </section>
+          {hasLines && (
+            <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <Stick paid={false} color={LEGEND_PENDING} />
+                <span>Una bajada pendiente, en el color de la actividad</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <Stick paid />
+                <span>Una bajada ya pagada</span>
+              </span>
+            </p>
+          )}
         </>
       )}
     </PageContainer>
