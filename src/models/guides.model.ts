@@ -5,13 +5,12 @@ import "server-only";
 import type { z } from "zod";
 import type { Tables } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
-import type { guideCountSchema, guideSchema, payGuideSchema } from "./guides.schema";
-import type { Guide, GuideCount, GuidePaymentMethod, GuidePaymentRow, GuideSettlement } from "./types";
+import type { guideDayCountsSchema, guideSchema, payGuideSchema } from "./guides.schema";
+import type { Guide, GuideDayLine, GuidePaymentMethod, GuidePaymentRow, GuideSettlement } from "./types";
 
 // Hoy hay un puñado de guías y de usuarios; el tope evita que PostgREST trunque en silencio.
 const LIST_LIMIT = 200;
-// Los renglones de un día son decenas. Los pagos se muestran de a 50, los más recientes.
-const DAY_COUNTS_LIMIT = 500;
+// Los pagos se muestran de a 50, los más recientes.
 const PAYMENTS_LIMIT = 50;
 
 
@@ -72,31 +71,6 @@ export async function setGuideRowActive(id: number, active: boolean): Promise<bo
   return data.length > 0;
 }
 
-/** Renglones de un día, de cualquier guía (también los de guías hoy inactivos). */
-export async function listCountsByDate(date: string): Promise<(GuideCount & { guideName: string })[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("guide_counts")
-    .select("id, guide_id, work_date, activity_id, runs, unit_rate_cents, subtotal_cents, guide_payment_id, activities(name), guides(full_name)")
-    .eq("work_date", date)
-    .order("id")
-    .limit(DAY_COUNTS_LIMIT);
-  if (error) throw error;
-  return data.map((r) => ({
-    id: r.id,
-    guideId: r.guide_id,
-    workDate: r.work_date,
-    activityId: r.activity_id,
-    activityName: r.activities.name,
-    runs: r.runs,
-    unitRateCents: r.unit_rate_cents,
-    // Columna generada de dos NOT NULL: nunca es null, aunque los tipos generados digan lo contrario.
-    subtotalCents: r.subtotal_cents as number,
-    guidePaymentId: r.guide_payment_id,
-    guideName: r.guides.full_name,
-  }));
-}
-
 /** Pagos de varios guías en una sola lectura, los más recientes primero. Tope total: PAYMENTS_LIMIT por guía. */
 export async function listPaymentsByGuides(guideIds: number[]): Promise<GuidePaymentRow[]> {
   if (guideIds.length === 0) return [];
@@ -134,27 +108,14 @@ export async function guideSettlement(until: string): Promise<GuideSettlement[]>
   return data as unknown as GuideSettlement[];
 }
 
-export async function addCount(v: z.output<typeof guideCountSchema>): Promise<number> {
+/** Guarda los totales del día de un guía en una transacción. La base congela la tarifa y no toca lo pagado. */
+export async function setDayCounts(v: z.output<typeof guideDayCountsSchema>): Promise<void> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("add_guide_count", {
+  const { error } = await supabase.rpc("set_guide_day_counts", {
     p_guide_id: v.guideId,
     p_work_date: v.workDate,
-    p_activity_id: v.activityId,
-    p_runs: v.runs,
+    p_counts: v.counts,
   });
-  if (error) throw error;
-  return data;
-}
-
-export async function updateCountRuns(id: number, runs: number): Promise<void> {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("update_guide_count", { p_count_id: id, p_runs: runs });
-  if (error) throw error;
-}
-
-export async function deleteCount(id: number): Promise<void> {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("delete_guide_count", { p_count_id: id });
   if (error) throw error;
 }
 
@@ -179,10 +140,12 @@ export async function voidPayment(id: number, reason: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Bajadas y plata de cada guía en un día, sumadas por la base. */
-export async function dayTotals(date: string): Promise<{ guideId: number; runs: number; subtotalCents: number }[]> {
+/** Por guía, sus bajadas y plata del día y una línea por actividad, sumadas por la base. */
+export async function dayTotals(
+  date: string,
+): Promise<{ guideId: number; runs: number; subtotalCents: number; activities: GuideDayLine[] }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("guide_day_totals", { p_date: date });
   if (error) throw error;
-  return data as unknown as { guideId: number; runs: number; subtotalCents: number }[];
+  return data as unknown as { guideId: number; runs: number; subtotalCents: number; activities: GuideDayLine[] }[];
 }

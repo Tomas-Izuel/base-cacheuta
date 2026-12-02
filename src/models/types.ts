@@ -168,6 +168,30 @@ export type GuideCount = {
   guidePaymentId: number | null;
 };
 
+/** Una actividad de un guía en un día: pagadas y pendientes sumadas (`guide_day_totals`). */
+export type GuideDayLine = {
+  activityId: number;
+  activityName: string;
+  /** Total del día, pagadas incluidas. */
+  runs: number;
+  paidRuns: number;
+  subtotalCents: number;
+  /** Lo que falta pagar de esta actividad en el día. */
+  pendingCents: number;
+  /** Tarifa congelada del renglón pendiente más viejo; null si no hay pendiente. */
+  pendingRateCents: number | null;
+};
+
+/** La tarjeta de un guía en el conteo del día. Sin bajadas: `runs` 0, `subtotalCents` 0, `lines` vacío. */
+export type GuideDay = {
+  guideId: number;
+  fullName: string;
+  active: boolean;
+  runs: number;
+  subtotalCents: number;
+  lines: GuideDayLine[];
+};
+
 export type GuidePayment = {
   id: number;
   guideId: number;

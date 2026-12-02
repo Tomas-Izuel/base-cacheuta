@@ -15,7 +15,7 @@ const MESSAGES = {
   future_date: "La fecha no puede ser posterior a hoy.",
   guide_inactive: "Ese guía está desactivado. Activalo en Ajustes, Guías.",
   rate_not_set: "Esa actividad no tiene cargado el pago al guía. Cargalo en Ajustes, Actividades.",
-  count_closed: "Ese conteo ya está pagado. Para corregirlo, anulá el pago.",
+  count_closed: "Esas bajadas ya están pagadas: no pueden ser menos. Para corregirlas, anulá el pago en Liquidación.",
   nothing_to_pay: "Ese guía no tiene bajadas pendientes hasta esa fecha.",
   amount_changed: "Se cargaron bajadas nuevas mientras tanto. Revisá el monto y volvé a pagar.",
   // Solo los ve el historial de la tarea programada de feriados; la oficina no importa a mano.

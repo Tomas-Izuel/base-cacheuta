@@ -19,11 +19,24 @@ export const guideSchema = z.object({
     .transform((v) => v || null),
 });
 
-export const guideCountSchema = z.object({
+const RUNS_MESSAGE = "Ingresá cuántas bajadas hizo en el día; 0 si no hizo ninguna.";
+
+/** Los totales del día de un guía: una entrada por actividad, `runs` incluye lo ya pagado. */
+export const guideDayCountsSchema = z.object({
   guideId: selectedId("Elegí el guía."),
   workDate: pastOrTodayDate("Elegí el día.", "No se pueden cargar bajadas de un día que todavía no pasó."),
-  activityId: selectedId("Elegí la actividad."),
-  runs: wholeNumber("Ingresá cuántas bajadas hizo, de 1 en adelante.").max(50, "Revisá la cantidad: no pueden ser más de 50 bajadas en un renglón."),
+  counts: z
+    .array(
+      z.object({
+        activityId: selectedId("Elegí la actividad."),
+        // Vacío no es 0: borrar el número para reescribirlo no puede guardar 0 y quitar lo pendiente.
+        runs: z.preprocess(
+          (v) => (String(v ?? "").trim() === "" ? undefined : v),
+          wholeNumber(RUNS_MESSAGE, 0).max(50, "Revisá la cantidad: no pueden ser más de 50 bajadas de una actividad en un día."),
+        ),
+      }),
+    )
+    .min(1, "No hay actividades para anotar. Cargá la tarifa de las actividades en Ajustes."),
 });
 
 export const payGuideSchema = z.object({
@@ -39,6 +52,6 @@ export const payGuideSchema = z.object({
 export const voidGuidePaymentSchema = z.object({ reason });
 
 export type GuideInput = z.input<typeof guideSchema>;
-export type GuideCountInput = z.input<typeof guideCountSchema>;
+export type GuideDayCountsInput = z.input<typeof guideDayCountsSchema>;
 export type PayGuideInput = z.input<typeof payGuideSchema>;
 export type VoidGuidePaymentInput = z.input<typeof voidGuidePaymentSchema>;

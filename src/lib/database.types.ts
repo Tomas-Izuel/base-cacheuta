@@ -419,10 +419,7 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_guide_count":
-{ Args: { "p_activity_id": number,"p_guide_id": number,"p_runs": number,"p_work_date": string }; Returns: number
-                           },
-"calendar_range":
+            "calendar_range":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "create_booking":
@@ -430,9 +427,6 @@ isOneToOne: false
                            },
 "day_schedule":
 { Args: { "p_date": string }; Returns: Json
-                           },
-"delete_guide_count":
-{ Args: { "p_count_id": number }; Returns: undefined
                            },
 "guide_day_totals":
 { Args: { "p_date": string }; Returns: Json
@@ -455,8 +449,8 @@ isOneToOne: false
 "set_booking_status":
 { Args: { "p_booking_id": number,"p_force"?: boolean,"p_reason"?: string,"p_status": string }; Returns: undefined
                            },
-"update_guide_count":
-{ Args: { "p_count_id": number,"p_runs": number }; Returns: undefined
+"set_guide_day_counts":
+{ Args: { "p_counts": Json,"p_guide_id": number,"p_work_date": string }; Returns: undefined
                            },
 "void_guide_payment":
 { Args: { "p_payment_id": number,"p_reason": string }; Returns: undefined

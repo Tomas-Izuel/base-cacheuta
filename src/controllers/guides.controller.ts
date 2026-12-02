@@ -2,7 +2,7 @@ import "server-only";
 import { isCalendarDate } from "@/lib/dates";
 import * as guides from "@/models/guides.model";
 import { listActivities } from "@/models/settings.model";
-import type { Guide, GuideCount, GuidePaymentRow, GuideSettlement } from "@/models/types";
+import type { Guide, GuideDay, GuidePaymentRow, GuideSettlement } from "@/models/types";
 import { requireRole } from "./session.controller";
 
 const PAYMENTS_PER_GUIDE = 50;
@@ -18,25 +18,35 @@ export async function listGuides(): Promise<{
   return { guides: all, linkableUsers: users.filter((u) => !linked.has(u.id)) };
 }
 
-/** Renglones del día + lo que se ofrece para cargar: solo guías activos y actividades activas con tarifa. */
+/** Una tarjeta por guía (activos y desactivados con bajadas ese día) + las actividades que se ofrecen para cargar. */
 export async function getGuideCounts(date: string): Promise<{
-  counts: (GuideCount & { guideName: string })[];
-  guides: { id: number; fullName: string }[];
-  totals: { guideId: number; runs: number; subtotalCents: number }[];
+  guides: GuideDay[];
   activities: { id: number; name: string; guideRateCents: number }[];
 }> {
   await requireRole("admin");
   if (!isCalendarDate(date)) throw new Error("Fecha inválida");
-  const [counts, totals, allGuides, allActivities] = await Promise.all([
-    guides.listCountsByDate(date),
+  const [totals, allGuides, allActivities] = await Promise.all([
     guides.dayTotals(date),
     guides.listGuides(),
     listActivities(),
   ]);
+  const byGuide = new Map(totals.map((t) => [t.guideId, t]));
   return {
-    counts,
-    totals,
-    guides: allGuides.filter((g) => g.active).map((g) => ({ id: g.id, fullName: g.fullName })),
+    guides: allGuides
+      // Un desactivado solo se ofrece si tiene algo ese día (para poder corregirlo); conserva su historial.
+      .filter((g) => g.active || byGuide.has(g.id))
+      .map((g) => {
+        const t = byGuide.get(g.id);
+        return {
+          guideId: g.id,
+          fullName: g.fullName,
+          active: g.active,
+          runs: t?.runs ?? 0,
+          subtotalCents: t?.subtotalCents ?? 0,
+          lines: t?.activities ?? [],
+        };
+      })
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, "es")),
     activities: allActivities
       .filter((a) => a.active && a.guideRateCents > 0)
       .map((a) => ({ id: a.id, name: a.name, guideRateCents: a.guideRateCents })),

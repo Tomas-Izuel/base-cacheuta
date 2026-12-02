@@ -4,11 +4,11 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import * as guides from "@/models/guides.model";
 import {
-  guideCountSchema,
+  guideDayCountsSchema,
   guideSchema,
   payGuideSchema,
   voidGuidePaymentSchema,
-  type GuideCountInput,
+  type GuideDayCountsInput,
   type GuideInput,
   type PayGuideInput,
   type VoidGuidePaymentInput,
@@ -19,17 +19,12 @@ import { failure, invalidInput } from "./action-result";
 import { requireRole } from "./session.controller";
 
 const idSchema = z.number().int().positive();
-const runsSchema = guideCountSchema.shape.runs;
 
 const USER_TAKEN = "Ese usuario ya está vinculado a otro guía";
 const USER_NOT_LINKABLE = "Elegí un usuario activo con rol guía o jefe de guías.";
 
 // Errores de dominio de las RPC que la pantalla muestra debajo de un campo.
 const FIELD_OF_CODE: Record<string, string> = {
-  rate_not_set: "activityId",
-  activity_inactive: "activityId",
-  guide_inactive: "guideId",
-  future_date: "workDate",
   future_payment_date: "paidOn",
 };
 
@@ -87,44 +82,24 @@ export async function setGuideActive(id: number, active: boolean): Promise<Actio
   return { ok: true, data: undefined };
 }
 
-export async function addGuideCount(input: GuideCountInput): Promise<ActionResult<{ id: number }>> {
+/**
+ * Guarda los totales del día de un guía. `runs` de cada actividad incluye lo ya pagado: la base calcula el
+ * pendiente y nunca toca lo pagado. Los errores de una actividad (`count_closed`, `activity_inactive`,
+ * `rate_not_set`) vuelven bajo `counts.<i>.runs`; el resto, sin campo (el diálogo no tiene esos inputs).
+ */
+export async function setGuideDayCounts(input: GuideDayCountsInput): Promise<ActionResult> {
   const me = await requireRole("admin");
-  const parsed = guideCountSchema.safeParse(input);
+  const parsed = guideDayCountsSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
 
-  let id: number;
   try {
-    id = await guides.addCount(parsed.data);
+    await guides.setDayCounts(parsed.data);
   } catch (err) {
-    return rpcFailure(err, { action: "addGuideCount", actorId: me.id, guideId: parsed.data.guideId });
-  }
-  refresh();
-  return { ok: true, data: { id } };
-}
-
-export async function updateGuideCount(id: number, runs: number): Promise<ActionResult> {
-  const me = await requireRole("admin");
-  if (!idSchema.safeParse(id).success) return notFound("ese conteo");
-  const parsed = runsSchema.safeParse(runs);
-  if (!parsed.success) return fieldError("runs", parsed.error.issues[0].message);
-
-  try {
-    await guides.updateCountRuns(id, parsed.data);
-  } catch (err) {
-    return rpcFailure(err, { action: "updateGuideCount", actorId: me.id, countId: id });
-  }
-  refresh();
-  return { ok: true, data: undefined };
-}
-
-export async function deleteGuideCount(id: number): Promise<ActionResult> {
-  const me = await requireRole("admin");
-  if (!idSchema.safeParse(id).success) return notFound("ese conteo");
-
-  try {
-    await guides.deleteCount(id);
-  } catch (err) {
-    return rpcFailure(err, { action: "deleteGuideCount", actorId: me.id, countId: id });
+    const result = failure(err, { action: "setGuideDayCounts", actorId: me.id, guideId: parsed.data.guideId });
+    if (result.ok) return result;
+    const activityId = (result.detail as { activityId?: number } | undefined)?.activityId;
+    const index = parsed.data.counts.findIndex((c) => c.activityId === activityId);
+    return index < 0 ? result : { ...result, fieldErrors: { [`counts.${index}.runs`]: [result.message] } };
   }
   refresh();
   return { ok: true, data: undefined };
