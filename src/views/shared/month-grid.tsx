@@ -17,6 +17,9 @@ export function bandClass(date: string, col: number, inBand: (date: string) => b
   return cn("bg-season", (col === 0 || !inBand(addDays(date, -1))) && "rounded-l-full", (col === 6 || !inBand(addDays(date, 1))) && "rounded-r-full");
 }
 
+/** El punto de un feriado, bajo el número del día. Toma el color del texto: rojo, o blanco sobre el círculo del elegido. */
+export const HolidayDot = () => <span aria-hidden className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-current" />;
+
 /**
  * Mes en grilla, lunes primero, con flechas. Lo comparten el calendario del marco y el selector de día.
  * Cada día lo envuelve quien llama (enlace o botón): recibe el círculo ya dibujado y la clase de su celda.
@@ -31,6 +34,7 @@ export function MonthGrid({
   nextDisabled,
   badge,
   inSeason,
+  isHoliday,
   cellClassName,
   renderDay,
 }: {
@@ -44,6 +48,8 @@ export function MonthGrid({
   badge?: (date: string) => ReactNode;
   /** Días de temporada: llevan la banda de fondo. Opcional; el selector de día todavía no la usa. */
   inSeason?: (date: string) => boolean;
+  /** Feriados: número en rojo con un punto. Opcional; el selector de día no lo usa (el plan lo deja afuera por ahora). */
+  isHoliday?: (date: string) => boolean;
   cellClassName?: string;
   renderDay: (date: string, circle: ReactNode, className: string) => ReactNode;
 }) {
@@ -78,11 +84,13 @@ export function MonthGrid({
                 "relative flex size-9 items-center justify-center rounded-full text-base tabular-nums",
                 disabled ? "opacity-40" : "group-hover:bg-sidebar-accent",
                 date.slice(0, 7) !== month && "text-muted-foreground",
+                isHoliday?.(date) && "text-danger",
                 date === today && "font-bold ring-1 ring-ink",
                 date === selected && "bg-ink font-bold text-white ring-0 group-hover:bg-ink",
               )}
             >
               {Number(date.slice(8))}
+              {isHoliday?.(date) && <HolidayDot />}
               {badge?.(date)}
             </span>
           );

@@ -271,6 +271,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"holidays": {
+                  Row: {
+                    "active": boolean,"created_at": string,"created_by": string | null,"date": string,"id": number,"imported": boolean,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"date": string,"id"?: never,"imported"?: boolean,"name": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"date"?: string,"id"?: never,"imported"?: boolean,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "holidays_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "account_id": number | null,"booking_id": number,"collected_cents": number | null,"covered_cents": number,"created_at": string,"created_by": string | null,"discount_percent": number,"id": number,"method": string,"notes": string | null,"paid_on": string,"receipt_path": string | null,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
@@ -419,6 +439,9 @@ isOneToOne: false
                            },
 "guide_settlement":
 { Args: { "p_until": string }; Returns: Json
+                           },
+"import_holidays":
+{ Args: { "p_rows": Json,"p_year": number }; Returns: Json
                            },
 "pay_guide":
 { Args: { "p_expected_cents": number,"p_guide_id": number,"p_method": string,"p_notes": string,"p_paid_on": string,"p_period_to": string }; Returns: number

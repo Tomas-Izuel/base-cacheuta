@@ -143,6 +143,17 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
   calcula al consultar, sin tarea programada. La vencida no se borra y se puede confirmar si
   queda lugar.
 
+**Feriados** (entrega 1, sumado el 2026-12-02)
+- Se guardan en nuestra base; el calendario nunca llama a internet para mostrarlos.
+- **No se importan a mano.** Una tarea programada de Vercel (`holidays-import`, función privada sin URL pública,
+  el 1 de cada mes a las 06:00 hora argentina) trae de ArgentinaDatos (`api.argentinadatos.com/v1/feriados/<año>`)
+  el año en curso y el siguiente, con la clave de servicio: `import_holidays` solo la acepta a ella. Re-importar es
+  normal (el año siguiente sale provisorio): saca los importados que la fuente ya no publica y nunca toca los
+  editados, ocultos ni cargados a mano. Ajustes → Feriados lista, agrega, renombra, oculta y muestra.
+- La oficina agrega a mano (provinciales, puentes tardíos) y renombra. **Ningún feriado se borra: se oculta.** La
+  fecha no se edita: para moverlo se oculta y se carga de nuevo.
+- Se ven en el mini calendario, la tira de la semana, el encabezado del día y la vista de mes.
+
 **Avisos**
 - A la oficina: módulo de pendientes y notificaciones dentro del panel.
 - Al cliente: botón `wa.me` con mensaje precargado que incluye las **recomendaciones de la
@@ -167,7 +178,7 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 
 | Entrega | Fecha | Qué |
 |---|---|---|
-| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. |
+| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. Feriados en el calendario (sumado el 2026-12-02). |
 | 2 | fines de diciembre | Cancelar una salida y devoluciones. Egresos. Planillas con CSV y gráficos. Pendientes y notificaciones. Botón de WhatsApp y recomendaciones. |
 | 3 | enero 2027 | Campamentos: colegio, campamento, alumnos, pagos por alumno, quién debe, rentabilidad por campamento. **Requiere un grill propio antes.** |
 | 4 | fines de enero 2027 | Formulario público. Mails. |

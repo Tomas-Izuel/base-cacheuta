@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listActivities, listSeasons } from "@/controllers/settings.controller";
+import { listActiveHolidays, listActivities, listSeasons } from "@/controllers/settings.controller";
 import { requireSession } from "@/controllers/session.controller";
 import { ActivityFilterList } from "@/views/panel/activity-filter";
 import { AppShell } from "@/views/panel/app-shell";
@@ -21,11 +21,11 @@ async function Activities() {
   return <ActivityFilterList activities={activities.filter((a) => a.active).map(({ id, name }) => ({ id, name }))} />;
 }
 
-// Las temporadas son un puñado de filas: se leen una vez para todo el marco (banda del calendario y aviso de la agenda).
+// Las temporadas y los feriados son un puñado de filas: se leen una vez para todo el marco (banda y marcas del calendario, aviso de la agenda).
 async function Seasons() {
   const user = await requireSession();
   if (user.role !== "admin") return null;
-  const seasons = await listSeasons();
+  const [seasons, holidays] = await Promise.all([listSeasons(), listActiveHolidays()]);
   return (
     <SeasonsSetter
       seasons={seasons.map(({ name, startsOn, endsOn, slots }) => ({
@@ -34,6 +34,7 @@ async function Seasons() {
         endsOn,
         times: [...new Set(slots.map((s) => s.startTime))].sort(),
       }))}
+      holidays={Object.fromEntries(holidays.map((h) => [h.date, h.name]))}
     />
   );
 }

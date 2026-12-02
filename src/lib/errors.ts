@@ -18,6 +18,9 @@ const MESSAGES = {
   count_closed: "Ese conteo ya está pagado. Para corregirlo, anulá el pago.",
   nothing_to_pay: "Ese guía no tiene bajadas pendientes hasta esa fecha.",
   amount_changed: "Se cargaron bajadas nuevas mientras tanto. Revisá el monto y volvé a pagar.",
+  // Solo los ve el historial de la tarea programada de feriados; la oficina no importa a mano.
+  holidays_unavailable: "La fuente de feriados no respondió; la tarea del mes que viene vuelve a intentar.",
+  holidays_not_published: "Todavía no están publicados los feriados de ese año.",
 } as const;
 
 export type DomainErrorCode = keyof typeof MESSAGES;

@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/ajustes/actividades", label: "Actividades" },
   { href: "/ajustes/adicionales", label: "Adicionales" },
   { href: "/ajustes/temporadas", label: "Temporadas" },
+  { href: "/ajustes/feriados", label: "Feriados" },
   { href: "/ajustes/cuentas", label: "Cuentas" },
   { href: "/ajustes/guias", label: "Guías" },
   { href: "/ajustes/usuarios", label: "Usuarios" },

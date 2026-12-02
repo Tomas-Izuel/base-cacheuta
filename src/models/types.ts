@@ -27,6 +27,8 @@ export type Extra = { id: number; name: string; priceCents: number; active: bool
 
 export type Season = { id: number; name: string; startsOn: string; endsOn: string };
 
+export type Holiday = { id: number; date: string; name: string; imported: boolean; active: boolean };
+
 export type ScheduleSlot = { id: number; seasonId: number; activityId: number; startTime: string };
 
 export type Account = {

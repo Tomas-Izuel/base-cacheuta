@@ -7,11 +7,13 @@ import {
   accountSchema,
   activitySchema,
   extraSchema,
+  holidaySchema,
   scheduleSlotSchema,
   seasonSchema,
   type AccountInput,
   type ActivityInput,
   type ExtraInput,
+  type HolidayInput,
   type ScheduleSlotInput,
   type SeasonInput,
 } from "@/models/settings.schema";
@@ -26,6 +28,7 @@ const idSchema = z.number().int().positive();
 const CONSTRAINT_ERRORS: Record<string, { field: string; message: string }> = {
   activities_name_key: { field: "name", message: "Ya hay una actividad con ese nombre." },
   extras_name_key: { field: "name", message: "Ya hay un adicional con ese nombre." },
+  holidays_date_key: { field: "date", message: "Ya hay un feriado ese día. Si está oculto, volvé a mostrarlo." },
   seasons_no_overlap: { field: "startsOn", message: "Ya hay una temporada que incluye esas fechas." },
   schedule_slots_unique: { field: "startTime", message: "Esa actividad ya tiene ese horario en esta temporada." },
   schedule_slots_season_id_fkey: { field: "seasonId", message: "Esa temporada ya no existe. Recargá la página." },
@@ -164,4 +167,16 @@ export async function deleteSeason(id: number): Promise<ActionResult> {
   }
   refresh();
   return { ok: true, data: undefined };
+}
+
+/** Sin id crea; con id solo cambia el nombre (la fecha no se edita). */
+export async function saveHoliday(input: HolidayInput, id?: number): Promise<ActionResult<{ id: number }>> {
+  const me = await requireRole("admin");
+  return save(holidaySchema, input, id, "ese feriado", { action: "saveHoliday", actorId: me.id }, settings.saveHolidayRow);
+}
+
+/** Quitar un feriado es ocultarlo: nunca se borra, así un importado no vuelve al traer el año de nuevo. */
+export async function setHolidayActive(id: number, active: boolean): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  return toggle("holidays", id, active, "ese feriado", { action: "setHolidayActive", actorId: me.id });
 }

@@ -6,7 +6,7 @@ import { weekDates } from "@/lib/calendar-grid";
 import { addDays, todayInArgentina } from "@/lib/dates";
 import { seasonOf } from "@/lib/seasons";
 import { cn } from "@/lib/utils";
-import { bandClass } from "@/views/shared/month-grid";
+import { bandClass, HolidayDot } from "@/views/shared/month-grid";
 import { CountBadge, dayLabel, useCalendar } from "./booking-counts";
 import { useSelectedDate } from "./selected-date";
 
@@ -17,7 +17,7 @@ const arrow = "flex size-11 shrink-0 items-center justify-center rounded-full ho
 export function WeekStrip() {
   const { selected, onDayPage } = useSelectedDate();
   const week = weekDates(selected);
-  const { counts, seasons } = useCalendar();
+  const { counts, seasons, holidays } = useCalendar();
   if (!onDayPage) return null;
   const today = todayInArgentina();
 
@@ -33,7 +33,7 @@ export function WeekStrip() {
             <Link
               key={date}
               href={`/dia/${date}`}
-              aria-label={dayLabel(date, counts[date], seasonOf(seasons, date))}
+              aria-label={dayLabel(date, counts[date], seasonOf(seasons, date), holidays[date])}
               aria-current={isSelected ? "date" : undefined}
               className={cn("flex h-16 flex-col items-center justify-center gap-0.5", bandClass(date, i, (d) => seasonOf(seasons, d) !== undefined))}
             >
@@ -43,11 +43,13 @@ export function WeekStrip() {
               <span
                 className={cn(
                   "relative flex size-9 items-center justify-center rounded-full text-base tabular-nums",
+                  date in holidays && "text-danger",
                   date === today && "font-bold ring-1 ring-ink",
                   isSelected && "bg-ink font-bold text-white ring-0",
                 )}
               >
                 {Number(date.slice(8))}
+                {date in holidays && <HolidayDot />}
                 <CountBadge count={counts[date]} />
               </span>
             </Link>

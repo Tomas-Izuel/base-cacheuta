@@ -32,7 +32,7 @@ export function AgendaHeader() {
   }
 
   // La temporada a la vista: la del día, o las que tocan el mes. El aviso salta solo cuando cambia, no en cada día.
-  const { seasons } = useCalendar();
+  const { seasons, holidays } = useCalendar();
   const inView = !match || !seasons ? null : view === "day" ? seasonsBetween(seasons, value) : seasonsInMonth(seasons, value.slice(0, 7));
   const seasonKey = inView?.map((s) => `${s.name}|${s.startsOn}`).join(",");
   useEffect(() => {
@@ -55,11 +55,21 @@ export function AgendaHeader() {
 
   return (
     <header className="flex flex-wrap-reverse items-center justify-between gap-x-6 gap-y-3 px-4 pt-5 pb-2 sm:px-6 lg:pt-6">
-      <h1 className="overflow-hidden text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">
-        <span key={value + view} className={cn("block first-letter:uppercase", shown.motion)}>
-          {view === "day" ? formatDayLong(value) : formatMonth(value)}
-        </span>
-      </h1>
+      <div className="min-w-0">
+        <h1 className="overflow-hidden text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">
+          <span key={value + view} className={cn("block first-letter:uppercase", shown.motion)}>
+            {view === "day" ? formatDayLong(value) : formatMonth(value)}
+          </span>
+        </h1>
+        {/* Solo en la vista día: en la del mes los nombres están en la grilla. Fuera del h1 para que el título siga siendo la fecha. */}
+        {view === "day" && holidays[value] && (
+          <p className="overflow-hidden text-base font-medium text-danger">
+            <span key={value} className={cn("block", shown.motion)}>
+              Feriado: {holidays[value]}
+            </span>
+          </p>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <nav aria-label={view === "day" ? "Cambiar de día" : "Cambiar de mes"} className="flex items-center gap-1.5">
           <Link href={step(-1)} aria-label={what} className={buttonVariants({ variant: "outline", size: "icon" })}>

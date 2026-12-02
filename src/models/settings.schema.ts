@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { todayInArgentina } from "@/lib/dates";
 import { calendarDate, clockTime, money, requiredText, selectedId, wholeNumber } from "./fields.schema";
 
 export const activitySchema = z.object({
@@ -22,6 +23,19 @@ export const seasonSchema = z
   .refine((v) => v.endsOn >= v.startsOn, {
     path: ["endsOn"],
     message: "El fin no puede ser anterior al inicio.",
+  });
+
+export const holidaySchema = z.object({
+  date: calendarDate("Elegí el día del feriado."),
+  name: requiredText("Ingresá el nombre del feriado, por ejemplo Carnaval.", 120),
+});
+
+/** Año que se mira en Ajustes → Feriados: el actual en Argentina ±2, el mismo margen que `calendarDate`. Acepta número o texto (?anio=). */
+export const holidayYearSchema = z.coerce.number().superRefine((year, ctx) => {
+    const current = Number(todayInArgentina().slice(0, 4));
+    if (!Number.isInteger(year) || Math.abs(year - current) > 2) {
+      ctx.addIssue({ code: "custom", message: `Elegí un año entre ${current - 2} y ${current + 2}.` });
+    }
   });
 
 export const scheduleSlotSchema = z.object({
@@ -51,5 +65,6 @@ export const accountSchema = z
 export type ActivityInput = z.input<typeof activitySchema>;
 export type ExtraInput = z.input<typeof extraSchema>;
 export type SeasonInput = z.input<typeof seasonSchema>;
+export type HolidayInput = z.input<typeof holidaySchema>;
 export type ScheduleSlotInput = z.input<typeof scheduleSlotSchema>;
 export type AccountInput = z.input<typeof accountSchema>;

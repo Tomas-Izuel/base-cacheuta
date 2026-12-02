@@ -5,15 +5,16 @@
 import "server-only";
 import type { Tables, TablesInsert } from "@/lib/database.types";
 import { formatTime } from "@/lib/dates";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { z } from "zod";
-import type { accountSchema, activitySchema, extraSchema, scheduleSlotSchema, seasonSchema } from "./settings.schema";
-import type { Account, Activity, Extra, ScheduleSlot, Season } from "./types";
+import type { accountSchema, activitySchema, extraSchema, holidaySchema, scheduleSlotSchema, seasonSchema } from "./settings.schema";
+import type { Account, Activity, Extra, Holiday, ScheduleSlot, Season } from "./types";
 
 // Hoy hay un puñado de filas; el tope evita que PostgREST trunque en silencio.
 const LIST_LIMIT = 200;
 
-type ActiveTable = "activities" | "extras" | "accounts";
+type ActiveTable = "activities" | "extras" | "accounts" | "holidays";
 type WritableTable = ActiveTable | "seasons";
 
 const toActivity = (r: Omit<Tables<"activities">, "created_at" | "created_by">): Activity => ({
@@ -105,6 +106,54 @@ export async function listSeasons(): Promise<(Season & { slots: (ScheduleSlot & 
   }));
 }
 
+const toHoliday = (r: Pick<Tables<"holidays">, "id" | "date" | "name" | "imported" | "active">): Holiday => ({
+  id: r.id,
+  date: r.date,
+  name: r.name,
+  imported: r.imported,
+  active: r.active,
+});
+
+const HOLIDAY_COLUMNS = "id, date, name, imported, active";
+
+/** Todos los feriados del año (activos y ocultos), por fecha. Un año tiene unas 20 filas: entra en LIST_LIMIT. */
+export async function listHolidays(year: number): Promise<Holiday[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .select(HOLIDAY_COLUMNS)
+    .gte("date", `${year}-01-01`)
+    .lte("date", `${year}-12-31`)
+    .order("date")
+    .limit(LIST_LIMIT);
+  if (error) throw error;
+  return data.map(toHoliday);
+}
+
+/** Solo los activos desde `from`, para marcar el calendario del marco. */
+export async function listActiveHolidays(from: string): Promise<{ date: string; name: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .select("date, name")
+    .eq("active", true)
+    .gte("date", from)
+    .order("date")
+    .limit(LIST_LIMIT);
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Trae un año: la RPC saca los importados que la fuente ya no publica y suma los nuevos, todo en una
+ * transacción. Solo lo corre la tarea mensual, sin usuario: va con la clave de servicio, que la RPC acepta.
+ */
+export async function importHolidays(year: number, rows: { date: string; name: string }[]): Promise<{ added: number; removed: number }> {
+  const { data, error } = await createAdminClient().rpc("import_holidays", { p_year: year, p_rows: rows });
+  if (error) throw error;
+  return data as { added: number; removed: number };
+}
+
 /** Crea (sin id) o actualiza. Devuelve el id, o null si el id a actualizar no existe. */
 async function upsertRow<T extends WritableTable>(table: T, values: TablesInsert<T>, id?: number): Promise<number | null> {
   const supabase = await createClient();
@@ -129,6 +178,10 @@ export const saveSeasonRow = (v: z.output<typeof seasonSchema>, id?: number) =>
 
 export const saveAccountRow = (v: z.output<typeof accountSchema>, id?: number) =>
   upsertRow("accounts", { label: v.label, holder_name: v.holderName, alias: v.alias, cbu: v.cbu }, id);
+
+/** Sin id: inserta fecha y nombre. Con id: solo el nombre (la fecha no se edita; la base ni lo permite). */
+export const saveHolidayRow = (v: z.output<typeof holidaySchema>, id?: number) =>
+  upsertRow("holidays", (id === undefined ? { date: v.date, name: v.name } : { name: v.name }) as TablesInsert<"holidays">, id);
 
 /** Activar o desactivar. false = no existe. */
 export async function setRowActive(table: ActiveTable, id: number, active: boolean): Promise<boolean> {

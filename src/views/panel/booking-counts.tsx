@@ -13,19 +13,24 @@ const Calendar = createContext<{
   counts: Record<string, number>;
   // null mientras no llegó la lista: no es lo mismo que "no hay temporadas" (el aviso de la agenda no puede decir "fuera de temporada" antes de saberlo).
   seasons: SeasonRange[] | null;
-  setSeasons: (s: SeasonRange[]) => void;
+  // Feriados visibles: fecha "YYYY-MM-DD" → nombre. Vacío hasta que llegan.
+  holidays: Record<string, string>;
+  setFrameData: (d: FrameData) => void;
 }>({
   month: "",
   setMonth: () => {},
   counts: {},
   seasons: null,
-  setSeasons: () => {},
+  holidays: {},
+  setFrameData: () => {},
 });
+
+type FrameData = { seasons: SeasonRange[] | null; holidays: Record<string, string> };
 
 /**
  * Un solo lugar para el mes que se ve en el calendario del marco y sus cantidades de reservas, que comparten el
  * mini calendario (escritorio) y la tira de la semana (celular): una sola lectura por cambio de mes o de pantalla.
- * Las temporadas no se piden por navegación: las trae el layout una vez (`SeasonsSetter`) y se actualizan con `refresh()`.
+ * Las temporadas y los feriados no se piden por navegación: los trae el layout una vez (`SeasonsSetter`) y se actualizan con `refresh()`.
  */
 export function CalendarProvider({ children }: { children: ReactNode }) {
   const { selected } = useSelectedDate();
@@ -38,7 +43,7 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
     setMonth(selected.slice(0, 7));
   }
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [seasons, setSeasons] = useState<SeasonRange[] | null>(null);
+  const [{ seasons, holidays }, setFrameData] = useState<FrameData>({ seasons: null, holidays: {} });
   // También al cambiar de pantalla: al volver de cargar una reserva, las cantidades no pueden quedar viejas.
   useEffect(() => {
     let live = true;
@@ -47,24 +52,25 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
       live = false;
     };
   }, [month, pathname]);
-  return <Calendar value={{ month, setMonth, counts, seasons, setSeasons }}>{children}</Calendar>;
+  return <Calendar value={{ month, setMonth, counts, seasons, holidays, setFrameData }}>{children}</Calendar>;
 }
 
 export const useCalendar = () => use(Calendar);
 
-/** Pasa las temporadas que leyó el servidor (layout) al contexto del calendario. No dibuja nada. */
-export function SeasonsSetter({ seasons }: { seasons: SeasonRange[] }) {
-  const { setSeasons } = useCalendar();
-  useEffect(() => setSeasons(seasons), [seasons, setSeasons]);
+/** Pasa las temporadas y los feriados que leyó el servidor (layout) al contexto del calendario. No dibuja nada. */
+export function SeasonsSetter({ seasons, holidays }: { seasons: SeasonRange[]; holidays: Record<string, string> }) {
+  const { setFrameData } = useCalendar();
+  useEffect(() => setFrameData({ seasons, holidays }), [seasons, holidays, setFrameData]);
   return null;
 }
 
-/** "martes, 15 de diciembre, 3 reservas, temporada de verano": el nombre del botón de un día. */
-export const dayLabel = (date: string, count = 0, season?: string) =>
+/** "martes, 15 de diciembre, 3 reservas, temporada de verano, feriado: Navidad": el nombre del botón de un día. */
+export const dayLabel = (date: string, count = 0, season?: string, holiday?: string) =>
   [
     formatDayLong(date),
     count > 0 && `${count} ${count === 1 ? "reserva" : "reservas"}`,
     season && seasonTitle(season).toLowerCase(),
+    holiday && `feriado: ${holiday}`,
   ]
     .filter(Boolean)
     .join(", ");
