@@ -34,3 +34,15 @@ FIRST VIEWPORT, agregado (decisión del usuario 2026-12-02): el mini calendario 
 FORM: vista de un día de Google Calendar con panel de conversación estilo WhatsApp; puesto 1 de la lista propia (elección de impeccable, la eligió el usuario); seed key 09f0daae. Firma: la salida como bloque de agenda con su ocupación y su deuda, y la línea de "ahora".
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Resumen de Hoy (pedido del usuario, 2026-12-02)
+
+Pedido: "en Hoy deberíamos mostrar uno o dos resultados arriba de todo, cosas como balance de este mes". Dos resultados, solo en el día de hoy (en otros días queda la línea de personas como está), en una **frase** debajo de la fecha, nunca en tarjetas de cifras (rechazado: la banda con cuatro cifras y el panel de tarjetas sueltas; además es el molde "número grande + etiqueta" que esta casa no usa). Es la misma voz del veredicto de Balance.
+
+- **Línea**: reemplaza a "N personas en M salidas" en hoy. Tres tramos separados por un punto medio gris, que bajan de renglón en celular (cada tramo entero, nunca cortado):
+  1. "14 personas en 3 salidas" (o "Todavía sin reservas"), en gris como hoy.
+  2. **Lo de hoy**: "Falta cobrar **$ 117.600**" con la cifra en `danger` semibold; si no falta nada y hay reservas, "Todo cobrado" con tilde en `ok`; sin reservas, el tramo no va.
+  3. **El mes**: "Diciembre: ganancia de **$ 1.230.000**" con la cifra en tinta semibold (pérdida: "Diciembre: pérdida de $ X" en `danger`), y todo el tramo es un enlace a Balance (subrayado al pasar, chevron de 16 px). Período: del 1 del mes a hoy, como el atajo "Este mes" de Balance.
+- **Tamaño**: 17 px; las cifras en 20 px semibold tabular. Es lo primero que se lee después de la fecha, pero no compite con ella (36 px).
+- **Datos**: lo que falta cobrar sale de `day_schedule.owedCents` (suma de la base, misma regla que cada salida). El mes sale de `finance_summary(1 del mes, hoy)`. La página del día ya es solo de administración.
+- **Rechazado**: tarjetas, mini gráficos, porcentajes sueltos. Si alguna vez se quiere más, se va a Balance.

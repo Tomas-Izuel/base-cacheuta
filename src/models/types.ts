@@ -133,6 +133,8 @@ export type DaySchedule = {
   /** Personas y salidas que ocupan cupo en el día (incluye "no se presentó"), sumadas por la base. */
   occupied: number;
   departures: number;
+  /** Lo que falta cobrar en el día, sumado por la base con la misma regla que cada salida. */
+  owedCents: number;
   /** Personas por horario (solo los horarios con reservas vigentes). */
   times: { startTime: string; occupied: number }[];
   slots: DaySlot[];

@@ -459,6 +459,9 @@ Pastillas con palabra; el ícono acompaña.
 - **Horarios que ya salieron:** el pastel se aclara al 45% con blanco, la tinta queda igual para que se siga leyendo, y la cabecera suma "Ya salió" en gris.
 - **Panel de la salida:** cabecera blanca fija con Cerrar, la etiqueta de la actividad, "N de M personas" en 24 px, día y hora, "Falta cobrar $ X" o "Todo cobrado" y "Agregar reserva" en contorno; debajo, las reservas como chats: avatar de 44 px con las iniciales en el pastel (gris si la reserva ya no cuenta), nombre en 17 px, "Debe $ X" a la derecha, teléfono tocable y el detalle en gris. Las que ya no cuentan van al final.
 
+### Resumen de Hoy
+Solo en el día de hoy, debajo de la fecha y en lugar de la línea de personas: una frase en 17 px con tres tramos separados por punto medio gris, que bajan de renglón enteros: "14 personas en 3 salidas" en gris · "Falta cobrar $ X" (cifra en `danger` 20 px semibold) o "Todo cobrado" con tilde en `ok` · "Diciembre: ganancia de $ X" (cifra en tinta 20 px semibold; pérdida en `danger`), enlace a Balance con chevron. Nunca tarjetas de cifras.
+
 ### Balance (firma)
 Brief: `.impeccable/surfaces/src-app-panel-balance-page-tsx.md`; comp: `.impeccable/comps/balance.html`.
 - **Veredicto:** bloque abierto (sin tarjeta, con línea abajo) con el rango en gris de 20 px, la palabra "Ganancia" en `ok` (o "Pérdida" en `danger`; en cero, "Resultado" en tinta) a 24 px y la cifra en tinta a 40–48 px semibold, la frase "Entraron $ X y salieron $ Y. De cada $ 100 que entraron, quedaron $ Z" y una barra de 12 px partida en salió (coral) y quedó (verde), con su leyenda.
