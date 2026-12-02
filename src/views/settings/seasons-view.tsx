@@ -1,7 +1,5 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { Activity, ScheduleSlot, Season } from "@/models/types";
 import { SettingsNav } from "@/views/panel/settings-nav";
@@ -63,11 +61,7 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
       slots: season.slots.filter((s) => s.activityId === activity.id).sort((a, b) => a.startTime.localeCompare(b.startTime)),
     }))
     .filter(({ activity, slots }) => activity.active || slots.length > 0);
-  // Las columnas de la grilla son los horarios que existen en la temporada, de menor a mayor.
-  const hours = [...new Set(season.slots.map((s) => formatTime(s.startTime)))].sort();
-  const columns = { "--hours": Math.max(hours.length, 1) } as CSSProperties;
-  const hoursGrid = "md:grid md:grid-cols-[repeat(var(--hours),minmax(5.5rem,1fr))] md:items-center md:gap-x-3";
-  const rowGrid = "md:grid md:grid-cols-[11rem_minmax(0,1fr)_11.5rem] md:items-center md:gap-x-4";
+  const rowGrid = "md:grid md:grid-cols-[11rem_minmax(0,1fr)_auto] md:items-center md:gap-x-4";
 
   return (
     <section aria-labelledby={`season-${season.id}`} className="surface overflow-hidden rounded-2xl">
@@ -85,19 +79,8 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
           <DeleteSeasonButton id={season.id} name={season.name} />
         </div>
       </header>
-      {/* Horarios como grilla: una fila por actividad y una columna por hora. En celular, cada actividad lista sus horas. */}
-      <div style={columns} className="border-t border-line">
-        {hours.length > 0 && (
-          <div className={cn("hidden bg-chrome px-5 py-2 text-base font-medium text-muted-foreground tabular-nums", rowGrid)} aria-hidden>
-            <span />
-            <div className={hoursGrid}>
-              {hours.map((h) => (
-                <span key={h}>{h}</span>
-              ))}
-            </div>
-            <span />
-          </div>
-        )}
+      {/* Una fila por actividad: sus horarios se acomodan en renglones, sean 2 o 12. */}
+      <div className="border-t border-line">
         <ul className="divide-y divide-line">
           {rows.map(({ activity, slots }) => (
             <li key={activity.id} className={cn("flex flex-col gap-3 px-4 py-4 sm:px-5", rowGrid)}>
@@ -105,17 +88,10 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
               {slots.length === 0 ? (
                 <p className="text-muted-foreground">Sin horarios en esta temporada.</p>
               ) : (
-                <ul className={cn("flex flex-wrap gap-2", hoursGrid)}>
-                  {hours.map((h) => {
-                    const slot = slots.find((s) => formatTime(s.startTime) === h);
-                    return slot ? (
-                      <SlotChip key={h} slot={slot} activityName={activity.name} seasonName={season.name} />
-                    ) : (
-                      <li key={h} aria-hidden className="hidden text-muted-foreground md:block">
-                        –
-                      </li>
-                    );
-                  })}
+                <ul className="flex flex-wrap gap-2">
+                  {slots.map((slot) => (
+                    <SlotChip key={slot.id} slot={slot} activityName={activity.name} seasonName={season.name} />
+                  ))}
                 </ul>
               )}
               <div className="md:justify-self-end">

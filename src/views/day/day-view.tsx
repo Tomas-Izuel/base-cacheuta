@@ -8,6 +8,7 @@ import { ActivityGate } from "@/views/panel/activity-filter";
 import { EmptyState } from "@/views/shared/empty-state";
 import { DepartureCard } from "./departure-card";
 import { DeparturePanel } from "./departure-panel";
+import { NowScroller } from "./now-scroller";
 
 /**
  * Cuerpo de la agenda del día (el encabezado con la fecha y los controles vive en el layout de la agenda): una columna por horario y, en cada una, las actividades una encima de otra (las que salen
@@ -64,9 +65,11 @@ export function DayView({
             </EmptyState>
           ) : (
             // El scroll horizontal es la red de seguridad si hay muchos horarios con el panel abierto: las columnas
-            // se achican hasta 13rem y recién ahí se desliza. El aire de arriba es para la pastilla de "ahora".
-            <div className={cn("overflow-x-auto", now !== null && (nowIndex === 0 ? "pt-3" : "pt-3 md:pt-9"))}>
-              <div className="relative grid divide-y divide-line border-t border-line md:auto-cols-[minmax(13rem,1fr)] md:grid-flow-col md:divide-x md:divide-y-0">
+            // se achican hasta 13rem y recién ahí se desliza, de borde a borde (el margen negativo las deja esconderse detrás
+            // del menú en vez de cortarse en el margen). El aire de arriba es para la pastilla de "ahora".
+            <NowScroller date={date} className={cn("-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6", now !== null && (nowIndex === 0 ? "pt-3" : "pt-3 md:pt-9"))}>
+              {/* min-w-min: la grilla (y su línea de arriba) abarca las columnas visibles y el aire de la derecha cuenta en el scroll. */}
+              <div className="relative grid divide-y divide-line border-t border-line md:min-w-min md:auto-cols-[minmax(13rem,1fr)] md:grid-flow-col md:divide-x md:divide-y-0">
                 {/* Antes del primer horario la línea cruza la grilla por arriba (en escritorio la vertical quedaría fuera de la caja que se desliza). */}
                 {nowIndex === 0 && <NowMarker now={now!} edge="top" />}
                 {columns.map(([time, group], i) => {
@@ -76,7 +79,11 @@ export function DayView({
                   const ordered = [...group].sort((a, b) => Number(b.occupied > 0) - Number(a.occupied > 0));
                   return (
                     <ActivityGate key={time} ids={group.map((s) => s.activityId)}>
-                      <section aria-labelledby={`time-${time}`} className="relative flex flex-col gap-3 py-4 md:px-4 md:first:pl-0 md:last:pr-0">
+                      <section
+                        aria-labelledby={`time-${time}`}
+                        // Todas desde la primera que falta: si el filtro esconde una, el scroll va a la siguiente que se vea.
+                        data-now-anchor={nowIndex !== null && nowIndex > 0 && i >= Math.min(nowIndex, columns.length - 1) ? "" : undefined}
+                        className="relative flex flex-col gap-3 py-4 md:px-4 md:first:pl-0 md:last:pr-0">
                         {nowIndex === i && i > 0 && <NowMarker now={now!} edge="start" />}
                         {nowIndex === columns.length && i === columns.length - 1 && <NowMarker now={now!} edge="end" />}
                         <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -98,7 +105,7 @@ export function DayView({
                   );
                 })}
               </div>
-            </div>
+            </NowScroller>
           )}
         </div>
       </div>
