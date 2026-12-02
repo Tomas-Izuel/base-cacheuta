@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, CircleCheck, Percent, Wallet } from "lucide-react";
-import { formatMonth } from "@/lib/dates";
+import { formatMonth, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { DaySchedule, TodayFinance } from "@/models/types";
 import { CardHead, FIGURE } from "@/views/finance/card-head";
@@ -20,7 +20,7 @@ const CARD = "surface flex flex-col gap-3 rounded-2xl p-4";
 export function TodayCards({ schedule, finance, peopleText }: { schedule: DaySchedule; finance: TodayFinance; peopleText: string }) {
   return (
     <div className="@container">
-      <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-[minmax(12.5rem,0.8fr)_minmax(0,1.4fr)_minmax(0,2fr)]">
+      <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-[minmax(15rem,1fr)_minmax(0,1.1fr)_minmax(0,2fr)]">
         <OwedCard schedule={schedule} peopleText={peopleText} />
         <MonthCard finance={finance} />
         <FlowCard byDay={finance.byDay} byWeek={finance.byWeek} className="max-md:hidden @xl:col-span-2 @4xl:col-span-1" />
@@ -29,16 +29,19 @@ export function TodayCards({ schedule, finance, peopleText }: { schedule: DaySch
   );
 }
 
-/** Falta cobrar hoy. La barra se parte por salida que debe, en el color de su actividad. */
+const OWING_SHOWN = 3;
+
+/** Falta cobrar hoy. Las tres salidas que más deben, de mayor a menor; el resto, contado. Ordenar no es sumar: la plata viene de la base. */
 function OwedCard({ schedule, peopleText }: { schedule: DaySchedule; peopleText: string }) {
-  const { owedCents, occupied } = schedule;
-  const owing = schedule.slots.filter((s) => s.owedCents > 0);
+  const { owedCents, occupied, date } = schedule;
+  const owing = schedule.slots.filter((s) => s.owedCents > 0 && s.departureId !== null).sort((a, b) => b.owedCents - a.owedCents);
+  const rest = owing.length - OWING_SHOWN;
   return (
     <section aria-label="Falta cobrar hoy" className={CARD}>
       <CardHead icon={Wallet}>Falta cobrar hoy</CardHead>
       <div>
         {owedCents > 0 ? (
-          <Money cents={owedCents} className={cn(FIGURE, "block text-danger")} />
+          <Money cents={owedCents} compact className={cn(FIGURE, "block text-danger")} />
         ) : occupied > 0 ? (
           <p className={cn(FIGURE, "flex items-center gap-2 text-ok")}>
             <CircleCheck className="size-7" aria-hidden />
@@ -49,11 +52,27 @@ function OwedCard({ schedule, peopleText }: { schedule: DaySchedule; peopleText:
         )}
         {occupied > 0 && <p className="text-muted-foreground">{peopleText}</p>}
       </div>
-      {owedCents > 0 && (
-        <div aria-hidden className="mt-auto flex h-3.5 gap-[3px]">
-          {owing.map((s) => (
-            <span key={`${s.activityId}-${s.startTime}`} className="min-w-1.5 rounded-full" style={{ flex: s.owedCents, background: activityTone(s.activityId).dot }} />
-          ))}
+      {owing.length > 0 && (
+        <div className="-mx-2 mt-auto">
+          <ul>
+            {owing.slice(0, OWING_SHOWN).map((s) => (
+              <li key={s.departureId}>
+                <Link
+                  href={`/dia/${date}?salida=${s.departureId}`}
+                  scroll={false}
+                  className="flex min-h-11 items-center gap-2 rounded-xl px-2 py-1 hover:bg-chrome">
+                  <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: activityTone(s.activityId).dot }} />
+                  {/* La hora abajo: en la tarjeta angosta el nombre no entra junto a la hora y el monto. */}
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate">{s.activityName}</span>
+                    <span className="block tabular-nums text-muted-foreground">{formatTime(s.startTime)}</span>
+                  </span>
+                  <Money cents={s.owedCents} className="font-semibold text-danger" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {rest > 0 && <p className="px-2 pt-1 text-muted-foreground">y {rest} {rest === 1 ? "salida más" : "salidas más"}</p>}
         </div>
       )}
     </section>

@@ -1,4 +1,5 @@
 import { Compass, Footprints, Mountain, Trees, Waves, type LucideIcon } from "lucide-react";
+import { foldText } from "@/lib/utils";
 
 // Color estable por actividad (por id). `bg` es el pastel de la tarjeta, `fg` la tinta del mismo tono
 // (AA sobre su pastel: 6:1 o más) y `dot` el tono sólido para puntos y casillas. El color dice
@@ -23,7 +24,7 @@ const ICONS: [RegExp, LucideIcon][] = [
 ];
 
 export function ActivityIcon({ name, className }: { name: string; className?: string }) {
-  const key = name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const key = foldText(name);
   const Icon = ICONS.find(([re]) => re.test(key))?.[1] ?? Compass;
   return <Icon className={className} aria-hidden />;
 }

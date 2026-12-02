@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { foldText } from "@/lib/utils";
 import type { CreateUserInput, createUserSchema } from "@/models/users.schema";
 import { FormField, TextField } from "@/views/shared/form-field";
 
@@ -11,8 +12,8 @@ export type LinkableGuide = { id: number; fullName: string };
 type Mode = "existing" | "new" | "none";
 export type UserForm = UseFormReturn<CreateUserInput, unknown, z.output<typeof createUserSchema>>;
 
-// Sin tildes ni mayúsculas, para reconocer "Maria Perez" como "María Pérez".
-const normalize = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+// Para reconocer "Maria  Perez" como "María Pérez".
+const normalize = (s: string) => foldText(s).replace(/\s+/g, " ").trim();
 
 const OPTIONS: { value: Mode; label: string }[] = [
   { value: "existing", label: "Ya está en la lista de guías" },

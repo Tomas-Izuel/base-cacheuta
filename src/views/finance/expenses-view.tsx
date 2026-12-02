@@ -12,7 +12,7 @@ import { Money } from "@/views/shared/money";
 import { CategoryLabel } from "./categories";
 import { FilterSelect } from "./filter-select";
 import { balanceHref } from "./hrefs";
-import { ListSummary } from "./list-summary";
+import { formatCount, ListSummary } from "./list-summary";
 import { Pager } from "./pager";
 import { VoidExpenseButton } from "./void-expense-button";
 
@@ -95,7 +95,7 @@ export function ExpensesView({ data }: { data: ExpensesViewData }) {
       ) : (
         <>
           <ListSummary csvHref={balanceHref("/api/balance/egresos", period, keep)}>
-            {list.rows} {list.rows === 1 ? "egreso" : "egresos"} · <Money cents={list.amountCents} className="font-semibold" />
+            {formatCount(list.rows)} {list.rows === 1 ? "egreso" : "egresos"} · <Money cents={list.amountCents} className="font-semibold" />
           </ListSummary>
 
           <Table className="hidden md:table">

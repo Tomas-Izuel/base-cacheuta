@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { formatMoney } from "@/lib/money";
+import { COMPACT_FROM_CENTS, formatMoney, formatMoneyCompact } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { ExpenseCategory } from "@/models/types";
 import { ActivityIcon } from "@/views/shared/activity-pill";
@@ -88,7 +88,9 @@ export function Donut({
     return { segment, dash: dashes[i], offset: -start, mid: start + (single ? 0 : dashes[i] / 2) };
   });
 
-  const amountText = formatMoney(current?.cents ?? totalCents);
+  const centerCents = current?.cents ?? totalCents;
+  // Desde 10 millones la cifra entera no entra en el hueco: va compacta y la exacta queda en el title y en la lista.
+  const amountText = centerCents >= COMPACT_FROM_CENTS ? formatMoneyCompact(centerCents) : formatMoney(centerCents);
   const percent = (cents: number) => `${Math.round((cents * 100) / totalCents)}%`;
 
   return (
@@ -140,6 +142,7 @@ export function Donut({
               {current?.name}
             </text>
             <text x="150" y="162" textAnchor="middle" className={cn("fill-ink font-semibold tabular-nums", amountText.length > 11 ? "text-2xl" : "text-[1.875rem]")}>
+              <title>{formatMoney(centerCents)}</title>
               {amountText}
             </text>
             <text x="150" y="188" textAnchor="middle" className="fill-muted-foreground text-base font-medium">

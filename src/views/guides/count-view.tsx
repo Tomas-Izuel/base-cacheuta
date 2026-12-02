@@ -10,6 +10,7 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
+import { CountList } from "./count-list";
 import { DayCountsDialog } from "./day-counts-dialog";
 
 export type CountViewData = {
@@ -56,6 +57,53 @@ function PaidNote({ line }: { line: GuideDayLine }) {
   return <span className="text-ok">{line.runs === 1 ? "Pagada" : "Pagadas"}</span>;
 }
 
+/** La tarjeta de un guía: lo anotado del día y un solo diálogo para cargar o corregir todas sus bajadas. */
+function GuideCountCard({ guide, date, activities }: { guide: GuideDay; date: string; activities: CountViewData["activities"] }) {
+  return (
+    <article aria-label={guide.fullName} className="surface overflow-hidden rounded-2xl">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-3 p-4">
+        <HolderAvatar name={guide.fullName} activityId={guide.guideId} />
+        <div className="min-w-0 flex-1 basis-40">
+          <h2 className="flex flex-wrap items-center gap-2 text-[1.0625rem] leading-snug font-semibold">
+            {guide.fullName}
+            {!guide.active && <Badge variant="muted">Desactivado</Badge>}
+          </h2>
+          <p className="text-muted-foreground tabular-nums">
+            {guide.lines.length === 0 ? (
+              "Sin bajadas anotadas"
+            ) : (
+              <>
+                {plural(guide.runs, "bajada", "bajadas")} · <Money cents={guide.subtotalCents} />
+              </>
+            )}
+          </p>
+        </div>
+        <DayCountsDialog guide={guide} date={date} activities={activities} />
+      </header>
+      {guide.lines.length > 0 && (
+        <ul className="divide-y divide-line border-t border-line bg-chrome/60">
+          {guide.lines.map((line) => (
+            <li key={line.activityId} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+              <ActivityPill activityId={line.activityId} name={line.activityName} />
+              <div className="flex items-center gap-3">
+                <Tally activityId={line.activityId} runs={line.runs} paidRuns={line.paidRuns} />
+                <span className="text-[1.25rem] leading-none font-bold tabular-nums">
+                  {line.runs}
+                  <span className="sr-only"> {line.runs === 1 ? "bajada" : "bajadas"}</span>
+                </span>
+              </div>
+              <div className="ml-auto flex shrink-0 flex-col items-end text-right tabular-nums">
+                <Money cents={line.subtotalCents} className="text-[1.0625rem] font-semibold" />
+                <PaidNote line={line} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
+
 /** El cuaderno del día: una tarjeta por guía con lo anotado, y un solo diálogo para cargar o corregir todas sus bajadas. */
 export function CountView({ data }: { data: CountViewData }) {
   const { date, today, guides, activities } = data;
@@ -93,51 +141,6 @@ export function CountView({ data }: { data: CountViewData }) {
               Ninguna actividad tiene tarifa por bajada. Cargala en Ajustes, en la actividad, y volvé.
             </EmptyState>
           )}
-          <section aria-label="Bajadas de cada guía" className="grid items-start gap-4 xl:grid-cols-2">
-            {guides.map((guide) => (
-              <article key={guide.guideId} aria-label={guide.fullName} className="surface overflow-hidden rounded-2xl">
-                <header className="flex flex-wrap items-center gap-x-3 gap-y-3 p-4">
-                  <HolderAvatar name={guide.fullName} activityId={guide.guideId} />
-                  <div className="min-w-0 flex-1 basis-40">
-                    <h2 className="flex flex-wrap items-center gap-2 text-[1.0625rem] leading-snug font-semibold">
-                      {guide.fullName}
-                      {!guide.active && <Badge variant="muted">Desactivado</Badge>}
-                    </h2>
-                    <p className="text-muted-foreground tabular-nums">
-                      {guide.lines.length === 0 ? (
-                        "Sin bajadas anotadas"
-                      ) : (
-                        <>
-                          {plural(guide.runs, "bajada", "bajadas")} · <Money cents={guide.subtotalCents} />
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  <DayCountsDialog guide={guide} date={date} activities={activities} />
-                </header>
-                {guide.lines.length > 0 && (
-                  <ul className="divide-y divide-line border-t border-line bg-chrome/60">
-                    {guide.lines.map((line) => (
-                      <li key={line.activityId} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
-                        <ActivityPill activityId={line.activityId} name={line.activityName} />
-                        <div className="flex items-center gap-3">
-                          <Tally activityId={line.activityId} runs={line.runs} paidRuns={line.paidRuns} />
-                          <span className="text-[1.25rem] leading-none font-bold tabular-nums">
-                            {line.runs}
-                            <span className="sr-only"> {line.runs === 1 ? "bajada" : "bajadas"}</span>
-                          </span>
-                        </div>
-                        <div className="ml-auto flex shrink-0 flex-col items-end text-right tabular-nums">
-                          <Money cents={line.subtotalCents} className="text-[1.0625rem] font-semibold" />
-                          <PaidNote line={line} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))}
-          </section>
           {hasLines && (
             <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
               <span className="flex items-center gap-2">
@@ -150,6 +153,14 @@ export function CountView({ data }: { data: CountViewData }) {
               </span>
             </p>
           )}
+          <CountList
+            items={guides.map((guide) => ({
+              id: guide.guideId,
+              name: guide.fullName,
+              missing: guide.lines.length === 0,
+              card: <GuideCountCard guide={guide} date={date} activities={activities} />,
+            }))}
+          />
         </>
       )}
     </PageContainer>

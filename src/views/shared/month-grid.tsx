@@ -94,7 +94,7 @@ export function MonthGrid({
               {badge?.(date)}
             </span>
           );
-          return <Fragment key={date}>{renderDay(date, circle, cn("group flex h-10 items-center justify-center", inSeason && bandClass(date, i % 7, inSeason), cellClassName))}</Fragment>;
+          return <Fragment key={date}>{renderDay(date, circle, cn("group flex h-11 items-center justify-center", inSeason && bandClass(date, i % 7, inSeason), cellClassName))}</Fragment>;
         })}
       </div>
     </>

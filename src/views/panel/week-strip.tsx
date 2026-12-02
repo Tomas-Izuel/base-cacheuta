@@ -34,10 +34,11 @@ export function WeekStrip() {
               key={date}
               href={`/dia/${date}`}
               aria-label={dayLabel(date, counts[date], seasonOf(seasons, date), holidays[date])}
+              title={dayLabel(date, counts[date], seasonOf(seasons, date), holidays[date])}
               aria-current={isSelected ? "date" : undefined}
-              className={cn("flex h-16 flex-col items-center justify-center gap-0.5", bandClass(date, i, (d) => seasonOf(seasons, d) !== undefined))}
+              className={cn("flex h-16 flex-col items-center justify-center gap-2", bandClass(date, i, (d) => seasonOf(seasons, d) !== undefined))}
             >
-              <span className="text-base text-muted-foreground" aria-hidden>
+              <span className="text-base leading-5 text-muted-foreground" aria-hidden>
                 {LETTERS[i]}
               </span>
               <span

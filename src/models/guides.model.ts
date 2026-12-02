@@ -6,7 +6,7 @@ import type { z } from "zod";
 import type { Tables } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type { guideDayCountsSchema, guideSchema, payGuideSchema } from "./guides.schema";
-import type { Guide, GuideDayLine, GuidePaymentMethod, GuidePaymentRow, GuideSettlement } from "./types";
+import type { Guide, GuideDayLine, GuidePaymentMethod, GuidePaymentRow, GuideSettlement, GuideSettlementTotals } from "./types";
 
 // Hoy hay un puñado de guías y de usuarios; el tope evita que PostgREST trunque en silencio.
 const LIST_LIMIT = 200;
@@ -106,6 +106,13 @@ export async function guideSettlement(until: string): Promise<GuideSettlement[]>
   const { data, error } = await supabase.rpc("guide_settlement", { p_until: until });
   if (error) throw error;
   return data as unknown as GuideSettlement[];
+}
+
+export async function guideSettlementTotals(until: string): Promise<GuideSettlementTotals> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("guide_settlement_totals", { p_until: until });
+  if (error) throw error;
+  return data as unknown as GuideSettlementTotals;
 }
 
 /** Guarda los totales del día de un guía en una transacción. La base congela la tarifa y no toca lo pagado. */

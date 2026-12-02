@@ -75,15 +75,19 @@ export const dayLabel = (date: string, count = 0, season?: string, holiday?: str
     .filter(Boolean)
     .join(", ");
 
-/** Cantidad de reservas en la esquina del día. Solo un número: no es un mapa de calor. Si es 0 no se dibuja. */
+/**
+ * Cantidad de reservas en la esquina del día. Solo un número: no es un mapa de calor. Si es 0 no se dibuja.
+ * Chico a propósito (píldora de 16 px, 12 px de texto) y tope "+99": con tres cifras pisaba el número del día de al lado.
+ * La cantidad exacta va en el nombre accesible y en el `title` del día.
+ */
 export function CountBadge({ count = 0 }: { count?: number }) {
   if (count <= 0) return null;
   return (
     <span
       aria-hidden
-      className="absolute -top-1.5 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-xs leading-none font-bold text-ink tabular-nums ring-1 ring-ink/25"
+      className="absolute -top-1.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-xs leading-none font-bold text-ink tabular-nums ring-1 ring-ink/25"
     >
-      {count}
+      {count > 99 ? "+99" : count}
     </span>
   );
 }

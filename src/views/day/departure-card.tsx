@@ -88,7 +88,10 @@ export function DepartureCard({
           </span>
         </div>
         <p className="mt-1 text-xl leading-snug font-semibold tabular-nums">
-          {s.occupied} de {s.capacity} personas
+          <span className="whitespace-nowrap">
+            {s.occupied} de {s.capacity}
+          </span>{" "}
+          <span className="text-base font-normal text-foreground/70">personas</span>
         </p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Owed cents={s.owedCents} paidLabel="Todo cobrado" />
@@ -97,7 +100,7 @@ export function DepartureCard({
       </div>
       <div className="mx-4 border-t border-ink/10" />
       <div className="flex items-center justify-between gap-2 p-4 pt-3">
-        <span className="text-foreground/80">
+        <span className="whitespace-nowrap text-foreground/80">
           {live} {live === 1 ? "reserva" : "reservas"}
         </span>
         <AvatarStack names={s.bookings.filter(isLive).map((b) => b.holderName)} activityId={s.activityId} />

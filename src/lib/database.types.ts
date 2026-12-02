@@ -470,12 +470,15 @@ isOneToOne: false
 { Args: { "p_activity_id": number,"p_category": string,"p_from": string,"p_limit": number,"p_offset": number,"p_to": string }; Returns: Json
                            },
 "finance_summary":
-{ Args: { "p_from": string,"p_to": string }; Returns: Json
+{ Args: { "p_activity_id"?: number,"p_from": string,"p_to": string }; Returns: Json
                            },
 "guide_day_totals":
 { Args: { "p_date": string }; Returns: Json
                            },
 "guide_settlement":
+{ Args: { "p_until": string }; Returns: Json
+                           },
+"guide_settlement_totals":
 { Args: { "p_until": string }; Returns: Json
                            },
 "import_holidays":

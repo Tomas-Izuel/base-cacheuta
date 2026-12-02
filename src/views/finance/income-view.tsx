@@ -13,7 +13,7 @@ import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
 import { FilterSelect } from "./filter-select";
 import { balanceHref } from "./hrefs";
-import { ListSummary } from "./list-summary";
+import { formatCount, ListSummary } from "./list-summary";
 import { Pager } from "./pager";
 
 export type IncomeViewData = {
@@ -98,7 +98,7 @@ export function IncomeView({ data }: { data: IncomeViewData }) {
       ) : (
         <>
           <ListSummary csvHref={balanceHref("/api/balance/ingresos", period, keep)}>
-            {list.rows} {list.rows === 1 ? "cobro" : "cobros"} · <Money cents={list.collectedCents} className="font-semibold" /> cobrado
+            {formatCount(list.rows)} {list.rows === 1 ? "cobro" : "cobros"} · <Money cents={list.collectedCents} className="font-semibold" /> cobrado
           </ListSummary>
 
           <Table className="hidden md:table">

@@ -7,9 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 import type { expenseSchema } from "./finance.schema";
 import type { ExpenseCategory, ExpenseList, FinanceSummary, IncomeList, PaymentMethod, Period } from "./types";
 
-export async function financeSummary({ from, to }: Period): Promise<FinanceSummary> {
+/** `activityId` null = todas; con una, todo el resumen es solo de ella (sin los gastos generales). */
+export async function financeSummary({ from, to }: Period, activityId: number | null = null): Promise<FinanceSummary> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("finance_summary", { p_from: from, p_to: to });
+  const { data, error } = await supabase.rpc("finance_summary", { p_from: from, p_to: to, p_activity_id: activityId ?? undefined });
   if (error) throw error;
   return data as unknown as FinanceSummary;
 }

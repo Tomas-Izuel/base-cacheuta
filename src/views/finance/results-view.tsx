@@ -106,7 +106,7 @@ function Verdict({ summary }: { summary: FinanceSummary }) {
       <p className="text-[1.25rem] text-muted-foreground">{periodText({ from: summary.from, to: summary.to })}</p>
       <p className="flex flex-wrap items-baseline gap-x-3.5">
         <ResultWord cents={resultCents} className="text-[1.5rem]" />
-        <Money cents={Math.abs(resultCents)} className="text-[2.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[3rem]" />
+        <Money cents={Math.abs(resultCents)} className="text-[2rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[3rem]" />
       </p>
       <p className="max-w-[62ch] text-[1.125rem]">
         Entraron <Money cents={incomeCents} className="font-semibold" /> y salieron <Money cents={expenseCents} className="font-semibold" />.
@@ -150,7 +150,11 @@ function activitySegments(summary: FinanceSummary): DonutSegment[] {
     }));
 }
 
-const percent100 = (p: number | null) => (p === null ? "–" : formatMoney(p * 100));
+/** El margen, entero y sin espacio como el resto de la pantalla ("Salió 18%"). En pérdida va en rojo, como el "Quedó". */
+function Margin({ percent, className }: { percent: number | null; className?: string }) {
+  if (percent === null) return <span className={cn("text-muted-foreground", className)}>–</span>;
+  return <span className={cn("font-semibold tabular-nums", percent !== 0 && resultTone(percent), className)}>{percent}%</span>;
+}
 
 function Quedo({ cents }: { cents: number }) {
   return <Money cents={cents} className={cn("font-semibold", cents !== 0 && resultTone(cents))} />;
@@ -182,7 +186,7 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
     );
 
   return (
-    <Card title="Rentabilidad por actividad" subtitle="Cuánto deja cada una: lo que entró, lo que salió y lo que quedó.">
+    <Card title="Rentabilidad por actividad" subtitle="Cuánto deja cada una: lo que entró, lo que salió, lo que quedó y el margen (lo que queda de lo que entró).">
       <Table className="mt-3 hidden md:table">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -190,7 +194,7 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
             <TableHead className="h-11 text-right">Entró</TableHead>
             <TableHead className="h-11 text-right">Salió</TableHead>
             <TableHead className="h-11 text-right">Quedó</TableHead>
-            <TableHead className="h-11 text-right">De cada $ 100</TableHead>
+            <TableHead className="h-11 text-right">Margen</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -204,7 +208,9 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
               <TableCell className="text-right">
                 <Quedo cents={r.resultCents} />
               </TableCell>
-              <TableCell className="text-right tabular-nums">{percent100(r.marginPercent)}</TableCell>
+              <TableCell className="text-right">
+                <Margin percent={r.marginPercent} />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -220,7 +226,9 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
             <TableCell className="text-right">
               <Quedo cents={summary.resultCents} />
             </TableCell>
-            <TableCell className="text-right font-semibold tabular-nums">{percent100(summary.marginPercent)}</TableCell>
+            <TableCell className="text-right">
+              <Margin percent={summary.marginPercent} />
+            </TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -230,7 +238,15 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
           <li key={r.activityId ?? "general"} className="flex flex-col gap-0.5 border-t border-line py-2">
             <p className="flex items-center justify-between gap-3">
               {label(r)}
-              <Quedo cents={r.resultCents} />
+              <span className="flex items-baseline gap-2">
+                <Quedo cents={r.resultCents} />
+                {r.marginPercent !== null && (
+                  <span className="text-muted-foreground">
+                    · <Margin percent={r.marginPercent} />
+                    <span className="sr-only"> de margen</span>
+                  </span>
+                )}
+              </span>
             </p>
             <p className="flex flex-wrap gap-x-4 text-muted-foreground">
               {r.activityId !== null && (
@@ -247,7 +263,15 @@ function Profitability({ summary }: { summary: FinanceSummary }) {
         <li className="flex flex-col gap-0.5 border-t-2 border-ink pt-2">
           <p className="flex items-center justify-between gap-3 font-semibold">
             Total
-            <Quedo cents={summary.resultCents} />
+            <span className="flex items-baseline gap-2">
+              <Quedo cents={summary.resultCents} />
+              {summary.marginPercent !== null && (
+                <span className="text-muted-foreground">
+                  · <Margin percent={summary.marginPercent} />
+                  <span className="sr-only"> de margen</span>
+                </span>
+              )}
+            </span>
           </p>
           <p className="flex flex-wrap gap-x-4 text-muted-foreground">
             <span>

@@ -27,17 +27,18 @@ export function ActivityFilterList({ activities }: { activities: { id: number; n
   const { hidden, toggle } = use(Hidden);
   if (activities.length === 0) return null;
   return (
-    <section aria-labelledby="activity-filter-title">
+    <section aria-labelledby="activity-filter-title" className="shrink-0">
       <h2 id="activity-filter-title" className="px-1 pb-2 text-base font-semibold">
         Actividades
       </h2>
-      <ul className="flex flex-col gap-1.5">
+      {/* Dos columnas: seis actividades son 3 renglones y no 6. El color lo lleva la casilla (borde y tilde); el nombre se corta si no entra. */}
+      <ul className="grid grid-cols-2 gap-1.5">
         {activities.map((a) => {
           const tone = activityTone(a.id);
           const id = `activity-filter-${a.id}`;
           return (
             <li key={a.id}>
-              <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-white px-3 ring-1 ring-ink/5 hover:ring-ink/20">
+              <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-white px-2.5 ring-1 ring-ink/5 hover:ring-ink/20">
                 <Checkbox
                   id={id}
                   checked={!hidden.has(a.id)}
@@ -45,8 +46,9 @@ export function ActivityFilterList({ activities }: { activities: { id: number; n
                   className="size-5 rounded-md border-2 bg-white data-checked:bg-(--tint) data-checked:text-(--ink)"
                   style={{ borderColor: tone.fg, "--tint": tone.bg, "--ink": tone.fg } as React.CSSProperties}
                 />
-                <span className="size-2.5 shrink-0 rounded-full" style={{ background: tone.dot }} aria-hidden />
-                <span className="min-w-0 truncate">{a.name}</span>
+                <span className="min-w-0 truncate" title={a.name}>
+                  {a.name}
+                </span>
               </label>
             </li>
           );

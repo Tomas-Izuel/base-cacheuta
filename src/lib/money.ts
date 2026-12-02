@@ -11,6 +11,9 @@ const withCents = new Intl.NumberFormat("es-AR", {
   minimumFractionDigits: 2,
 });
 
+/** 10 millones de pesos, en centavos: desde acá una cifra grande no entra entera y va con `formatMoneyCompact`. */
+export const COMPACT_FROM_CENTS = 1_000_000_000;
+
 const compact = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", notation: "compact", maximumFractionDigits: 1 });
 
 /** 150000000 → "$1,5 M": para los ejes de los gráficos, donde la cifra entera no entra. */

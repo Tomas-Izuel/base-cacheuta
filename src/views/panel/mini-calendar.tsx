@@ -31,6 +31,7 @@ export function MiniCalendar() {
           <Link
             href={`/dia/${date}`}
             aria-label={dayLabel(date, counts[date], seasonOf(seasons, date), holidays[date])}
+            title={dayLabel(date, counts[date], seasonOf(seasons, date), holidays[date])}
             aria-current={date === selected ? "date" : undefined}
             className={className}
           >

@@ -7,7 +7,7 @@ import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS } from "@/models/finance.schema";
+import { EXPENSE_CATEGORY_LABELS } from "@/models/finance.schema";
 import type { FinanceBucket, FinanceSummary } from "@/models/types";
 import { activityTone } from "@/views/shared/activity-pill";
 import { Money } from "@/views/shared/money";
@@ -19,16 +19,16 @@ import { ResultWord } from "./results-view";
 type Item = FinanceSummary["series"][number];
 type Window = "day" | "week";
 
+const INCOME = "var(--chart-income)";
+const EXPENSE = "var(--chart-expense)";
 const PENDING = "var(--chart-pending)";
+// Cuántos renglones por columna del tooltip: el resto se cuenta ("y 3 más"), así no tapa media agenda.
+const TOP = 5;
 
-/** Una fila por tramo: ingreso por actividad arriba de la línea de base, egreso (negado, solo para dibujarlo) y lo por pagar abajo. */
+/** Una fila por tramo: tres capas, no quince. Lo que entró arriba de la línea de base; lo que salió (negado, solo para dibujarlo) y lo por pagar abajo. */
 function rowOf(item: Item) {
-  const row: Record<string, number | string | Item> = { start: item.start, item };
-  for (const i of item.incomeBy) row[`a${i.activityId}`] = i.cents;
-  for (const e of item.expenseBy) row[`c-${e.category}`] = -e.cents;
-  // Siempre presente: un tramo sin ninguna capa no tendría payload y recharts no mostraría su tooltip ("Sin movimientos").
-  row.pending = -item.pendingGuideCents;
-  return row;
+  // `pending` siempre presente: un tramo sin ninguna capa no tendría payload y recharts no mostraría su tooltip ("Sin movimientos").
+  return { start: item.start, item, income: item.incomeCents, expense: -item.expenseCents, pending: -item.pendingGuideCents };
 }
 
 const swatch = "size-3 shrink-0 rounded-[3px]";
@@ -45,17 +45,20 @@ function Line({ color, name, cents }: { color: string; name: string; cents: numb
   );
 }
 
-function LegendGroup({ title, items }: { title: string; items: { key: string; color: string; name: string }[] }) {
+/** Una columna del tooltip: el total y las `TOP` capas mayores; ordenar no es sumar. */
+function Column({ title, cents, lines }: { title: string; cents: number; lines: { key: string | number; color: string; name: string; cents: number }[] }) {
+  const sorted = [...lines].sort((a, b) => b.cents - a.cents);
+  const rest = sorted.length - TOP;
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <li className="font-semibold">{title}</li>
-      {items.map((i) => (
-        <li key={i.key} className="flex items-center gap-2 text-muted-foreground">
-          <span aria-hidden className={swatch} style={{ background: i.color }} />
-          {i.name}
-        </li>
+    <div className="grid content-start gap-1.5">
+      <p className="flex justify-between gap-4 font-semibold">
+        {title} <Money cents={cents} />
+      </p>
+      {sorted.slice(0, TOP).map((l) => (
+        <Line key={l.key} color={l.color} name={l.name} cents={l.cents} />
       ))}
-    </ul>
+      {rest > 0 && <p className="text-muted-foreground">y {rest} más</p>}
+    </div>
   );
 }
 
@@ -65,30 +68,20 @@ function FlowTooltip({ active, payload, bucket, names }: { active?: boolean; pay
   if (!item) return null;
   const empty = item.incomeCents === 0 && item.expenseCents === 0 && item.pendingGuideCents === 0;
   return (
-    // Apilado bajo Hoy y Mes el desglose sube (la base del tooltip queda en la del gráfico, 96 px bajo su borde de arriba); en fila baja,
+    // Apilado bajo Hoy y Mes el desglose sube (la base del tooltip queda en la del gráfico, 128 px bajo su borde de arriba); en fila baja,
     // donde sigue la agenda. Así nunca cae bajo el borde de la pantalla.
-    <div className="mt-24 grid min-w-56 -translate-y-full gap-1.5 rounded-xl border border-border bg-background p-3 text-base tabular-nums shadow-xl @4xl:mt-0 @4xl:translate-y-0">
+    <div className="mt-32 grid min-w-56 -translate-y-full gap-2 rounded-xl border border-border bg-background p-3 text-base tabular-nums shadow-xl @4xl:mt-0 @4xl:translate-y-0">
       <p className="font-semibold">{bucketLabel(item.start, bucket)}</p>
       {empty && <p className="text-muted-foreground">Sin movimientos</p>}
-      {item.incomeCents > 0 && (
-        <>
-          <p className="flex justify-between gap-4 font-semibold">
-            Entró <Money cents={item.incomeCents} />
-          </p>
-          {item.incomeBy.map((i) => (
-            <Line key={i.activityId} color={activityTone(i.activityId).dot} name={names.get(i.activityId) ?? ""} cents={i.cents} />
-          ))}
-        </>
-      )}
-      {item.expenseCents > 0 && (
-        <>
-          <p className="flex justify-between gap-4 pt-1 font-semibold">
-            Salió <Money cents={item.expenseCents} />
-          </p>
-          {item.expenseBy.map((e) => (
-            <Line key={e.category} color={CATEGORY_STYLE[e.category].color} name={EXPENSE_CATEGORY_LABELS[e.category]} cents={e.cents} />
-          ))}
-        </>
+      {(item.incomeCents > 0 || item.expenseCents > 0) && (
+        <div className={cn("grid gap-x-6 gap-y-2", item.incomeCents > 0 && item.expenseCents > 0 && "grid-cols-2")}>
+          {item.incomeCents > 0 && (
+            <Column title="Entró" cents={item.incomeCents} lines={item.incomeBy.map((i) => ({ key: i.activityId, color: activityTone(i.activityId).dot, name: names.get(i.activityId) ?? "", cents: i.cents }))} />
+          )}
+          {item.expenseCents > 0 && (
+            <Column title="Salió" cents={item.expenseCents} lines={item.expenseBy.map((e) => ({ key: e.category, color: CATEGORY_STYLE[e.category].color, name: EXPENSE_CATEGORY_LABELS[e.category], cents: e.cents }))} />
+          )}
+        </div>
       )}
       {!empty && (
         <p className="flex justify-between gap-4 border-t border-line pt-1.5 font-semibold">
@@ -106,9 +99,10 @@ function FlowTooltip({ active, payload, bucket, names }: { active?: boolean; pay
 }
 
 /**
- * Ingresos y egresos de la tarjeta de Hoy: barras apiladas con signo. Arriba de la línea de base lo que entró, partido por
- * actividad; abajo lo que salió, partido por categoría, y al final lo que se trabajó y falta pagar a guías (gris, no es
- * egreso). Día y Semana vienen precargadas: cambiar de una a otra no navega. La cifra es el resultado de la ventana.
+ * Ingresos y egresos de la tarjeta de Hoy: barras apiladas con signo, en tres capas. Arriba de la línea de base lo que
+ * entró; abajo lo que salió y, al final, lo que se trabajó y falta pagar a guías (gris, no es egreso). El desglose por
+ * actividad y categoría vive solo en el tooltip. Día y Semana vienen precargadas: cambiar de una a otra no navega.
+ * La cifra es el resultado de la ventana.
  */
 export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; byWeek: FinanceSummary; className?: string }) {
   const [tab, setTab] = useState<Window>("day");
@@ -116,10 +110,9 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
   const { series, bucket } = s;
 
   const names = new Map(s.byActivity.map((a) => [a.activityId, a.activityName]));
-  const activityIds = [...new Set(series.flatMap((x) => x.incomeBy.map((i) => i.activityId)))].sort((a, b) => a - b);
-  const categories = EXPENSE_CATEGORIES.filter((c) => series.some((x) => x.expenseBy.some((e) => e.category === c)));
   const empty = s.incomeCents === 0 && s.expenseCents === 0 && s.pendingGuideCents === 0;
-  const layer = { stackId: "flow", stroke: "var(--background)", strokeWidth: 2, radius: 4, isAnimationActive: false } as const;
+  // Sin trazo blanco (se comía la mitad de cada barra fina); un tramo en cero no se dibuja, uno chico no desaparece.
+  const layer = { stackId: "flow", strokeWidth: 0, radius: 2, isAnimationActive: false, minPointSize: (v: number | null | undefined) => (v ? 2 : 0) } as const;
 
   return (
     <section aria-label="Ingresos y egresos" className={cn("surface rounded-2xl p-4", className)}>
@@ -141,21 +134,20 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
           Ingresos y egresos
         </CardHead>
 
-        <div className="grid gap-3 @4xl:grid-cols-[auto_1fr] @4xl:items-end @4xl:gap-6">
-          <div>
-            <p>
-              <ResultWord cents={s.resultCents} />
-            </p>
-            <Money cents={Math.abs(s.resultCents)} className={cn(FIGURE, "block")} />
-            <p className="text-muted-foreground">{bucket === "week" ? `Últimas ${series.length} semanas` : `Últimos ${series.length} días`}</p>
-          </div>
+        <div>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <ResultWord cents={s.resultCents} />
+            <span className="text-muted-foreground">{bucket === "week" ? `Últimas ${series.length} semanas` : `Últimos ${series.length} días`}</span>
+          </p>
+          <Money cents={Math.abs(s.resultCents)} compact className={cn(FIGURE, "block")} />
+        </div>
 
           <TabsContent value={tab} className="min-w-0">
             {empty ? (
-              <p className="grid h-24 place-items-center rounded-xl bg-chrome text-center text-muted-foreground">Todavía no hay movimientos</p>
+              <p className="grid h-32 place-items-center rounded-xl bg-chrome text-center text-muted-foreground">Todavía no hay movimientos</p>
             ) : (
               <>
-                <ChartContainer config={{}} className="aspect-auto h-24 w-full">
+                <ChartContainer config={{}} className="aspect-auto h-32 w-full">
                   <BarChart data={series.map(rowOf)} stackOffset="sign" barCategoryGap="14%" margin={{ top: 4, right: 0, bottom: 4, left: 0 }}>
                     <XAxis dataKey="start" hide />
                     <YAxis hide />
@@ -167,12 +159,8 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
                       content={<FlowTooltip bucket={bucket} names={names} />}
                     />
                     <ReferenceLine y={0} stroke="var(--input)" strokeWidth={1} />
-                    {activityIds.map((id) => (
-                      <Bar key={`a${id}`} dataKey={`a${id}`} fill={activityTone(id).dot} {...layer} />
-                    ))}
-                    {categories.map((c) => (
-                      <Bar key={c} dataKey={`c-${c}`} fill={CATEGORY_STYLE[c].color} {...layer} />
-                    ))}
+                    <Bar dataKey="income" fill={INCOME} {...layer} />
+                    <Bar dataKey="expense" fill={EXPENSE} {...layer} />
                     <Bar dataKey="pending" fill={PENDING} {...layer} />
                   </BarChart>
                 </ChartContainer>
@@ -207,24 +195,21 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
               </>
             )}
           </TabsContent>
-        </div>
 
-        {/* Siempre a la vista: nombra cada capa de la ventana activa. El desglose de cada tramo va en el tooltip. */}
+        {/* Siempre a la vista, en una línea: nombra las tres capas. El desglose de cada tramo va en el tooltip. */}
         {!empty && (
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            {activityIds.length > 0 && (
-              <LegendGroup title="Entró" items={activityIds.map((id) => ({ key: `a${id}`, color: activityTone(id).dot, name: names.get(id) ?? "" }))} />
-            )}
-            {(categories.length > 0 || s.pendingGuideCents > 0) && (
-              <LegendGroup
-                title="Salió"
-                items={[
-                  ...categories.map((c) => ({ key: c, color: CATEGORY_STYLE[c].color, name: EXPENSE_CATEGORY_LABELS[c] })),
-                  ...(s.pendingGuideCents > 0 ? [{ key: "pending", color: PENDING, name: "Por pagar a guías" }] : []),
-                ]}
-              />
-            )}
-          </div>
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            {[
+              { color: INCOME, name: "Entró" },
+              { color: EXPENSE, name: "Salió" },
+              ...(s.pendingGuideCents > 0 ? [{ color: PENDING, name: "Por pagar a guías" }] : []),
+            ].map((l) => (
+              <li key={l.name} className="flex items-center gap-2 text-muted-foreground">
+                <span aria-hidden className={swatch} style={{ background: l.color }} />
+                {l.name}
+              </li>
+            ))}
+          </ul>
         )}
       </Tabs>
     </section>

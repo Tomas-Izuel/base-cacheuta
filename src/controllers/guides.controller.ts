@@ -2,7 +2,7 @@ import "server-only";
 import { isCalendarDate } from "@/lib/dates";
 import * as guides from "@/models/guides.model";
 import { listActivities } from "@/models/settings.model";
-import type { Guide, GuideDay, GuidePaymentRow, GuideSettlement } from "@/models/types";
+import type { Guide, GuideDay, GuidePaymentRow, GuideSettlement, GuideSettlementTotals } from "@/models/types";
 import { requireRole } from "./session.controller";
 
 const PAYMENTS_PER_GUIDE = 50;
@@ -53,18 +53,19 @@ export async function getGuideCounts(date: string): Promise<{
   };
 }
 
-/** Lo pendiente de cada guía hasta la fecha y, de una sola lectura, sus últimos pagos (los 50 más recientes de cada uno). */
+/** Lo pendiente de cada guía hasta la fecha, sus totales y, de una sola lectura, sus últimos pagos (los 50 más recientes de cada uno). */
 export async function getSettlement(until: string): Promise<{
   settlement: GuideSettlement[];
+  totals: GuideSettlementTotals;
   payments: Record<number, GuidePaymentRow[]>;
 }> {
   await requireRole("admin");
   if (!isCalendarDate(until)) throw new Error("Fecha inválida");
-  const settlement = await guides.guideSettlement(until);
+  const [settlement, totals] = await Promise.all([guides.guideSettlement(until), guides.guideSettlementTotals(until)]);
   const payments: Record<number, GuidePaymentRow[]> = {};
   for (const p of await guides.listPaymentsByGuides(settlement.map((g) => g.guideId))) {
     const list = (payments[p.guideId] ??= []);
     if (list.length < PAYMENTS_PER_GUIDE) list.push(p);
   }
-  return { settlement, payments };
+  return { settlement, totals, payments };
 }

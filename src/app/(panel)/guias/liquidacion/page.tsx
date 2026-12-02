@@ -12,6 +12,6 @@ export default async function SettlementPage({ searchParams }: PageProps<"/guias
   // Una fecha mal escrita o futura no rompe nada: se liquida hasta hoy.
   const until = typeof hasta === "string" && isCalendarDate(hasta) && hasta <= today ? hasta : today;
 
-  const { settlement, payments } = await getSettlement(until);
-  return <SettlementView data={{ until, today, settlement, payments }} />;
+  const { settlement, totals, payments } = await getSettlement(until);
+  return <SettlementView data={{ until, today, settlement, totals, payments }} />;
 }

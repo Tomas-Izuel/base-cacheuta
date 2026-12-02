@@ -71,10 +71,12 @@ export async function getBalanceFrame() {
   return { today: todayInArgentina(), presets: periodPresets(seasons), activities: activities.filter((a) => a.active).map(toOption) };
 }
 
-/** Resultados: el resumen del período. */
+/** Resultados: el resumen del período, de una actividad si piden una (`actividad`; 0 o inválido = todas). `activities` son todas, para el filtro. */
 export async function getBalance(query: BalanceQuery) {
   await requireRole("admin");
-  return { summary: await finance.financeSummary(periodOf(query)) };
+  const activityId = idParam(query, "actividad") || null;
+  const [summary, activities] = await Promise.all([finance.financeSummary(periodOf(query), activityId), settings.listActivities()]);
+  return { summary, activityId, activities: activities.map(toOption) };
 }
 
 /** Ingresos: la página pedida más el total del filtro entero. `activities` son todas, para el filtro. */

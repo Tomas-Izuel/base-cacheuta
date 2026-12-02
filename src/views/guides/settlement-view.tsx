@@ -1,13 +1,12 @@
 import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDayLong, formatDayParts } from "@/lib/dates";
-import type { GuidePaymentRow, GuideSettlement } from "@/models/types";
+import type { GuidePaymentRow, GuideSettlement, GuideSettlementTotals } from "@/models/types";
 import { ActivityPill, activityTone } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
-import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
-import { PayGuideButton } from "./pay-guide-dialog";
+import { SettlementTable } from "./settlement-table";
 import { UntilForm } from "./until-form";
 import { VoidPaymentButton } from "./void-payment-dialog";
 
@@ -17,17 +16,24 @@ export type SettlementViewData = {
   until: string;
   today: string;
   settlement: GuideSettlement[];
+  totals: GuideSettlementTotals;
   payments: Record<number, GuidePaymentRow[]>;
 };
 
 /** Cuánto hay que pagarle a cada guía hasta la fecha elegida, y el historial de lo que ya se le pagó. */
 export function SettlementView({ data }: { data: SettlementViewData }) {
-  const { until, today, settlement, payments } = data;
+  const { until, today, settlement, totals, payments } = data;
   // Primero a quienes hay que pagarles; el resto conserva su orden.
   const sorted = [...settlement].sort((a, b) => Number(b.pendingCents > 0) - Number(a.pendingCents > 0));
+  // Se arma acá, en el servidor, y la tabla (cliente) lo muestra al abrir la fila: solo hay detalle si hay algo que ver.
+  const details = Object.fromEntries(
+    sorted
+      .filter((g) => g.pendingCents > 0 || (payments[g.guideId]?.length ?? 0) > 0)
+      .map((g) => [g.guideId, <GuideDetail key={g.guideId} guide={g} payments={payments[g.guideId] ?? []} />]),
+  );
 
   return (
-    <PageContainer>
+    <PageContainer className="max-w-7xl">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="max-w-prose">
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-[2.25rem]">Liquidación</h1>
@@ -39,11 +45,7 @@ export function SettlementView({ data }: { data: SettlementViewData }) {
       {sorted.length === 0 ? (
         <EmptyState>No hay guías para liquidar. Cargá los guías en Ajustes y anotá sus bajadas del día.</EmptyState>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {sorted.map((guide) => (
-            <GuideCard key={guide.guideId} guide={guide} until={until} today={today} payments={payments[guide.guideId] ?? []} />
-          ))}
-        </ul>
+        <SettlementTable guides={sorted} totals={totals} details={details} until={until} today={today} />
       )}
     </PageContainer>
   );
@@ -61,67 +63,24 @@ function Disclosure({ summary, open, children }: { summary: string; open?: boole
   );
 }
 
-function GuideCard({
-  guide,
-  until,
-  today,
-  payments,
-}: {
-  guide: GuideSettlement;
-  until: string;
-  today: string;
-  payments: GuidePaymentRow[];
-}) {
+/** Lo que se abre bajo la fila de un guía: la hoja de lo pendiente y el historial de pagos. */
+function GuideDetail({ guide, payments }: { guide: GuideSettlement; payments: GuidePaymentRow[] }) {
   const hasPending = guide.pendingCents > 0;
-
   return (
-    <li className="surface flex flex-col gap-4 rounded-2xl p-4 sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <HolderAvatar name={guide.guideName} activityId={guide.guideId} className="size-12" />
-          <div className="min-w-0">
-            <h2 className="flex flex-wrap items-center gap-2 text-[1.25rem] leading-snug font-semibold">
-              {guide.guideName}
-              {!guide.active && <Badge variant="muted">Desactivado</Badge>}
-            </h2>
-            <p className="text-muted-foreground">
-              {guide.lastPaidOn ? `Último pago: ${formatDayLong(guide.lastPaidOn)}` : "Todavía no se le pagó"}
-              {guide.days.length > 0 && ` · ${guide.days.length === 1 ? "1 día" : `${guide.days.length} días`} con bajadas`}
-            </p>
-          </div>
-        </div>
-        {hasPending ? (
-          <div className="flex flex-col gap-3 sm:items-end sm:gap-2">
-            <Money cents={guide.pendingCents} className="text-[2rem] leading-none font-semibold tracking-[-0.02em]" />
-            <div className="flex flex-col *:w-full sm:*:w-auto">
-              <PayGuideButton
-                guideId={guide.guideId}
-                guideName={guide.guideName}
-                until={until}
-                today={today}
-                pendingCents={guide.pendingCents}
-              />
-            </div>
-          </div>
-        ) : (
-          <p className="text-muted-foreground">
-            {guide.active ? `Nada pendiente hasta el ${formatDayLong(until)}` : "Desactivado, sin nada para pagar"}
-          </p>
-        )}
-      </div>
-
+    <div className="flex flex-col gap-2 p-4 md:pr-5 md:pl-20">
       {hasPending && <NotebookSheet guide={guide} />}
-
       {payments.length > 0 && (
-        <Disclosure summary={`Historial de pagos (${payments.length})`} open={!guide.active && !hasPending}>
-          <ul className="divide-y divide-line">
-            {payments.map((p) => (
-              <PaymentItem key={p.id} payment={p} />
-            ))}
-          </ul>
-        </Disclosure>
+        <div>
+          <Disclosure summary={`Historial de pagos (${payments.length})`} open={!guide.active && !hasPending}>
+            <ul className="divide-y divide-line">
+              {payments.map((p) => (
+                <PaymentItem key={p.id} payment={p} />
+              ))}
+            </ul>
+          </Disclosure>
+        </div>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -129,7 +88,7 @@ function GuideCard({
 function NotebookSheet({ guide }: { guide: GuideSettlement }) {
   const { runsByActivity: activities, days } = guide;
   return (
-    <div className="-mx-4 overflow-x-auto border-t border-line sm:-mx-5">
+    <div className="overflow-x-auto rounded-xl border border-line bg-white">
       <table className="hidden w-full border-collapse xl:table">
         <caption className="sr-only">Bajadas pendientes de {guide.guideName}, día por día</caption>
         <thead>

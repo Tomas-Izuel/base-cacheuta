@@ -202,6 +202,9 @@ export type GuidePayment = {
 
 export type GuidePaymentRow = GuidePayment & { createdByName: string | null; voidedByName: string | null };
 
+/** Totales de toda la liquidación hasta la fecha (`guide_settlement_totals`). */
+export type GuideSettlementTotals = { pendingCents: number; runs: number; guidesOwed: number };
+
 /** Lo pendiente de un guía hasta la fecha elegida (`guide_settlement`). */
 export type GuideSettlement = {
   guideId: number;
@@ -269,6 +272,16 @@ export type FinanceSummary = {
   }[];
   /** Parte de lo que entró que se llevarían las bajadas sin pagar, con tope en lo que quedó (nunca más que el margen). null sin ingresos. */
   pendingGuidePercent: number | null;
+  /** Cómo entró lo cobrado: un renglón por medio con cobros, de mayor a menor. Σ `cents` = `incomeCents`; `[]` sin cobros. */
+  incomeByMethod: {
+    method: PaymentMethod;
+    cents: number;
+    count: number;
+    /** Entero, parte de `incomeCents`; null si no entró nada. Se redondea por medio: puede no sumar 100. */
+    percent: number | null;
+    /** Agrupado por cuenta (id, no etiqueta); `accountId` null = cobros sin cuenta (efectivo siempre, tarjeta a veces). */
+    accounts: { accountId: number | null; label: string | null; cents: number; count: number }[];
+  }[];
 };
 
 /** Lo que la tarjeta de Hoy lee de `finance_summary`: el mes, los mismos días del mes anterior, 30 días y 12 semanas. */
