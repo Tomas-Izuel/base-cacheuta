@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["gru1"],
   "functions": {
     "src/app/api/jobs/holidays-import/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
