@@ -28,7 +28,7 @@ const TOP = 5;
 /** Una fila por tramo: tres capas, no quince. Lo que entró arriba de la línea de base; lo que salió (negado, solo para dibujarlo) y lo por pagar abajo. */
 function rowOf(item: Item) {
   // `pending` siempre presente: un tramo sin ninguna capa no tendría payload y recharts no mostraría su tooltip ("Sin movimientos").
-  return { start: item.start, item, income: item.incomeCents, expense: -item.expenseCents, pending: -item.pendingGuideCents };
+  return { start: item.start, item, income: item.incomeCents, expense: -item.expenseCents, pending: -item.pendingCents };
 }
 
 const swatch = "size-3 shrink-0 rounded-[3px]";
@@ -66,7 +66,7 @@ function Column({ title, cents, lines }: { title: string; cents: number; lines: 
 function FlowTooltip({ active, payload, bucket, names }: { active?: boolean; payload?: readonly { payload?: { item: Item } }[]; bucket: FinanceBucket; names: Map<number | null, string | null> }) {
   const item = active ? payload?.[0]?.payload?.item : undefined;
   if (!item) return null;
-  const empty = item.incomeCents === 0 && item.expenseCents === 0 && item.pendingGuideCents === 0;
+  const empty = item.incomeCents === 0 && item.expenseCents === 0 && item.pendingCents === 0;
   return (
     // Apilado bajo Hoy y Mes el desglose sube (la base del tooltip queda en la del gráfico, 128 px bajo su borde de arriba); en fila baja,
     // donde sigue la agenda. Así nunca cae bajo el borde de la pantalla.
@@ -88,9 +88,9 @@ function FlowTooltip({ active, payload, bucket, names }: { active?: boolean; pay
           Resultado <Money cents={item.resultCents} className={cn(item.resultCents < 0 ? "text-danger" : item.resultCents > 0 && "text-ok")} />
         </p>
       )}
-      {item.pendingGuideCents > 0 && (
+      {item.pendingCents > 0 && (
         <div className="border-t border-line pt-1.5 text-muted-foreground">
-          <Line color={PENDING} name="Por pagar a guías" cents={item.pendingGuideCents} />
+          <Line color={PENDING} name="Por pagar a guías y folleteros" cents={item.pendingCents} />
           <p>Se trabajó, todavía no se pagó.</p>
         </div>
       )}
@@ -100,7 +100,7 @@ function FlowTooltip({ active, payload, bucket, names }: { active?: boolean; pay
 
 /**
  * Ingresos y egresos de la tarjeta de Hoy: barras apiladas con signo, en tres capas. Arriba de la línea de base lo que
- * entró; abajo lo que salió y, al final, lo que se trabajó y falta pagar a guías (gris, no es egreso). El desglose por
+ * entró; abajo lo que salió y, al final, lo que se trabajó o se debe en comisiones y falta pagar a guías y folleteros (gris, no es egreso). El desglose por
  * actividad y categoría vive solo en el tooltip. Día y Semana vienen precargadas: cambiar de una a otra no navega.
  * La cifra es el resultado de la ventana.
  */
@@ -110,7 +110,7 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
   const { series, bucket } = s;
 
   const names = new Map(s.byActivity.map((a) => [a.activityId, a.activityName]));
-  const empty = s.incomeCents === 0 && s.expenseCents === 0 && s.pendingGuideCents === 0;
+  const empty = s.incomeCents === 0 && s.expenseCents === 0 && s.pendingCents === 0;
   // Sin trazo blanco (se comía la mitad de cada barra fina); un tramo en cero no se dibuja, uno chico no desaparece.
   const layer = { stackId: "flow", strokeWidth: 0, radius: 2, isAnimationActive: false, minPointSize: (v: number | null | undefined) => (v ? 2 : 0) } as const;
 
@@ -202,7 +202,7 @@ export function FlowCard({ byDay, byWeek, className }: { byDay: FinanceSummary; 
             {[
               { color: INCOME, name: "Entró" },
               { color: EXPENSE, name: "Salió" },
-              ...(s.pendingGuideCents > 0 ? [{ color: PENDING, name: "Por pagar a guías" }] : []),
+              ...(s.pendingCents > 0 ? [{ color: PENDING, name: "Por pagar a guías y folleteros" }] : []),
             ].map((l) => (
               <li key={l.name} className="flex items-center gap-2 text-muted-foreground">
                 <span aria-hidden className={swatch} style={{ background: l.color }} />

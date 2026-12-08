@@ -10,7 +10,7 @@ import * as finance from "@/models/finance.model";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS } from "@/models/finance.schema";
 import { PAYMENT_METHOD_LABELS } from "@/models/payments.schema";
 import * as settings from "@/models/settings.model";
-import type { ExpenseCategory, ExpenseList, IncomeList, PaymentMethod } from "@/models/types";
+import type { ExpenseCategory, ExpenseEntry, ExpenseList, IncomeList, PaymentMethod } from "@/models/types";
 import { requireRole } from "./session.controller";
 
 const PAGE_SIZE = 50;
@@ -120,7 +120,7 @@ export async function incomeCsv(query: BalanceQuery): Promise<{ filename: string
   return {
     filename: `ingresos-${period.from}-a-${period.to}.csv`,
     body: toCsv(
-      ["Fecha", "Actividad", "Titular", "Reserva", "Medio", "Cuenta", "Descuento %", "Cobrado"],
+      ["Fecha", "Actividad", "Titular", "Reserva", "Medio", "Cuenta", "Cubre", "Descuento", "Cobrado"],
       list.items
         .filter((e) => !e.voided)
         .map((e) => [
@@ -130,11 +130,20 @@ export async function incomeCsv(query: BalanceQuery): Promise<{ filename: string
           String(e.bookingId),
           PAYMENT_METHOD_LABELS[e.method],
           e.accountLabel ?? "",
-          String(e.discountPercent),
+          csvMoney(e.coveredCents),
+          csvMoney(e.discountCents),
           csvMoney(e.collectedCents),
         ]),
     ),
   };
+}
+
+const PAYEE_PREFIX = { guide_payment: "Pago a guía", promoter_payment: "Comisión de folletero" } as const;
+
+/** El detalle del egreso: a mano, el texto libre; un pago a guía o folletero, a quién y, si fue por transferencia, a qué cuenta. */
+function expenseDetail(e: ExpenseEntry): string {
+  if (e.source === "expense") return e.detail ?? "";
+  return `${PAYEE_PREFIX[e.source]}: ${e.payeeName ?? ""}${e.payeeAccount ? ` · Transferencia a ${e.payeeAccount}` : ""}`;
 }
 
 export async function expensesCsv(query: BalanceQuery): Promise<{ filename: string; body: string }> {
@@ -150,7 +159,7 @@ export async function expensesCsv(query: BalanceQuery): Promise<{ filename: stri
         .map((e) => [
           csvDate(e.date),
           EXPENSE_CATEGORY_LABELS[e.category],
-          e.source === "guide_payment" ? `Pago a guía: ${e.guideName ?? ""}` : (e.detail ?? ""),
+          expenseDetail(e),
           e.activityName ?? "General",
           csvMoney(e.amountCents),
         ]),

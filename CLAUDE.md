@@ -87,10 +87,12 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 - **Los saldos se derivan** (total − lo cubierto por pagos no anulados), nunca se guardan.
 - Medios de pago: transferencia, efectivo, tarjeta. Efectivo y tarjeta solo se registran.
 - Cada pago guarda la **cuenta destino**, de una lista de alias/CBU configurable.
-- **Descuento por pago**, manual, en porcentaje entero de 1 a 100. Se carga cuánto cubre el
-  pago y el porcentaje; la pantalla muestra en vivo el descuento en pesos y lo que queda a
-  cobrar. El servidor recalcula y guarda lo cubierto, el porcentaje y lo cobrado. El saldo
-  baja por lo cubierto; el ingreso es lo cobrado.
+- **Descuento por pago**, manual, en tres modos: porcentaje entero (1 a 100), monto fijo, o
+  el valor final (el porcentaje se calcula solo). Se carga cuánto cubre el pago y el
+  descuento; la pantalla muestra en vivo el descuento en pesos y lo que queda a cobrar. El
+  servidor recalcula; se guarda **el descuento en pesos** (lo cobrado = cubierto − descuento)
+  y el porcentaje solo se deriva para mostrar. El saldo baja por lo cubierto; el ingreso es
+  lo cobrado.
 - **Seña**: 30% del total, no reembolsable. Se permite pago parcial.
 
 **Reservas de particulares**
@@ -111,7 +113,7 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
   junto en el balance.
 
 **Egresos**
-- Fecha, categoría (sueldos, termas, comida, alquiler, transporte, nafta, servicios, otros),
+- Fecha, categoría (sueldos, comisiones, termas, comida, alquiler, transporte, nafta, servicios, otros),
   monto, detalle libre, y opcionalmente la **actividad o el campamento** al que se cargan.
 - Las devoluciones son egresos que solo nacen desde una reserva.
 
@@ -120,7 +122,9 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 - Dos gráficos: ingresos contra egresos, y rentabilidad.
 
 **Guías y liquidación** (entrega 1)
-- **Gestión de guías**: administración da de alta, edita y desactiva guías (nombre, teléfono).
+- **Gestión de guías**: administración da de alta, edita y desactiva guías (nombre, teléfono,
+  alias o CBU). El alias es obligatorio en el formulario y para pagarle por transferencia; el
+  pago guarda la cuenta a la que se transfirió y el egreso la muestra.
   Un guía desactivado no aparece para cargar conteos pero conserva su historial; nunca se
   borra. No necesitan usuario para ser liquidados.
 - **Conteo diario**: al cierre del día la oficina carga guía, actividad y cantidad de bajadas,
@@ -136,6 +140,18 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 - El esquema deja lugar para **asignar guías a cada salida** más adelante (módulo del jefe de
   guías); hoy no se construye.
 - En la entrega 2, el pago a un guía cuenta como egreso de sueldos.
+
+**Folleteros** (comisionistas, sumado el 2026-12-08)
+- Gente de afuera que trae reservas. Personas fijas sin usuario: nombre, teléfono, alias o CBU.
+  Se desactivan, nunca se borran.
+- **Regla fija por folletero**: monto fijo **por reserva**, o porcentaje entero de la actividad
+  (personas × precio congelado), sin adicionales y antes del descuento.
+- **La comisión es de la reserva**: se marca al cargar un pago ("tiene comisión" y a quién), nace
+  entera con el primer pago que la marca y queda congelada. Nada de lo que pase después (anular
+  pagos, cancelar, no se presentó) la toca. Mientras no esté liquidada se puede poner, cambiar o
+  quitar desde el detalle de la reserva.
+- Se liquida "desde el último pago" en la misma Liquidación que los guías; cuenta como "por
+  pagar" y el pago es un egreso de comisiones. Un pago a un folletero se anula con motivo.
 
 **Formulario público** (última entrega)
 - Es la única superficie anónima: crea una reserva **por verificar** con su comprobante, y
@@ -180,7 +196,7 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 
 | Entrega | Fecha | Qué |
 |---|---|---|
-| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. Feriados en el calendario (sumado el 2026-12-02). |
+| 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. Feriados en el calendario (sumado el 2026-12-02). Después de la demo (2026-12-08): alias de guías, folleteros y descuentos en tres modos. |
 | 2 | fines de diciembre | Cancelar una salida y devoluciones. Egresos. Planillas con CSV y gráficos. Pendientes y notificaciones. Botón de WhatsApp y recomendaciones. |
 | 3 | enero 2027 | Campamentos: colegio, campamento, alumnos, pagos por alumno, quién debe, rentabilidad por campamento. **Requiere un grill propio antes.** |
 | 4 | fines de enero 2027 | Formulario público. Mails. |

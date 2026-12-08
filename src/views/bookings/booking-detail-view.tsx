@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, CircleAlert, CircleCheck, Mail, Phone, Stick
 import { SheetTitle } from "@/components/ui/sheet";
 import { formatDayLong, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import type { Account, BookingDetail } from "@/models/types";
+import type { Account, BookingDetail, Promoter } from "@/models/types";
 import { CollectPayment } from "@/views/payments/collect-payment";
 import { PaymentList } from "@/views/payments/payment-list";
 import { ActivityPill } from "@/views/shared/activity-pill";
@@ -14,6 +14,7 @@ import { Owed } from "@/views/shared/owed";
 import { PageContainer } from "@/views/shared/page-container";
 import { BookingStatusBadge } from "@/views/shared/status-badge";
 import { BookingActions } from "./booking-actions";
+import { BookingCommission } from "./booking-commission";
 import { BookingDrawer, BOOKING_TITLE_ID } from "./booking-drawer";
 
 function Fact({ icon: Icon, children }: { icon: typeof Users; children: React.ReactNode }) {
@@ -30,7 +31,7 @@ function Fact({ icon: Icon, children }: { icon: typeof Users; children: React.Re
  * cobrar), qué reservó, los pagos bajando como una línea de tiempo, y al final el estado. `inDrawer`: el mismo
  * contenido en el panel lateral sobre el día, para cobrar sin salir de la agenda.
  */
-export function BookingDetailView({ booking: b, accounts, inDrawer }: { booking: BookingDetail; accounts: Account[]; inDrawer?: boolean }) {
+export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }: { booking: BookingDetail; accounts: Account[]; promoters: Promoter[]; inDrawer?: boolean }) {
   const cancelled = b.effectiveStatus === "cancelled";
   const depositCovered = b.coveredCents >= b.depositCents;
   const titleClass = "text-[1.75rem] leading-tight font-semibold text-balance";
@@ -117,7 +118,7 @@ export function BookingDetailView({ booking: b, accounts, inDrawer }: { booking:
           </p>
         )}
         {/* Sin cobro en reservas canceladas: el comprobante subido quedaría huérfano. */}
-        {!cancelled && b.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={b.balanceCents} accounts={accounts} />}
+        {!cancelled && b.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={b.balanceCents} accounts={accounts} promoters={promoters} commission={b.commission} />}
       </section>
 
       <ul className="flex flex-col gap-3">
@@ -152,6 +153,8 @@ export function BookingDetailView({ booking: b, accounts, inDrawer }: { booking:
         ) : (
           <PaymentList payments={b.payments} />
         )}
+        {/* Se ve también en reservas canceladas: la comisión sigue en pie y se le paga igual al folletero. */}
+        <BookingCommission bookingId={b.id} commission={b.commission} promoters={promoters} hasPayments={b.payments.some((p) => p.voidedAt === null)} />
         {!cancelled && b.balanceCents === 0 && b.payments.length > 0 && (
           <p className="text-muted-foreground">Está paga completa. Si hubo un error, anulá el pago que corresponda y cobralo de nuevo.</p>
         )}

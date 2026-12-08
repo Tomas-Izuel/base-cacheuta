@@ -1,4 +1,4 @@
-import { Ellipsis, Fuel, HandCoins, House, Bus, Utensils, Waves, Zap, type LucideIcon } from "lucide-react";
+import { Ellipsis, Fuel, HandCoins, Handshake, House, Bus, Utensils, Waves, Zap, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EXPENSE_CATEGORY_LABELS } from "@/models/finance.schema";
 import type { ExpenseCategory } from "@/models/types";
@@ -9,6 +9,7 @@ import type { ExpenseCategory } from "@/models/types";
  */
 export const CATEGORY_STYLE: Record<ExpenseCategory, { icon: LucideIcon; color: string }> = {
   sueldos: { icon: HandCoins, color: "var(--category-sueldos)" },
+  comisiones: { icon: Handshake, color: "var(--category-comisiones)" },
   termas: { icon: Waves, color: "var(--category-termas)" },
   comida: { icon: Utensils, color: "var(--category-comida)" },
   alquiler: { icon: House, color: "var(--category-alquiler)" },

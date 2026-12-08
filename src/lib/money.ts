@@ -27,6 +27,12 @@ export function formatMoney(cents: number): string {
 }
 
 /** "12.500" o "$ 12.500,50" → centavos. Punto de miles, coma decimal. null si no se entiende. */
+/** Un porcentaje entero de 1 a 100 escrito por la oficina, o null si no lo es. */
+export function parseWholePercent(text: string): number | null {
+  const value = /^\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : 0;
+  return value >= 1 && value <= 100 ? value : null;
+}
+
 export function parseMoneyCents(text: string): number | null {
   // Puntos solo como separador de miles bien puesto: "28000.00" o "1.5" no se adivinan, se rechazan.
   const match = /^(\d{1,3}(?:\.\d{3}){0,3}|\d{1,12})(?:,(\d{1,2}))?$/.exec(text.replace(/[$\s]/g, ""));
@@ -37,6 +43,13 @@ export function parseMoneyCents(text: string): number | null {
 /** Descuento de un pago, redondeado al centavo con la mitad hacia arriba. */
 export function discountCents(coveredCents: number, percent: number): number {
   return Math.floor((coveredCents * percent + 50) / 100);
+}
+
+const percentFormat = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+
+/** Porcentaje para mostrar ("10 %", "15,2 %"): texto, no plata. El único camino de cálculo es `discountCents`. */
+export function percentText(partCents: number, wholeCents: number): string {
+  return `${wholeCents > 0 ? percentFormat.format((partCents * 100) / wholeCents) : 0} %`;
 }
 
 /** Seña: 30% del total, redondeada igual que el descuento. */

@@ -30,3 +30,16 @@ export function failure(err: unknown, context: Record<string, unknown>): ActionR
   console.error("[action]", { ...context, name: e?.name, code: e?.code, status: (err as { status?: number })?.status });
   return { ok: false, message: GENERIC_ERROR_MESSAGE };
 }
+
+export const idSchema = z.number().int().positive();
+
+export const notFound = (what: string): ActionResult<never> => ({ ok: false, message: `No encontramos ${what}. Recargá la página.` });
+
+export const fieldError = (field: string, message: string): ActionResult<never> => ({ ok: false, message, fieldErrors: { [field]: [message] } });
+
+/** failure() + el campo donde va el mensaje, si el código es de los que la pantalla muestra bajo un input. */
+export function rpcFailure(err: unknown, context: Record<string, unknown>, fieldOfCode: Record<string, string>): ActionResult<never> {
+  const result = failure(err, context);
+  const field = !result.ok && result.code ? fieldOfCode[result.code] : undefined;
+  return field && !result.ok ? { ...result, fieldErrors: { [field]: [result.message] } } : result;
+}

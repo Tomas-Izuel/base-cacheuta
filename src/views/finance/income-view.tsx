@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDayLong } from "@/lib/dates";
+import { percentText } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { PAYMENT_METHOD_LABELS } from "@/models/payments.schema";
 import type { IncomeEntry, IncomeList, PaymentMethod, Period } from "@/models/types";
@@ -124,7 +125,16 @@ export function IncomeView({ data }: { data: IncomeViewData }) {
                   <TableCell className="whitespace-normal">
                     <Method entry={e} />
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{e.discountPercent > 0 ? `${e.discountPercent}%` : "–"}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {e.discountCents > 0 ? (
+                      <>
+                        <Money cents={e.discountCents} />
+                        <span className="block text-muted-foreground">{percentText(e.discountCents, e.coveredCents)}</span>
+                      </>
+                    ) : (
+                      "–"
+                    )}
+                  </TableCell>
                   <TableCell className="text-right">
                     <Money cents={e.collectedCents} className={cn("font-semibold", e.voided && "font-normal line-through")} />
                   </TableCell>
@@ -145,7 +155,11 @@ export function IncomeView({ data }: { data: IncomeViewData }) {
                   <ActivityPill activityId={e.activityId} name={e.activityName} />
                 </p>
                 <Method entry={e} />
-                {e.discountPercent > 0 && <p>Con {e.discountPercent}% de descuento</p>}
+                {e.discountCents > 0 && (
+                  <p>
+                    Con <Money cents={e.discountCents} /> de descuento
+                  </p>
+                )}
                 {e.voided && <Voided reason={e.voidReason} />}
               </li>
             ))}

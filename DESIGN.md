@@ -43,6 +43,7 @@ colors:
   activity-rose-soft: "#fadde6"
   activity-rose-dot: "#e0527f"
   category-sueldos: "#b39dfa"
+  category-comisiones: "#ff9a62"
   category-termas: "#3fd3c3"
   category-comida: "#ffcb45"
   category-alquiler: "#74a9ff"
@@ -342,9 +343,9 @@ Neutros fríos y planos con tres familias de color que no se tocan: el pastel de
 Seis tonos en ciclo estable por id de actividad (`activityTone` en `src/views/shared/activity-pill.tsx`): **Lila** (activity-lilac), **Menta** (activity-mint), **Celeste** (activity-sky), **Durazno** (activity-peach), **Sol** (activity-sun) y **Rosa** (activity-rose). Cada uno tiene tres valores: `-soft` es el pastel de la tarjeta de salida y del fondo de avatares y líneas del mes; el tono base es la tinta del mismo color (6:1 o más sobre su pastel), para el texto de la pastilla, las iniciales y el borde de la casilla; `-dot` es el punto sólido del filtro y de las pastillas.
 
 ### Quaternary: categorías de gasto (decisión del usuario, 2026-12-02)
-Ocho tonos fijos, uno por categoría, más vivos que los pasteles de actividad para que la dona se lea de lejos: **Sueldos** lila (`category-sueldos`, ícono HandCoins), **Termas** turquesa (Waves), **Comida** amarillo (Utensils), **Alquiler** azul (House), **Transporte** rosa (Bus), **Nafta** lima (Fuel), **Servicios** celeste (Zap), **Otros** gris (Ellipsis). Solo rellenan segmentos de la dona y el punto de la lista de categorías; el ícono va encima en tinta. Nunca texto: el nombre va en tinta al lado. Viven en la vista (`src/views/finance/`), no en el modelo.
+Nueve tonos fijos, uno por categoría, más vivos que los pasteles de actividad para que la dona se lea de lejos: **Sueldos** lila (`category-sueldos`, ícono HandCoins), **Comisiones** naranja (`category-comisiones`, Handshake), **Termas** turquesa (Waves), **Comida** amarillo (Utensils), **Alquiler** azul (House), **Transporte** rosa (Bus), **Nafta** lima (Fuel), **Servicios** celeste (Zap), **Otros** gris (Ellipsis). Solo rellenan segmentos de la dona y el punto de la lista de categorías; el ícono va encima en tinta. Nunca texto: el nombre va en tinta al lado. Viven en la vista (`src/views/finance/`), no en el modelo.
 - **Entró / Salió** (`chart-income` verde, `chart-expense` coral): las barras del gráfico día por día y la barra partida salió/quedó del veredicto. No son `ok` ni `danger`: un gasto no es un error. En texto, la palabra "Ganancia" va en `ok`, "Pérdida" en `danger`, y la cifra siempre en tinta. **Única excepción** (pedido explícito del usuario, 2026-12-02): las etiquetas de la leyenda de "Día por día" (Entró, Salió) llevan el tono de su serie, oscurecido con `color-mix(… 60%, black)` para llegar a AA sobre blanco; el marcador queda en el tono puro.
-- **Por pagar a guías** (`chart-pending`, `#8b9099`, 3,2:1 sobre blanco): las bajadas trabajadas y todavía sin liquidar, en gris. Tramo de la barra del veredicto y última capa bajo la línea de base de las barras de Hoy. No es `category-otros` (que es el gris de la categoría Otros y se confundiría justo al lado) ni `chart-faded` (1,2:1, no se ve como barra). Se muestra, no se suma: no cambia ninguna cifra de resultado.
+- **Por pagar a guías y folleteros** (`chart-pending`, `#8b9099`, 3,2:1 sobre blanco): las bajadas trabajadas y las comisiones nacidas, todavía sin liquidar, en gris. Tramo de la barra del veredicto y última capa bajo la línea de base de las barras de Hoy. No es `category-otros` (que es el gris de la categoría Otros y se confundiría justo al lado) ni `chart-faded` (1,2:1, no se ve como barra). Se muestra, no se suma: no cambia ninguna cifra de resultado.
 - **Apagado** (`chart-faded`): los segmentos no elegidos de la dona cuando hay una elegida.
 
 ### Named Rules

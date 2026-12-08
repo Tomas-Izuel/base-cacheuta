@@ -30,9 +30,11 @@ const PATH = "/balance/egresos";
 function Detail({ entry }: { entry: ExpenseEntry }) {
   return (
     <>
-      {entry.source === "guide_payment" ? (
+      {entry.source !== "expense" ? (
         <>
-          Pago a guía{entry.guideName ? `: ${entry.guideName}` : ""}
+          {entry.source === "guide_payment" ? "Pago a guía" : "Comisión de folletero"}
+          {entry.payeeName ? `: ${entry.payeeName}` : ""}
+          {entry.payeeAccount && <span className="block text-muted-foreground">Transferencia a {entry.payeeAccount}</span>}
           <Link href="/guias/liquidacion" className="block font-semibold underline">
             Ver en Liquidación
           </Link>
@@ -52,7 +54,7 @@ function Detail({ entry }: { entry: ExpenseEntry }) {
 
 const activityName = (entry: ExpenseEntry) => entry.activityName ?? "General";
 
-/** Egresos: gastos cargados y pagos a guías del período. Se carga acá; solo los cargados a mano se anulan acá. */
+/** Egresos: gastos cargados y pagos a guías y folleteros del período. Se carga acá; solo los cargados a mano se anulan acá. */
 export function ExpensesView({ data }: { data: ExpensesViewData }) {
   const { filters, list, pageCount, activities, period } = data;
   const keep = { categoria: filters.category, actividad: filters.activityId };

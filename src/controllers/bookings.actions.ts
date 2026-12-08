@@ -2,10 +2,17 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { insertBooking, updateBookingStatus } from "@/models/bookings.model";
-import { bookingSchema, cancelBookingSchema, type BookingInput, type CancelBookingInput } from "@/models/bookings.schema";
+import { insertBooking, updateBookingCommission, updateBookingStatus } from "@/models/bookings.model";
+import {
+  bookingCommissionSchema,
+  bookingSchema,
+  cancelBookingSchema,
+  type BookingCommissionInput,
+  type BookingInput,
+  type CancelBookingInput,
+} from "@/models/bookings.schema";
 import type { ActionResult } from "@/models/types";
-import { failure, invalidInput } from "./action-result";
+import { failure, idSchema, invalidInput, notFound, rpcFailure } from "./action-result";
 import { requireRole } from "./session.controller";
 
 const statusSchema = z.enum(["confirmed", "done", "no_show", "cancelled"]);
@@ -51,6 +58,30 @@ export async function setBookingStatus(
     await updateBookingStatus(parsedId.data, parsedStatus.data, reason, force === true);
   } catch (err) {
     return failure(err, { action: "setBookingStatus", actorId: me.id, id: parsedId.data, status: parsedStatus.data });
+  }
+  refresh();
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Pone o cambia (`input`) o quita (`null`) la comisión de una reserva, mientras no esté liquidada. Con
+ * `commission_settled` o `commission_needs_payment` vuelve el mensaje del formulario; `promoter_inactive`, bajo `promoterId`.
+ */
+export async function setBookingCommission(bookingId: number, input: BookingCommissionInput | null): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  if (!idSchema.safeParse(bookingId).success) return notFound("esa reserva");
+
+  let promoterId: number | null = null;
+  if (input !== null) {
+    const parsed = bookingCommissionSchema.safeParse(input);
+    if (!parsed.success) return invalidInput(parsed.error);
+    promoterId = parsed.data.promoterId;
+  }
+
+  try {
+    await updateBookingCommission(bookingId, promoterId);
+  } catch (err) {
+    return rpcFailure(err, { action: "setBookingCommission", actorId: me.id, bookingId, promoterId }, { promoter_inactive: "promoterId" });
   }
   refresh();
   return { ok: true, data: undefined };

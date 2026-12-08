@@ -26,6 +26,22 @@ export const phone = z
   .transform((v) => v.replace(/[\s\-()]/g, ""))
   .pipe(z.string().regex(/^\+?[0-9]{8,15}$/, "Ingresá un teléfono con código de área, solo números."));
 
+/** Alias (6 a 20 de a-z 0-9 . -) o CBU/CVU (22 dígitos): mismo formato que el CHECK de la base. */
+export const payoutAccount = z
+  .string()
+  .toLowerCase()
+  .transform((v) => v.replace(/\s/g, ""))
+  .pipe(
+    z
+      .string()
+      // abort: vacío da un solo mensaje, no también el del formato.
+      .min(1, { error: "Ingresá el alias o el CBU para poder transferirle.", abort: true })
+      .regex(
+        /^([a-z0-9.-]{6,20}|[0-9]{22})$/,
+        "Revisá el dato: el alias tiene de 6 a 20 letras, números, puntos o guiones; el CBU o CVU, 22 números.",
+      ),
+  );
+
 export const email = z
   .string()
   .trim()

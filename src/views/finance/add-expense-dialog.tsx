@@ -45,7 +45,13 @@ function ExpenseForm({ activities, today, close }: { activities: { id: number; n
           <FormField
             label="Categoría"
             error={fieldState.error?.message}
-            hint={field.value === "sueldos" ? "Los pagos a guías ya se cuentan solos desde Liquidación: acá cargá otros sueldos." : undefined}
+            hint={
+              field.value === "sueldos"
+                ? "Los pagos a guías ya se cuentan solos desde Liquidación: acá cargá otros sueldos."
+                : field.value === "comisiones"
+                  ? "Los pagos a folleteros ya se cuentan solos desde Liquidación: acá cargá otras comisiones."
+                  : undefined
+            }
           >
             {(control) => (
               <Select items={categoryItems} value={field.value ?? null} onValueChange={field.onChange}>

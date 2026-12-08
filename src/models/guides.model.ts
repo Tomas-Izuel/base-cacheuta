@@ -5,7 +5,7 @@ import "server-only";
 import type { z } from "zod";
 import type { Tables } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
-import type { guideDayCountsSchema, guideSchema, payGuideSchema } from "./guides.schema";
+import type { guideDayCountsSchema, guideSchema, payoutSchema } from "./guides.schema";
 import type { Guide, GuideDayLine, GuidePaymentMethod, GuidePaymentRow, GuideSettlement, GuideSettlementTotals } from "./types";
 
 // Hoy hay un puñado de guías y de usuarios; el tope evita que PostgREST trunque en silencio.
@@ -14,10 +14,11 @@ const LIST_LIMIT = 200;
 const PAYMENTS_LIMIT = 50;
 
 
-const toGuide = (r: Pick<Tables<"guides">, "id" | "full_name" | "phone" | "user_id" | "active">): Guide => ({
+const toGuide = (r: Pick<Tables<"guides">, "id" | "full_name" | "phone" | "payout_account" | "user_id" | "active">): Guide => ({
   id: r.id,
   fullName: r.full_name,
   phone: r.phone,
+  payoutAccount: r.payout_account,
   userId: r.user_id,
   active: r.active,
 });
@@ -27,7 +28,7 @@ export async function listGuides(): Promise<(Guide & { userName: string | null }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("guides")
-    .select("id, full_name, phone, user_id, active, app_users!guides_user_id_fkey(full_name)")
+    .select("id, full_name, phone, payout_account, user_id, active, app_users!guides_user_id_fkey(full_name)")
     .order("active", { ascending: false })
     .order("full_name")
     .order("id")
@@ -54,7 +55,7 @@ export async function listGuideRoleUsers(): Promise<{ id: string; fullName: stri
 /** Crea (sin id) o actualiza. Devuelve el id, o null si el id a actualizar no existe. */
 export async function saveGuideRow(v: z.output<typeof guideSchema>, id?: number): Promise<number | null> {
   const supabase = await createClient();
-  const values = { full_name: v.fullName, phone: v.phone, user_id: v.userId };
+  const values = { full_name: v.fullName, phone: v.phone, payout_account: v.payoutAccount, user_id: v.userId };
   const { data, error } =
     id === undefined
       ? await supabase.from("guides").insert(values).select("id").single()
@@ -78,7 +79,7 @@ export async function listPaymentsByGuides(guideIds: number[]): Promise<GuidePay
   const { data, error } = await supabase
     .from("guide_payments")
     .select(
-      "id, guide_id, period_to, paid_on, method, amount_cents, notes, created_at, voided_at, void_reason, creator:app_users!guide_payments_created_by_fkey(full_name), voider:app_users!guide_payments_voided_by_fkey(full_name)",
+      "id, guide_id, period_to, paid_on, method, amount_cents, payout_account, notes, created_at, voided_at, void_reason, creator:app_users!guide_payments_created_by_fkey(full_name), voider:app_users!guide_payments_voided_by_fkey(full_name)",
     )
     .in("guide_id", guideIds)
     .order("paid_on", { ascending: false })
@@ -92,6 +93,7 @@ export async function listPaymentsByGuides(guideIds: number[]): Promise<GuidePay
     paidOn: r.paid_on,
     method: r.method as GuidePaymentMethod,
     amountCents: r.amount_cents,
+    payoutAccount: r.payout_account,
     notes: r.notes,
     createdAt: r.created_at,
     voidedAt: r.voided_at,
@@ -126,10 +128,10 @@ export async function setDayCounts(v: z.output<typeof guideDayCountsSchema>): Pr
   if (error) throw error;
 }
 
-export async function payGuide(v: z.output<typeof payGuideSchema>): Promise<number> {
+export async function payGuide(v: z.output<typeof payoutSchema>): Promise<number> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("pay_guide", {
-    p_guide_id: v.guideId,
+    p_guide_id: v.payeeId,
     p_period_to: v.periodTo,
     p_paid_on: v.paidOn,
     p_method: v.method,

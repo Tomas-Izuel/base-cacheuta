@@ -39,8 +39,12 @@ export const bookingSchema = z
     });
   });
 
+/** Con `null` en la action se quita la comisión: este esquema es solo para poner o cambiar. */
+export const bookingCommissionSchema = z.object({ promoterId: selectedId("Elegí el folletero de la lista.") });
+
 /** El motivo de cancelar es opcional (T12). */
 export const cancelBookingSchema = z.object({ reason: optionalText(300) });
 
 export type BookingInput = z.input<typeof bookingSchema>;
+export type BookingCommissionInput = z.input<typeof bookingCommissionSchema>;
 export type CancelBookingInput = z.input<typeof cancelBookingSchema>;

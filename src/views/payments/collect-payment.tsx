@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { formatMoney } from "@/lib/money";
-import type { Account } from "@/models/types";
+import type { Account, BookingDetail, Promoter } from "@/models/types";
 import { PaymentForm } from "./payment-form";
 
 const WIDE = "(min-width: 640px)";
@@ -15,7 +15,19 @@ const subscribe = (cb: () => void) => {
 };
 
 /** El botón "Cobrar $ X" y su panel: a un costado en escritorio, desde abajo en celular. */
-export function CollectPayment({ bookingId, balanceCents, accounts }: { bookingId: number; balanceCents: number; accounts: Account[] }) {
+export function CollectPayment({
+  bookingId,
+  balanceCents,
+  accounts,
+  promoters,
+  commission,
+}: {
+  bookingId: number;
+  balanceCents: number;
+  accounts: Account[];
+  promoters: Promoter[];
+  commission: BookingDetail["commission"];
+}) {
   const [open, setOpen] = useState(false);
   const wide = useSyncExternalStore(
     subscribe,
@@ -36,7 +48,7 @@ export function CollectPayment({ bookingId, balanceCents, accounts }: { bookingI
           <SheetTitle className="text-2xl leading-tight font-semibold">Cobrar</SheetTitle>
           <SheetDescription>Cargá el pago que recibiste. Podés cobrar todo o una parte.</SheetDescription>
         </SheetHeader>
-        <PaymentForm bookingId={bookingId} balanceCents={balanceCents} accounts={accounts} onDone={() => setOpen(false)} />
+        <PaymentForm bookingId={bookingId} balanceCents={balanceCents} accounts={accounts} promoters={promoters} commission={commission} onDone={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );

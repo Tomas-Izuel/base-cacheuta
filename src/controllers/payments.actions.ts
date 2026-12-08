@@ -1,23 +1,25 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { z } from "zod";
 import { formatMoney } from "@/lib/money";
 import * as payments from "@/models/payments.model";
 import { paymentSchema, voidPaymentSchema, type VoidPaymentInput } from "@/models/payments.schema";
 import type { ActionResult } from "@/models/types";
 import { receiptStorage } from "@/services/storage/receipts";
-import { failure, invalidInput } from "./action-result";
+import { failure, idSchema, invalidInput, notFound, rpcFailure } from "./action-result";
 import { requireRole } from "./session.controller";
 
-const idSchema = z.number().int().positive();
-const notFound = (what: string): ActionResult<never> => ({ ok: false, message: `No encontramos ${what}. Recargá la página.` });
-
 // Errores del RPC que la vista muestra debajo de su input.
-const FIELD_BY_CODE: Record<string, string> = { account_required: "accountId", future_payment_date: "paidOn" };
+const FIELD_BY_CODE: Record<string, string> = {
+  account_required: "accountId",
+  future_payment_date: "paidOn",
+  invalid_discount: "discountValue",
+  promoter_inactive: "promoterId",
+  commission_already_set: "promoterId",
+};
 
 function paymentFailure(err: unknown, context: Record<string, unknown>): ActionResult<never> {
-  const result = failure(err, context);
+  const result = rpcFailure(err, context, FIELD_BY_CODE);
   if (result.ok || !result.code) return result;
 
   if (result.code === "exceeds_balance") {
@@ -27,8 +29,7 @@ function paymentFailure(err: unknown, context: Record<string, unknown>): ActionR
       return { ...result, message, fieldErrors: { covered: [message] } };
     }
   }
-  const field = FIELD_BY_CODE[result.code];
-  return field ? { ...result, fieldErrors: { [field]: [result.message] } } : result;
+  return result;
 }
 
 const text = (formData: FormData, key: string) => {
@@ -47,7 +48,10 @@ export async function registerPayment(bookingId: number, formData: FormData): Pr
     accountId: text(formData, "accountId"),
     covered: text(formData, "covered"),
     hasDiscount: ["true", "on"].includes(text(formData, "hasDiscount")),
-    discountPercent: text(formData, "discountPercent"),
+    discountMode: text(formData, "discountMode"),
+    discountValue: text(formData, "discountValue"),
+    hasCommission: ["true", "on"].includes(text(formData, "hasCommission")),
+    promoterId: text(formData, "promoterId"),
     // Un input de archivo vacío llega como un File de 0 bytes.
     receipt: file instanceof File && file.size > 0 ? file : null,
     notes: text(formData, "notes"),

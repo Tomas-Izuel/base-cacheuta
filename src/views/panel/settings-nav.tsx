@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/ajustes/feriados", label: "Feriados" },
   { href: "/ajustes/cuentas", label: "Cuentas" },
   { href: "/ajustes/guias", label: "Guías" },
+  { href: "/ajustes/folleteros", label: "Folleteros" },
   { href: "/ajustes/usuarios", label: "Usuarios" },
 ] as const;
 

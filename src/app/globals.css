@@ -55,6 +55,7 @@
   --color-info-soft: var(--info-soft);
   /* Balance: categorías de gasto (solo Balance) y los colores de entró / salió */
   --color-category-sueldos: var(--category-sueldos);
+  --color-category-comisiones: var(--category-comisiones);
   --color-category-termas: var(--category-termas);
   --color-category-comida: var(--category-comida);
   --color-category-alquiler: var(--category-alquiler);
@@ -113,8 +114,9 @@
   --info: #1d5a8c;
   --info-soft: #e0eefa;
 
-  /* Balance: una familia propia para las ocho categorías de gasto, más viva que los pasteles de actividad. */
+  /* Balance: una familia propia para las nueve categorías de gasto, más viva que los pasteles de actividad. */
   --category-sueldos: #b39dfa;
+  --category-comisiones: #ff9a62;
   --category-termas: #3fd3c3;
   --category-comida: #ffcb45;
   --category-alquiler: #74a9ff;

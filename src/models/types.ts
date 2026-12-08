@@ -82,7 +82,8 @@ export type Payment = {
   accountId: number | null;
   accountLabel: string | null;
   coveredCents: number;
-  discountPercent: number;
+  /** Descuento en pesos; el porcentaje se muestra con `percentText(discountCents, coveredCents)`. */
+  discountCents: number;
   collectedCents: number;
   hasReceipt: boolean;
   notes: string | null;
@@ -99,6 +100,8 @@ export type BookingDetail = BookingSummary & {
   payments: Payment[];
   cancelledAt: string | null;
   cancelReason: string | null;
+  /** La comisión de folletero de la reserva, congelada al nacer; null si no tiene. `settled`: ya se le pagó. */
+  commission: { promoterId: number; promoterName: string; cents: number; on: string; settled: boolean } | null;
 };
 
 /** Una reserva dentro de la vista del día. */
@@ -152,7 +155,23 @@ export type Guide = {
   id: number;
   fullName: string;
   phone: string;
+  /** Alias o CBU/CVU para transferirle; null en los guías viejos (el formulario lo exige al guardar). */
+  payoutAccount: string | null;
   userId: string | null;
+  active: boolean;
+};
+
+export type CommissionMode = "fixed" | "percent";
+
+/** Persona fija que cobra una comisión por cada reserva que trae. Sin usuario del sistema. */
+export type Promoter = {
+  id: number;
+  fullName: string;
+  phone: string;
+  payoutAccount: string;
+  commissionMode: CommissionMode;
+  /** `fixed`: centavos por reserva. `percent`: entero de 1 a 100 sobre el subtotal de la actividad. */
+  commissionValue: number;
   active: boolean;
 };
 
@@ -194,6 +213,8 @@ export type GuidePayment = {
   paidOn: string;
   method: GuidePaymentMethod;
   amountCents: number;
+  /** Cuenta a la que se transfirió ese día (copia); null en efectivo y en los pagos viejos. */
+  payoutAccount: string | null;
   notes: string | null;
   createdAt: string;
   voidedAt: string | null;
@@ -201,6 +222,9 @@ export type GuidePayment = {
 };
 
 export type GuidePaymentRow = GuidePayment & { createdByName: string | null; voidedByName: string | null };
+
+/** Pago a un folletero: como el de un guía, con `promoterId`. */
+export type PromoterPaymentRow = Omit<GuidePaymentRow, "guideId"> & { promoterId: number };
 
 /** Totales de toda la liquidación hasta la fecha (`guide_settlement_totals`). */
 export type GuideSettlementTotals = { pendingCents: number; runs: number; guidesOwed: number };
@@ -210,10 +234,38 @@ export type GuideSettlement = {
   guideId: number;
   guideName: string;
   active: boolean;
+  /** Alias o CBU del guía hoy; null = falta cargarlo (sin él no se puede pagar por transferencia). */
+  payoutAccount: string | null;
   pendingCents: number;
   runsByActivity: { activityId: number; activityName: string; runs: number; subtotalCents: number }[];
   /** Lo pendiente, día por día (hoja del cuaderno). */
   days: GuideSettlementDay[];
+  lastPaidOn: string | null;
+};
+
+/** Totales de la liquidación de folleteros hasta la fecha (`promoter_settlement_totals`). */
+export type PromoterSettlementTotals = { pendingCents: number; bookings: number; promotersOwed: number };
+
+/** Lo pendiente de un folletero hasta la fecha elegida (`promoter_settlement`). Sin nombre del titular. */
+export type PromoterSettlement = {
+  promoterId: number;
+  promoterName: string;
+  active: boolean;
+  payoutAccount: string;
+  commissionMode: CommissionMode;
+  commissionValue: number;
+  pendingCents: number;
+  /** Cantidad de reservas pendientes (puede ser más que `lines`, que llega hasta 200). */
+  bookings: number;
+  /** Más viejas primero. `date` es el día de la salida; `commissionOn`, el del pago que la marcó. */
+  lines: {
+    bookingId: number;
+    commissionOn: string;
+    activityId: number;
+    activityName: string;
+    date: string;
+    commissionCents: number;
+  }[];
   lastPaidOn: string | null;
 };
 
@@ -229,7 +281,7 @@ export type ActionResult<T = void> =
 // fechas "YYYY-MM-DD" argentinas. Las formas son las del jsonb que devuelven las RPC.
 // ---------------------------------------------------------------------------------------------
 
-export type ExpenseCategory = "sueldos" | "termas" | "comida" | "alquiler" | "transporte" | "nafta" | "servicios" | "otros";
+export type ExpenseCategory = "sueldos" | "comisiones" | "termas" | "comida" | "alquiler" | "transporte" | "nafta" | "servicios" | "otros";
 
 /** Rango de fechas (inclusive) que se lee: `desde` / `hasta` de la dirección, ya normalizado. */
 export type Period = { from: string; to: string };
@@ -246,8 +298,11 @@ export type FinanceSummary = {
   resultCents: number;
   /** Porcentaje entero; null si el período no tuvo ingresos. */
   marginPercent: number | null;
-  /** Bajadas de guías del período todavía sin pagar: no cuentan como egreso hasta liquidarse. */
+  /** Lo que se les debe a guías (bajadas) y folleteros (comisiones nacidas en el período) sin pagar: no cuenta como egreso hasta liquidarse. */
   pendingGuideCents: number;
+  pendingPromoterCents: number;
+  /** Guías + folleteros, sumado por la base. */
+  pendingCents: number;
   byActivity: {
     activityId: number | null;
     activityName: string | null;
@@ -267,11 +322,11 @@ export type FinanceSummary = {
     /** Capas del tramo: solo las que tuvieron movimiento (cents > 0), [] si no hubo. Todo cobro tiene actividad. */
     incomeBy: { activityId: number; cents: number }[];
     expenseBy: { category: ExpenseCategory; cents: number }[];
-    /** Bajadas trabajadas en el tramo y todavía sin pagar; no entran en egresos ni en el resultado. */
-    pendingGuideCents: number;
+    /** Bajadas y comisiones del tramo todavía sin pagar; no entran en egresos ni en el resultado. */
+    pendingCents: number;
   }[];
-  /** Parte de lo que entró que se llevarían las bajadas sin pagar, con tope en lo que quedó (nunca más que el margen). null sin ingresos. */
-  pendingGuidePercent: number | null;
+  /** Parte de lo que entró que se llevaría lo sin pagar (`pendingCents`), con tope en lo que quedó (nunca más que el margen). null sin ingresos. */
+  pendingPercent: number | null;
   /** Cómo entró lo cobrado: un renglón por medio con cobros, de mayor a menor. Σ `cents` = `incomeCents`; `[]` sin cobros. */
   incomeByMethod: {
     method: PaymentMethod;
@@ -297,7 +352,9 @@ export type IncomeEntry = {
   holderName: string;
   method: PaymentMethod;
   accountLabel: string | null;
-  discountPercent: number;
+  /** Lo que cubre el pago, antes del descuento. */
+  coveredCents: number;
+  discountCents: number;
   collectedCents: number;
   voided: boolean;
   voidReason: string | null;
@@ -307,16 +364,20 @@ export type IncomeEntry = {
 export type IncomeList = { rows: number; collectedCents: number; items: IncomeEntry[] };
 
 /**
- * Un egreso cargado a mano (`source` "expense") o una línea de un pago a guía ("guide_payment":
- * una por actividad; el anulado es una sola, sin actividad). Los de guía no se anulan desde Egresos.
+ * Un egreso cargado a mano (`source` "expense") o una línea de un pago a un guía ("guide_payment") o a un
+ * folletero ("promoter_payment"): una por actividad; el anulado es una sola, sin actividad. Los pagos a
+ * guías y folleteros no se anulan desde Egresos.
  */
 export type ExpenseEntry = {
-  source: "expense" | "guide_payment";
+  source: "expense" | "guide_payment" | "promoter_payment";
   sourceId: number;
   date: string;
   category: ExpenseCategory;
   detail: string | null;
-  guideName: string | null;
+  /** A quién se le pagó (guía o folletero); null en los egresos a mano. */
+  payeeName: string | null;
+  /** Cuenta a la que se transfirió; null en efectivo y en los egresos a mano. */
+  payeeAccount: string | null;
   activityId: number | null;
   activityName: string | null;
   amountCents: number;

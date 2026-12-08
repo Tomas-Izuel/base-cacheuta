@@ -40,17 +40,17 @@ const resultTone = (cents: number) => (cents < 0 ? "text-danger" : "text-ok");
 
 /**
  * La barra partida del veredicto y su leyenda (Balance y la tarjeta Mes de Hoy). Los pesos son porcentajes enteros que
- * da la base, así no se restan centavos acá: coral salió, gris lo que falta pagar a guías (todavía no es egreso) y
+ * da la base, así no se restan centavos acá: coral salió, gris lo que falta pagar a guías y folleteros (todavía no es egreso) y
  * verde lo que quedaría. En pérdida no hay "partes de lo que entró": coral y gris se pesan por sus centavos.
  * Sin ingresos no hay margen ni barra: solo se gastó. `showKept={false}` omite el "Quedó X%" cuando ya está escrito al lado.
  */
 export function VerdictBar({ summary, className, showKept = true }: { summary: FinanceSummary; className?: string; showKept?: boolean }) {
-  const { incomeCents, expenseCents, resultCents, marginPercent, pendingGuideCents, pendingGuidePercent } = summary;
+  const { incomeCents, expenseCents, resultCents, marginPercent, pendingCents, pendingPercent } = summary;
   if (incomeCents === 0) return null;
   const loss = resultCents < 0;
   const kept = marginPercent ?? 0;
-  const pending = pendingGuidePercent ?? 0;
-  const hasPending = loss ? pendingGuideCents > 0 : pending > 0;
+  const pending = pendingPercent ?? 0;
+  const hasPending = loss ? pendingCents > 0 : pending > 0;
   const quedaria = kept - pending;
   const dot = "size-3 rounded-full";
 
@@ -58,7 +58,7 @@ export function VerdictBar({ summary, className, showKept = true }: { summary: F
     <div className={cn("flex flex-col gap-2", className)}>
       <div aria-hidden className="flex h-3.5 gap-[3px]">
         <span className="rounded-full bg-chart-expense" style={{ flex: loss ? expenseCents : 100 - kept }} />
-        {hasPending && <span className="rounded-full bg-chart-pending" style={{ flex: loss ? pendingGuideCents : pending }} />}
+        {hasPending && <span className="rounded-full bg-chart-pending" style={{ flex: loss ? pendingCents : pending }} />}
         {!loss && quedaria > 0 && <span className="rounded-full bg-chart-income" style={{ flex: quedaria }} />}
       </div>
       <p className="flex flex-wrap gap-x-5 text-muted-foreground">
@@ -69,7 +69,7 @@ export function VerdictBar({ summary, className, showKept = true }: { summary: F
         {hasPending && (
           <span className="inline-flex items-center gap-2">
             <span aria-hidden className={cn(dot, "bg-chart-pending")} />
-            Por pagar a guías {loss ? <Money cents={pendingGuideCents} /> : `${pending}%`}
+            Por pagar a guías y folleteros {loss ? <Money cents={pendingCents} /> : `${pending}%`}
           </span>
         )}
         {!loss && (showKept || hasPending) && (
@@ -349,12 +349,26 @@ export function ResultsView({ summary, activityId, activities }: { summary: Fina
         <Verdict summary={summary} activity={activity} />
       )}
 
-      {summary.pendingGuideCents > 0 && (
+      {summary.pendingCents > 0 && (
         <FormAlert
           tone="warn"
           message={
             <p className="text-ink">
-              Hay <Money cents={summary.pendingGuideCents} className="font-semibold" /> de bajadas {filtered ? `de ${activity?.name ?? "esa actividad"}` : "de guías"} sin pagar en este período. Todavía no cuentan como egreso.{" "}
+              Sin pagar en este período:
+              {summary.pendingGuideCents > 0 && (
+                <>
+                  {" "}
+                  <Money cents={summary.pendingGuideCents} className="font-semibold" /> de bajadas {filtered ? `de ${activity?.name ?? "esa actividad"}` : "de guías"}
+                </>
+              )}
+              {summary.pendingGuideCents > 0 && summary.pendingPromoterCents > 0 && " y"}
+              {summary.pendingPromoterCents > 0 && (
+                <>
+                  {" "}
+                  <Money cents={summary.pendingPromoterCents} className="font-semibold" /> de comisiones de folleteros
+                </>
+              )}
+              . Todavía no cuentan como egreso.{" "}
               <Link href={`/guias/liquidacion?hasta=${summary.to}`} className="font-semibold text-warn underline">
                 Ir a Liquidación
               </Link>

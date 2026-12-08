@@ -5,15 +5,16 @@ import { ChevronDown, Paperclip, Plus } from "lucide-react";
 import { Controller, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { registerPayment } from "@/controllers/payments.actions";
 import { todayInArgentina } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { discountCents, formatMoney, moneyInputText, parseMoneyCents } from "@/lib/money";
-import { paymentSchema, PAYMENT_METHOD_LABELS, RECEIPT_TYPES } from "@/models/payments.schema";
-import type { Account, PaymentMethod } from "@/models/types";
+import { formatMoney, moneyInputText, parseMoneyCents, percentText } from "@/lib/money";
+import { DISCOUNT_MODES, paymentSchema, PAYMENT_METHOD_LABELS, RECEIPT_TYPES, resolveDiscount } from "@/models/payments.schema";
+import type { Account, BookingDetail, PaymentMethod, Promoter } from "@/models/types";
 import { FormAlert } from "@/views/shared/form-alert";
 import { DateField } from "@/views/shared/date-field";
 import { FormField, TextField } from "@/views/shared/form-field";
@@ -21,9 +22,19 @@ import { MoneyField } from "@/views/shared/money-field";
 import { Money } from "@/views/shared/money";
 import { SubmitButton } from "@/views/shared/submit-button";
 import { useActionForm } from "@/views/shared/use-action-form";
+import { PromoterSelect } from "@/views/promoters/promoter-select";
 import { METHOD_ICONS } from "./method-icons";
 
 const NO_ACCOUNT = "0";
+
+type DiscountMode = (typeof DISCOUNT_MODES)[number];
+
+// Un solo campo que cambia de rótulo según cómo se carga el descuento.
+const DISCOUNT_MODE_COPY: Record<DiscountMode, { button: string; label: string }> = {
+  percent: { button: "Porcentaje", label: "Descuento, en %" },
+  amount: { button: "Monto fijo", label: "Descuento, en pesos" },
+  final: { button: "Valor final", label: "¿Cuánto paga al final?" },
+};
 
 /**
  * Cuerpo del panel "Cobrar": el monto grande ya precargado con el saldo, tres medios de pago a la vista y
@@ -34,11 +45,17 @@ export function PaymentForm({
   bookingId,
   balanceCents,
   accounts,
+  promoters,
+  commission,
   onDone,
 }: {
   bookingId: number;
   balanceCents: number;
   accounts: Account[];
+  /** Los folleteros activos que se pueden elegir. */
+  promoters: Promoter[];
+  /** La comisión que la reserva ya tiene: se ve, no se vuelve a marcar. */
+  commission: BookingDetail["commission"];
   onDone: () => void;
 }) {
   const { form, onSubmit, pending, formError } = useActionForm({
@@ -49,7 +66,10 @@ export function PaymentForm({
       accountId: "",
       covered: moneyInputText(balanceCents),
       hasDiscount: false,
-      discountPercent: "",
+      discountMode: "percent",
+      discountValue: "",
+      hasCommission: false,
+      promoterId: "",
       receipt: null,
       notes: "",
     },
@@ -66,7 +86,10 @@ export function PaymentForm({
       data.set("accountId", v.method !== "cash" && Number(v.accountId) ? String(v.accountId) : "");
       data.set("covered", v.covered);
       data.set("hasDiscount", String(v.hasDiscount));
-      data.set("discountPercent", String(v.discountPercent ?? ""));
+      data.set("discountMode", v.discountMode);
+      data.set("discountValue", String(v.discountValue ?? ""));
+      data.set("hasCommission", String(v.hasCommission));
+      data.set("promoterId", String(v.promoterId ?? ""));
       if (v.receipt) data.set("receipt", v.receipt);
       data.set("notes", v.notes);
       return registerPayment(bookingId, data);
@@ -76,7 +99,7 @@ export function PaymentForm({
       onDone();
     },
   });
-  const { control, register, setValue, trigger, formState } = form;
+  const { control, register, setValue, clearErrors, trigger, formState } = form;
   const { errors } = formState;
   const [moreOpen, setMoreOpen] = useState(false);
   // Un error en un campo plegado lo abre: nadie tiene que adivinar por qué no guarda.
@@ -85,12 +108,14 @@ export function PaymentForm({
   const method = useWatch({ control, name: "method" }) as PaymentMethod | undefined;
   const hasDiscount = useWatch({ control, name: "hasDiscount" });
   const covered = parseMoneyCents(String(useWatch({ control, name: "covered" }) ?? ""));
-  const percent = Number(useWatch({ control, name: "discountPercent" }));
+  const discountMode = useWatch({ control, name: "discountMode" }) as DiscountMode;
+  const discountValue = String(useWatch({ control, name: "discountValue" }) ?? "");
+  const hasCommission = useWatch({ control, name: "hasCommission" });
 
-  // Única aritmética en el cliente, con las funciones de money.ts: el servidor recalcula todo.
-  const validPercent = hasDiscount && Number.isInteger(percent) && percent >= 1 && percent <= 100;
-  const discount = covered && validPercent ? discountCents(covered, percent) : 0;
-  const toCollect = covered ? covered - discount : null;
+  // La cuenta del descuento es la del esquema (la misma que usa el servidor): acá solo se muestra.
+  const resolved = hasDiscount && covered && discountValue.trim() ? resolveDiscount(discountMode, discountValue, covered) : null;
+  const discount = resolved && "cents" in resolved ? resolved.cents : null;
+  const toCollect = covered ? covered - (discount ?? 0) : null;
 
   const accountOptions = [
     ...(method === "card" ? [{ value: NO_ACCOUNT, label: "Sin cuenta" }] : []),
@@ -219,50 +244,107 @@ export function PaymentForm({
 
         {hasDiscount ? (
           <div className="flex flex-col gap-3 rounded-2xl bg-chrome p-4">
-            <div className="flex items-end gap-3">
-              <div className="w-44 shrink-0">
-                <TextField
-                  label="Descuento, en %"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={100}
-                  autoComplete="off"
-                  autoFocus
-                  hint="Entero, de 1 a 100."
-                  error={errors.discountPercent?.message}
-                  {...register("discountPercent")}
-                />
+            <div role="group" aria-labelledby="discount-legend" className="flex flex-col gap-2">
+              <p id="discount-legend" className="font-medium">
+                ¿Cómo cargás el descuento?
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {DISCOUNT_MODES.map((m) => (
+                  <Button
+                    key={m}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={discountMode === m}
+                    className={cn(
+                      "h-auto min-h-12 px-2 py-2 whitespace-normal",
+                      discountMode === m && "border-ink bg-ink text-white hover:bg-ink hover:text-white",
+                    )}
+                    onClick={() => {
+                      // Cada modo tiene su unidad: lo escrito para uno no sirve para el otro.
+                      setValue("discountMode", m);
+                      setValue("discountValue", "");
+                      clearErrors("discountValue");
+                    }}
+                  >
+                    {DISCOUNT_MODE_COPY[m].button}
+                  </Button>
+                ))}
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                className="mb-6"
-                onClick={() => {
-                  setValue("hasDiscount", false);
-                  setValue("discountPercent", "");
-                }}
-              >
-                Quitar descuento
-              </Button>
             </div>
+            {discountMode === "percent" ? (
+              <TextField
+                key="percent"
+                label={DISCOUNT_MODE_COPY.percent.label}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100}
+                autoComplete="off"
+                hint="Entero, de 1 a 100."
+                error={errors.discountValue?.message}
+                {...register("discountValue")}
+              />
+            ) : (
+              <MoneyField key={discountMode} label={DISCOUNT_MODE_COPY[discountMode].label} error={errors.discountValue?.message} {...register("discountValue")} />
+            )}
             <p aria-live="polite" className="text-lg">
-              {covered && validPercent ? (
+              {covered && discount !== null ? (
                 <>
-                  Descuento <Money cents={discount} className="font-semibold" />
+                  Descuento <Money cents={discount} className="font-semibold" /> ({percentText(discount, covered)})
                   <span aria-hidden> · </span>
                   A cobrar <Money cents={covered - discount} className="font-semibold" />
                 </>
               ) : (
-                <span className="text-muted-foreground">Escribí el porcentaje y te mostramos cuánto hay que cobrar.</span>
+                <span className="text-muted-foreground">Escribí el valor y te mostramos el descuento y cuánto hay que cobrar.</span>
               )}
             </p>
+            <Button
+              type="button"
+              variant="ghost"
+              className="-ml-3 w-fit"
+              onClick={() => {
+                setValue("hasDiscount", false);
+                setValue("discountMode", "percent");
+                setValue("discountValue", "");
+                clearErrors("discountValue");
+              }}
+            >
+              Quitar descuento
+            </Button>
           </div>
         ) : (
           <Button type="button" variant="ghost" className="-ml-3 w-fit" onClick={() => setValue("hasDiscount", true)}>
             <Plus aria-hidden />
             Agregar descuento
           </Button>
+        )}
+
+        {commission ? (
+          <p>
+            <span className="font-medium">Comisión:</span> {commission.promoterName} · <Money cents={commission.cents} className="font-semibold" />
+          </p>
+        ) : (
+          promoters.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <Controller
+                control={control}
+                name="hasCommission"
+                render={({ field }) => (
+                  <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-input bg-white px-4 font-medium">
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                    Esta reserva vino por un folletero
+                  </label>
+                )}
+              />
+              {hasCommission && (
+                <Controller
+                  control={control}
+                  name="promoterId"
+                  render={({ field, fieldState }) => <PromoterSelect promoters={promoters} field={field} fieldState={fieldState} />}
+                />
+              )}
+            </div>
+          )
         )}
 
         <div className="flex flex-col gap-4">

@@ -3,10 +3,11 @@ import { z } from "zod";
 import type { ExpenseCategory } from "./types";
 import { optionalText, pastOrTodayDate, positiveMoney, reason } from "./fields.schema";
 
-export const EXPENSE_CATEGORIES = ["sueldos", "termas", "comida", "alquiler", "transporte", "nafta", "servicios", "otros"] as const satisfies readonly ExpenseCategory[];
+export const EXPENSE_CATEGORIES = ["sueldos", "comisiones", "termas", "comida", "alquiler", "transporte", "nafta", "servicios", "otros"] as const satisfies readonly ExpenseCategory[];
 
 export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   sueldos: "Sueldos",
+  comisiones: "Comisiones",
   termas: "Termas",
   comida: "Comida",
   alquiler: "Alquiler",

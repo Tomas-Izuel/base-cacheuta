@@ -20,7 +20,7 @@ function GuideForm({ guide, linkableUsers, close }: { guide?: GuideWithUser; lin
 
   const { form, onSubmit, pending, formError } = useActionForm({
     schema: guideSchema,
-    defaultValues: { fullName: guide?.fullName ?? "", phone: guide?.phone ?? "", userId: guide?.userId ?? "" },
+    defaultValues: { fullName: guide?.fullName ?? "", phone: guide?.phone ?? "", payoutAccount: guide?.payoutAccount ?? "", userId: guide?.userId ?? "" },
     action: (values) => saveGuide(values, guide?.id),
     onSuccess: close,
   });
@@ -43,6 +43,14 @@ function GuideForm({ guide, linkableUsers, close }: { guide?: GuideWithUser; lin
         hint="Con código de área, por ejemplo 261 555 0101."
         error={formState.errors.phone?.message}
         {...register("phone")}
+      />
+      <TextField
+        label="Alias o CBU"
+        autoComplete="off"
+        autoCapitalize="none"
+        hint="A dónde se le transfiere el pago."
+        error={formState.errors.payoutAccount?.message}
+        {...register("payoutAccount")}
       />
       <Controller
         control={form.control}

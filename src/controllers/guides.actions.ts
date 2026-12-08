@@ -1,25 +1,22 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { z } from "zod";
 import { DomainError } from "@/lib/errors";
 import * as guides from "@/models/guides.model";
 import {
   guideDayCountsSchema,
   guideSchema,
-  payGuideSchema,
+  payoutSchema,
   voidGuidePaymentSchema,
   type GuideDayCountsInput,
   type GuideInput,
-  type PayGuideInput,
+  type PayoutInput,
   type VoidGuidePaymentInput,
 } from "@/models/guides.schema";
 import type { ActionResult } from "@/models/types";
 import { findAppUser } from "@/models/users.model";
-import { failure, invalidInput } from "./action-result";
+import { failure, fieldError, idSchema, invalidInput, notFound, rpcFailure as rpcFailureWith } from "./action-result";
 import { requireRole } from "./session.controller";
-
-const idSchema = z.number().int().positive();
 
 const USER_TAKEN = "Ese usuario ya está vinculado a otro guía";
 
@@ -27,17 +24,10 @@ const USER_TAKEN = "Ese usuario ya está vinculado a otro guía";
 const FIELD_OF_CODE: Record<string, string> = {
   future_payment_date: "paidOn",
   user_not_linkable: "userId",
+  payout_account_missing: "method",
 };
 
-const notFound = (what: string): ActionResult<never> => ({ ok: false, message: `No encontramos ${what}. Recargá la página.` });
-const fieldError = (field: string, message: string): ActionResult<never> => ({ ok: false, message, fieldErrors: { [field]: [message] } });
-
-/** failure() + el campo donde va el mensaje, si el código es de los que se muestran en un campo. */
-function rpcFailure(err: unknown, context: Record<string, unknown>): ActionResult<never> {
-  const result = failure(err, context);
-  const field = !result.ok && result.code ? FIELD_OF_CODE[result.code] : undefined;
-  return field && !result.ok ? { ...result, fieldErrors: { [field]: [result.message] } } : result;
-}
+const rpcFailure = (err: unknown, context: Record<string, unknown>) => rpcFailureWith(err, context, FIELD_OF_CODE);
 
 export async function saveGuide(input: GuideInput, id?: number): Promise<ActionResult<{ id: number }>> {
   const me = await requireRole("admin");
@@ -107,16 +97,16 @@ export async function setGuideDayCounts(input: GuideDayCountsInput): Promise<Act
 }
 
 /** El único monto que viaja es `expectedCents`: la base suma el pendiente y, si no coincide, devuelve `amount_changed`. */
-export async function payGuide(input: PayGuideInput): Promise<ActionResult<{ id: number }>> {
+export async function payGuide(input: PayoutInput): Promise<ActionResult<{ id: number }>> {
   const me = await requireRole("admin");
-  const parsed = payGuideSchema.safeParse(input);
+  const parsed = payoutSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
 
   let id: number;
   try {
     id = await guides.payGuide(parsed.data);
   } catch (err) {
-    return rpcFailure(err, { action: "payGuide", actorId: me.id, guideId: parsed.data.guideId });
+    return rpcFailure(err, { action: "payGuide", actorId: me.id, guideId: parsed.data.payeeId });
   }
   refresh();
   return { ok: true, data: { id } };

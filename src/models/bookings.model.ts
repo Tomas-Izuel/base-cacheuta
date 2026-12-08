@@ -12,7 +12,7 @@ import type { BookingDetail, BookingExtra, BookingStatus, Payment, PaymentMethod
 const CHILD_LIMIT = 200;
 
 const SUMMARY_COLUMNS =
-  "id, departure_id, activity_id, activity_name, date, start_time, holder_name, holder_phone, holder_email, passengers, unit_price_cents, notes, status, effective_status, payment_status, total_cents, covered_cents, collected_cents, balance_cents, deposit_cents, cancelled_at, cancel_reason, created_at";
+  "id, departure_id, activity_id, activity_name, date, start_time, holder_name, holder_phone, holder_email, passengers, unit_price_cents, notes, status, effective_status, payment_status, total_cents, covered_cents, collected_cents, balance_cents, deposit_cents, cancelled_at, cancel_reason, created_at, promoter_id, promoter_name, commission_cents, commission_on, commission_settled";
 
 /** La reserva completa (con adicionales y pagos), o null si no existe. */
 export async function fetchBooking(id: number): Promise<BookingDetail | null> {
@@ -28,7 +28,7 @@ export async function fetchBooking(id: number): Promise<BookingDetail | null> {
     supabase
       .from("payments")
       .select(
-        "id, booking_id, paid_on, method, account_id, covered_cents, discount_percent, collected_cents, receipt_path, notes, created_at, voided_at, void_reason, accounts(label), created_by_user:app_users!payments_created_by_fkey(full_name), voided_by_user:app_users!payments_voided_by_fkey(full_name)",
+        "id, booking_id, paid_on, method, account_id, covered_cents, discount_cents, collected_cents, receipt_path, notes, created_at, voided_at, void_reason, accounts(label), created_by_user:app_users!payments_created_by_fkey(full_name), voided_by_user:app_users!payments_voided_by_fkey(full_name)",
       )
       .eq("booking_id", id)
       .order("created_at")
@@ -67,6 +67,17 @@ export async function fetchBooking(id: number): Promise<BookingDetail | null> {
     unitPriceCents: s.unit_price_cents,
     cancelledAt: s.cancelled_at,
     cancelReason: s.cancel_reason,
+    // Las cuatro columnas de la comisión son todas null o todas con valor (CHECK de la base).
+    commission:
+      s.promoter_id === null
+        ? null
+        : {
+            promoterId: s.promoter_id,
+            promoterName: s.promoter_name!,
+            cents: s.commission_cents!,
+            on: s.commission_on!,
+            settled: s.commission_settled!,
+          },
     extras: extras.data.map(
       (e): BookingExtra => ({
         extraId: e.extra_id,
@@ -84,7 +95,7 @@ export async function fetchBooking(id: number): Promise<BookingDetail | null> {
         accountId: p.account_id,
         accountLabel: p.accounts?.label ?? null,
         coveredCents: p.covered_cents,
-        discountPercent: p.discount_percent,
+        discountCents: p.discount_cents,
         collectedCents: p.collected_cents!,
         hasReceipt: p.receipt_path !== null,
         notes: p.notes,
@@ -131,5 +142,13 @@ export async function updateBookingStatus(
     p_reason: reason as string,
     p_force: force,
   });
+  if (error) throw error;
+}
+
+/** Pone, cambia o quita (`promoterId` null) la comisión de la reserva mientras no esté liquidada. La base calcula el monto. */
+export async function updateBookingCommission(id: number, promoterId: number | null): Promise<void> {
+  const supabase = await createClient();
+  // Los tipos generados no admiten null en el argumento; la función lo acepta (quita la comisión).
+  const { error } = await supabase.rpc("set_booking_commission", { p_booking_id: id, p_promoter_id: promoterId as number });
   if (error) throw error;
 }

@@ -3,6 +3,7 @@ import {
   calendarDate,
   optionalText,
   pastOrTodayDate,
+  payoutAccount,
   phone,
   reason,
   requiredText,
@@ -13,6 +14,7 @@ import {
 export const guideSchema = z.object({
   fullName: requiredText("Ingresá el nombre y apellido del guía."),
   phone,
+  payoutAccount,
   /** Usuario del sistema de la persona (opcional). "" = sin usuario. */
   userId: z
     .union([z.literal(""), z.uuid("Elegí un usuario de la lista.")])
@@ -39,13 +41,14 @@ export const guideDayCountsSchema = z.object({
     .min(1, "No hay actividades para anotar. Cargá la tarifa de las actividades en Ajustes."),
 });
 
-export const payGuideSchema = z.object({
-  guideId: selectedId("Elegí el guía."),
+/** El pago de una liquidación: a un guía o a un folletero (`payeeId`). */
+export const payoutSchema = z.object({
+  payeeId: selectedId("Elegí a quién se le paga."),
   periodTo: calendarDate("Elegí hasta qué día se paga."),
   paidOn: pastOrTodayDate("Elegí el día del pago.", "La fecha del pago no puede ser posterior a hoy."),
   method: z.enum(["cash", "transfer"], "Elegí si se pagó en efectivo o por transferencia."),
   /** El monto que vio la pantalla; la base lo compara con la suma real (`amount_changed`). */
-  expectedCents: z.number("Recargá la página y volvé a pagar.").int("Recargá la página y volvé a pagar.").positive("Ese guía no tiene nada pendiente."),
+  expectedCents: z.number("Recargá la página y volvé a pagar.").int("Recargá la página y volvé a pagar.").positive("No hay nada pendiente para pagar."),
   notes: optionalText(),
 });
 
@@ -53,5 +56,5 @@ export const voidGuidePaymentSchema = z.object({ reason });
 
 export type GuideInput = z.input<typeof guideSchema>;
 export type GuideDayCountsInput = z.input<typeof guideDayCountsSchema>;
-export type PayGuideInput = z.input<typeof payGuideSchema>;
+export type PayoutInput = z.input<typeof payoutSchema>;
 export type VoidGuidePaymentInput = z.input<typeof voidGuidePaymentSchema>;

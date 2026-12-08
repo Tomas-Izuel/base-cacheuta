@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getReceiptUrl, voidPayment } from "@/controllers/payments.actions";
 import { formatDayLong } from "@/lib/dates";
+import { percentText } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { voidPaymentSchema, PAYMENT_METHOD_LABELS } from "@/models/payments.schema";
 import type { Payment } from "@/models/types";
@@ -74,7 +75,6 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
       <ul>
         {payments.map((p) => {
           const voided = p.voidedAt !== null;
-          const discount = p.coveredCents - p.collectedCents;
           const Icon = METHOD_ICONS[p.method];
           return (
             // La línea fina une cada pago con el siguiente, como una conversación que baja.
@@ -98,9 +98,9 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
                   {" · "}
                   {p.createdByName ? `Lo cargó ${p.createdByName}` : "Cargado desde el sistema"}
                 </p>
-                {discount > 0 && (
+                {p.discountCents > 0 && (
                   <p className="text-muted-foreground">
-                    Descuento {p.discountPercent}% (<Money cents={discount} />). Cubre <Money cents={p.coveredCents} /> de la reserva.
+                    Descuento <Money cents={p.discountCents} /> ({percentText(p.discountCents, p.coveredCents)}). Cubre <Money cents={p.coveredCents} /> de la reserva.
                   </p>
                 )}
                 {p.notes && <p className="text-muted-foreground">{p.notes}</p>}
