@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Phone, Plus, X } from "lucide-react";
+import { ChevronLeft, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDayLong } from "@/lib/dates";
@@ -12,6 +12,7 @@ import { HolderAvatar } from "@/views/shared/holder-avatars";
 import { Money } from "@/views/shared/money";
 import { Owed } from "@/views/shared/owed";
 import { BookingStatusBadge } from "@/views/shared/status-badge";
+import { bookingWhatsAppText, WhatsAppLink } from "@/views/shared/whatsapp-link";
 import { isLive, newBookingHref } from "./departure-card";
 import { PanelFrame } from "./panel-frame";
 
@@ -69,7 +70,7 @@ export function DeparturePanel({ slot: s, date, time }: { slot: DaySlot; date: s
         <ul className="divide-y divide-line pb-[env(safe-area-inset-bottom)]">
           {/* Las que ya no cuentan van al final y en gris. sort es estable: el resto del orden se mantiene. */}
           {[...s.bookings].sort((a, b) => Number(isLive(b)) - Number(isLive(a))).map((b) => (
-            <BookingRow key={b.id} booking={b} activityId={s.activityId} />
+            <BookingRow key={b.id} booking={b} activityId={s.activityId} whatsAppText={bookingWhatsAppText(s.activityName, formatDayLong(date), time)} />
           ))}
         </ul>
       )}
@@ -77,7 +78,7 @@ export function DeparturePanel({ slot: s, date, time }: { slot: DaySlot; date: s
   );
 }
 
-function BookingRow({ booking: b, activityId }: { booking: DayBooking; activityId: number }) {
+function BookingRow({ booking: b, activityId, whatsAppText }: { booking: DayBooking; activityId: number; whatsAppText: string }) {
   const live = isLive(b);
   const methods = b.paymentMethods.map((m) => PAYMENT_METHOD_LABELS[m]).join(", ");
   const detail = [
@@ -85,7 +86,7 @@ function BookingRow({ booking: b, activityId }: { booking: DayBooking; activityI
     methods,
   ].filter(Boolean);
   return (
-    // El nombre es un enlace estirado a toda la fila; el teléfono queda por encima para poder tocarlo aparte.
+    // El nombre es un enlace estirado a toda la fila; el WhatsApp queda por encima para poder tocarlo aparte.
     <li className="relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-chrome">
       <HolderAvatar name={b.holderName} activityId={activityId} muted={!live} className="mt-0.5" />
       <div className="min-w-0 flex-1">
@@ -98,13 +99,11 @@ function BookingRow({ booking: b, activityId }: { booking: DayBooking; activityI
           {live && <Owed cents={b.balanceCents} className="shrink-0 text-[1.0625rem]" />}
         </div>
         <div className="flex items-center justify-between gap-3">
-          <a
-            href={`tel:${b.holderPhone}`}
+          <WhatsAppLink
+            phone={b.holderPhone}
+            text={whatsAppText}
             className="relative z-10 -my-1.5 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            <Phone className="size-4" aria-hidden />
-            {b.holderPhone}
-          </a>
+          />
           {b.effectiveStatus !== "confirmed" && <BookingStatusBadge status={b.effectiveStatus} />}
         </div>
         <p className="text-muted-foreground">{detail.join(" · ")}</p>
