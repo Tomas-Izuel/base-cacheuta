@@ -1,6 +1,7 @@
 import { setPromoterActive } from "@/controllers/promoters.actions";
 import type { Promoter } from "@/models/types";
 import { ActiveSwitch } from "@/views/shared/active-switch";
+import { WhatsAppLink } from "@/views/shared/whatsapp-link";
 import { RowDetail, SettingsRow } from "@/views/settings/settings-list";
 import { PromoterDialog } from "./promoter-dialog";
 import { commissionRuleText } from "./commission-rule";
@@ -26,9 +27,7 @@ export function PromoterRow({ promoter }: { promoter: Promoter }) {
       }
     >
       <RowDetail>
-        <a href={`tel:${promoter.phone}`} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 lg:min-h-0">
-          {promoter.phone}
-        </a>
+        <WhatsAppLink phone={promoter.phone} className="inline-flex min-h-11 items-center gap-1.5 text-ink underline underline-offset-4 lg:min-h-0" />
         {" · "}
         {promoter.payoutAccount}
       </RowDetail>

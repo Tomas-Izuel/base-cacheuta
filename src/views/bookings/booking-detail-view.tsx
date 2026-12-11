@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, CircleAlert, CircleCheck, Mail, Phone, StickyNote, Users } from "lucide-react";
+import { CalendarDays, ChevronLeft, CircleAlert, CircleCheck, Mail, StickyNote, Users } from "lucide-react";
 import { SheetTitle } from "@/components/ui/sheet";
 import { formatDayLong, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { Money } from "@/views/shared/money";
 import { Owed } from "@/views/shared/owed";
 import { PageContainer } from "@/views/shared/page-container";
 import { BookingStatusBadge } from "@/views/shared/status-badge";
+import { bookingWhatsAppText, WhatsAppLink } from "@/views/shared/whatsapp-link";
 import { BookingActions } from "./booking-actions";
 import { BookingCommission } from "./booking-commission";
 import { BookingDrawer, BOOKING_TITLE_ID } from "./booking-drawer";
@@ -47,13 +48,11 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
           ) : (
             <h1 className={titleClass}>{b.holderName}</h1>
           )}
-          <a
-            href={`tel:${b.holderPhone}`}
+          <WhatsAppLink
+            phone={b.holderPhone}
+            text={bookingWhatsAppText(b.activityName, formatDayLong(b.date), formatTime(b.startTime))}
             className="inline-flex min-h-11 w-fit items-center gap-1.5 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            <Phone className="size-4" aria-hidden />
-            {b.holderPhone}
-          </a>
+          />
         </div>
       </header>
 
