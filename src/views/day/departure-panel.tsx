@@ -102,7 +102,7 @@ function BookingRow({ booking: b, activityId, whatsAppText }: { booking: DayBook
           <WhatsAppLink
             phone={b.holderPhone}
             text={whatsAppText}
-            className="relative z-10 -my-1.5 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="relative z-10 my-1"
           />
           {b.effectiveStatus !== "confirmed" && <BookingStatusBadge status={b.effectiveStatus} />}
         </div>
