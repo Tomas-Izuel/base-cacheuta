@@ -27,7 +27,7 @@ export function GuideRow({ guide, linkableUsers }: { guide: GuideWithUser; linka
       }
     >
       <RowDetail>
-        <WhatsAppLink phone={guide.phone} className="inline-flex min-h-11 items-center gap-1.5 text-ink underline underline-offset-4 lg:min-h-0" />
+        <span className="tabular-nums">{guide.phone}</span>
         {guide.payoutAccount && ` · ${guide.payoutAccount}`}
       </RowDetail>
       {!guide.payoutAccount && (
@@ -36,6 +36,7 @@ export function GuideRow({ guide, linkableUsers }: { guide: GuideWithUser; linka
         </p>
       )}
       {guide.userName && <RowDetail>Usuario del sistema: {guide.userName}</RowDetail>}
+      <WhatsAppLink phone={guide.phone} className="mt-1" />
     </SettingsRow>
   );
 }

@@ -27,11 +27,12 @@ export function PromoterRow({ promoter }: { promoter: Promoter }) {
       }
     >
       <RowDetail>
-        <WhatsAppLink phone={promoter.phone} className="inline-flex min-h-11 items-center gap-1.5 text-ink underline underline-offset-4 lg:min-h-0" />
+        <span className="tabular-nums">{promoter.phone}</span>
         {" · "}
         {promoter.payoutAccount}
       </RowDetail>
       <RowDetail>Cobra {commissionRuleText(promoter)}</RowDetail>
+      <WhatsAppLink phone={promoter.phone} className="mt-1" />
     </SettingsRow>
   );
 }

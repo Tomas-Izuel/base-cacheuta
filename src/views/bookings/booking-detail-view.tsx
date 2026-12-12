@@ -48,10 +48,11 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
           ) : (
             <h1 className={titleClass}>{b.holderName}</h1>
           )}
+          <p className="text-muted-foreground tabular-nums">{b.holderPhone}</p>
           <WhatsAppLink
             phone={b.holderPhone}
             text={bookingWhatsAppText(b.activityName, formatDayLong(b.date), formatTime(b.startTime))}
-            className="inline-flex min-h-11 w-fit items-center gap-1.5 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            className="mt-2"
           />
         </div>
       </header>
