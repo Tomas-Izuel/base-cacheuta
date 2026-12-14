@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, CircleAlert, CircleCheck, Mail, StickyNote, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { SheetTitle } from "@/components/ui/sheet";
 import { formatDayLong, formatTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ import { bookingWhatsAppText, WhatsAppLink } from "@/views/shared/whatsapp-link"
 import { BookingActions } from "./booking-actions";
 import { BookingCommission } from "./booking-commission";
 import { BookingDrawer, BOOKING_TITLE_ID } from "./booking-drawer";
+import { PackBlock } from "./pack-block";
 
 function Fact({ icon: Icon, children }: { icon: typeof Users; children: React.ReactNode }) {
   return (
@@ -34,7 +36,12 @@ function Fact({ icon: Icon, children }: { icon: typeof Users; children: React.Re
  */
 export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }: { booking: BookingDetail; accounts: Account[]; promoters: Promoter[]; inDrawer?: boolean }) {
   const cancelled = b.effectiveStatus === "cancelled";
-  const depositCovered = b.coveredCents >= b.depositCents;
+  // Un pack de varias reservas se cobra junto: los números grandes y el botón de cobrar son los de toda la promo.
+  const pack = b.pack && b.pack.bookings.length > 1 ? b.pack : null;
+  const m = pack ?? b;
+  const ofPromo = pack ? " de la promo" : "";
+  const depositOwed = pack ? pack.depositOwedCents : b.depositCents - b.coveredCents;
+  const depositCovered = depositOwed <= 0;
   const titleClass = "text-[1.75rem] leading-tight font-semibold text-balance";
   const body = (
     <>
@@ -60,6 +67,7 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
       <div className="flex flex-wrap items-center gap-2">
         <ActivityPill activityId={b.activityId} name={b.activityName} />
         <BookingStatusBadge status={b.effectiveStatus} />
+        {b.promoName && <Badge variant="info">Promo {b.promoName}</Badge>}
       </div>
 
       {cancelled && (
@@ -74,24 +82,24 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
         </h2>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-muted-foreground">Total</dt>
+            <dt className="text-muted-foreground">Total{ofPromo}</dt>
             <dd className="text-xl font-semibold">
-              <Money cents={b.totalCents} />
+              <Money cents={m.totalCents} />
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Pagado</dt>
+            <dt className="text-muted-foreground">Pagado{ofPromo}</dt>
             <dd className="text-xl font-semibold">
-              <Money cents={b.coveredCents} />
+              <Money cents={m.coveredCents} />
             </dd>
           </div>
         </dl>
         {!cancelled && (
           <div className="border-t border-line pt-4">
-            {b.balanceCents > 0 ? (
+            {m.balanceCents > 0 ? (
               <p className="flex flex-col">
-                <span className="text-muted-foreground">Falta</span>
-                <Money cents={b.balanceCents} className="text-5xl leading-tight font-semibold tracking-[-0.02em] text-danger" />
+                <span className="text-muted-foreground">Falta cobrar{ofPromo}</span>
+                <Money cents={m.balanceCents} className="text-5xl leading-tight font-semibold tracking-[-0.02em] text-danger" />
               </p>
             ) : (
               <Owed cents={0} paidLabel="Todo cobrado" className="text-3xl [&_svg]:size-7" />
@@ -103,22 +111,22 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
                 <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />
               )}
               {depositCovered ? (
-                <strong className="text-ok">Seña cubierta</strong>
+                <strong className="text-ok">Seña{ofPromo} cubierta</strong>
               ) : (
                 <strong className="text-warn">
-                  Faltan <Money cents={b.depositCents - b.coveredCents} /> para la seña
+                  Faltan <Money cents={depositOwed} /> para la seña{ofPromo}
                 </strong>
               )}
             </p>
           </div>
         )}
-        {b.collectedCents !== b.coveredCents && (
+        {m.collectedCents !== m.coveredCents && (
           <p className="text-muted-foreground">
-            Cubierto <Money cents={b.coveredCents} /> · Cobrado <Money cents={b.collectedCents} /> (con descuentos)
+            Cubierto <Money cents={m.coveredCents} /> · Cobrado <Money cents={m.collectedCents} /> (con descuentos)
           </p>
         )}
         {/* Sin cobro en reservas canceladas: el comprobante subido quedaría huérfano. */}
-        {!cancelled && b.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={b.balanceCents} accounts={accounts} promoters={promoters} commission={b.commission} />}
+        {!cancelled && m.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={m.balanceCents} accounts={accounts} promoters={promoters} commission={b.commission} />}
       </section>
 
       <ul className="flex flex-col gap-3">
@@ -129,10 +137,23 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
           <span className="tabular-nums">
             {b.passengers} {b.passengers === 1 ? "persona" : "personas"}
           </span>
-          <span className="text-muted-foreground"> × <Money cents={b.unitPriceCents} /></span>
+          {/* Con promo el precio es del grupo: nunca "N × precio". */}
+          {b.promoName ? (
+            <span className="text-muted-foreground"> · <Money cents={b.activityCents} /> por la promo</span>
+          ) : (
+            <span className="text-muted-foreground"> × <Money cents={b.unitPriceCents} /></span>
+          )}
           {b.extras.map((e) => (
             <span key={e.extraId} className="block text-muted-foreground">
-              {e.name}: <span className="tabular-nums">{e.quantity} ×</span> <Money cents={e.unitPriceCents} />
+              {e.fromPromo ? (
+                <>
+                  {e.name}: incluido en la promo <Money cents={e.unitPriceCents} />
+                </>
+              ) : (
+                <>
+                  {e.name}: <span className="tabular-nums">{e.quantity} ×</span> <Money cents={e.unitPriceCents} />
+                </>
+              )}
             </span>
           ))}
         </Fact>
@@ -144,18 +165,20 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
         {b.notes && <Fact icon={StickyNote}>{b.notes}</Fact>}
       </ul>
 
+      {pack && <PackBlock pack={pack} currentId={b.id} />}
+
       <section aria-labelledby="payments-title" className="flex flex-col gap-4">
         <h2 id="payments-title" className="text-xl font-semibold">
           Pagos
         </h2>
         {b.payments.length === 0 ? (
-          <EmptyState>Todavía no se cargó ningún pago de esta reserva.</EmptyState>
+          <EmptyState>Todavía no se cargó ningún pago de {pack ? "esta promo" : "esta reserva"}.</EmptyState>
         ) : (
-          <PaymentList payments={b.payments} />
+          <PaymentList payments={b.payments} activityByBooking={pack ? Object.fromEntries(pack.bookings.map((x) => [x.id, x.activityName])) : undefined} />
         )}
         {/* Se ve también en reservas canceladas: la comisión sigue en pie y se le paga igual al folletero. */}
         <BookingCommission bookingId={b.id} commission={b.commission} promoters={promoters} hasPayments={b.payments.some((p) => p.voidedAt === null)} />
-        {!cancelled && b.balanceCents === 0 && b.payments.length > 0 && (
+        {!cancelled && m.balanceCents === 0 && b.payments.length > 0 && (
           <p className="text-muted-foreground">Está paga completa. Si hubo un error, anulá el pago que corresponda y cobralo de nuevo.</p>
         )}
       </section>
@@ -164,7 +187,7 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
         <h2 id="status-title" className="text-xl font-semibold">
           Estado de la reserva
         </h2>
-        <BookingActions id={b.id} status={b.effectiveStatus} collectedCents={b.collectedCents} />
+        <BookingActions id={b.id} status={b.effectiveStatus} collectedCents={b.collectedCents} packBookings={pack?.bookings} />
       </section>
     </>
   );

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { setActivityActive } from "@/controllers/settings.actions";
+import { deleteActivity, setActivityActive } from "@/controllers/settings.actions";
 import type { Activity } from "@/models/types";
 import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
@@ -8,6 +8,7 @@ import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
 import { ActiveSwitch } from "@/views/shared/active-switch";
 import { ActivityDialog } from "./activity-dialog";
+import { DeleteSettingButton } from "./delete-setting-button";
 import { RowAmount, RowDetail, SettingsList, SettingsRow } from "./settings-list";
 
 export function ActivitiesView({ activities }: { activities: Activity[] }) {
@@ -47,6 +48,18 @@ export function ActivitiesView({ activities }: { activities: Activity[] }) {
                     deactivateDescription="Deja de ofrecerse para reservar. No se borra nada: las reservas y los conteos que ya tiene quedan guardados y la podés reactivar cuando quieras."
                   />
                   <ActivityDialog activity={activity} />
+                  <DeleteSettingButton
+                    id={activity.id}
+                    name={activity.name}
+                    label={`Eliminar la actividad ${activity.name}`}
+                    title={`Eliminar la actividad ${activity.name}`}
+                    description="Se eliminan también sus horarios en las temporadas. Solo se puede si nunca tuvo reservas, bajadas de guías ni egresos, y no está en ninguna promo."
+                    confirmLabel="Eliminar actividad"
+                    success={`Se eliminó la actividad ${activity.name}.`}
+                    action={deleteActivity}
+                    active={activity.active}
+                    setActive={setActivityActive}
+                  />
                 </>
               }
             >

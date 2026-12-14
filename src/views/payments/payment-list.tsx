@@ -19,8 +19,8 @@ import { FormAlert } from "@/views/shared/form-alert";
 import { Money } from "@/views/shared/money";
 import { METHOD_ICONS } from "./method-icons";
 
-/** Pagos de la reserva. Los anulados quedan a la vista, con el monto tachado y el motivo: la plata no se borra. */
-export function PaymentList({ payments }: { payments: Payment[] }) {
+/** Pagos de la reserva (o de todo su pack: `activityByBooking` dice de qué actividad es cada uno). Los anulados quedan a la vista, con el monto tachado y el motivo: la plata no se borra. */
+export function PaymentList({ payments, activityByBooking }: { payments: Payment[]; activityByBooking?: Record<number, string> }) {
   const [target, setTarget] = useState<Payment | null>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -94,6 +94,7 @@ export function PaymentList({ payments }: { payments: Payment[] }) {
                   <Money cents={p.collectedCents} className={cn("shrink-0 text-xl font-semibold", voided && "line-through")} />
                 </div>
                 <p className="text-muted-foreground">
+                  {activityByBooking?.[p.bookingId] && <span className="font-medium text-foreground">{activityByBooking[p.bookingId]} · </span>}
                   <span className="first-letter:uppercase">{formatDayLong(p.paidOn)}</span>
                   {" · "}
                   {p.createdByName ? `Lo cargó ${p.createdByName}` : "Cargado desde el sistema"}

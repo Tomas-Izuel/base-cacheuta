@@ -79,6 +79,13 @@ export async function getBalance(query: BalanceQuery) {
   return { summary, activityId, activities: activities.map(toOption) };
 }
 
+/** Desempeño de las promos en el período (`desde` / `hasta`, como las otras pestañas). */
+export async function getPromoPerformance(query: BalanceQuery) {
+  await requireRole("admin");
+  const period = periodOf(query);
+  return { period, promos: await finance.promoPerformance(period) };
+}
+
 /** Ingresos: la página pedida más el total del filtro entero. `activities` son todas, para el filtro. */
 export async function getIncome(query: BalanceQuery) {
   await requireRole("admin");

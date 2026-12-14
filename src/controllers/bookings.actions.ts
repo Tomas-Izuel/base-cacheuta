@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { insertBooking, updateBookingCommission, updateBookingStatus } from "@/models/bookings.model";
+import { cancelPack, insertBooking, insertPromoBooking, updateBookingCommission, updateBookingStatus } from "@/models/bookings.model";
 import {
   bookingCommissionSchema,
   bookingSchema,
@@ -12,23 +12,37 @@ import {
   type CancelBookingInput,
 } from "@/models/bookings.schema";
 import type { ActionResult } from "@/models/types";
-import { failure, idSchema, invalidInput, notFound, rpcFailure } from "./action-result";
+import { failure, fieldError, idSchema, invalidInput, notFound, rpcFailure } from "./action-result";
 import { requireRole } from "./session.controller";
 
 const statusSchema = z.enum(["confirmed", "done", "no_show", "cancelled"]);
 
-/** Sin `force`, una salida sin lugar devuelve `code: "capacity_exceeded"` con `detail: { capacity, occupied, requested }` y no crea nada. */
+// Códigos de la alta con promo que se muestran bajo un campo del formulario.
+const PROMO_FIELD_OF_CODE = { promo_inactive: "promoId", promo_mismatch: "promoId", promo_passengers_exceeded: "passengers" };
+
+/**
+ * Con `promoId` crea una reserva por actividad de la promo, enlazadas; sin él, la reserva de siempre. Sin `force`,
+ * una salida sin lugar devuelve `code: "capacity_exceeded"` con `detail: { capacity, occupied, requested, activityId?,
+ * startTime? }` (los dos últimos, con promo: cuál de las salidas del pack no tiene lugar) y no crea nada.
+ */
 export async function createBooking(input: BookingInput, force = false): Promise<ActionResult<{ id: number }>> {
   const me = await requireRole("admin");
 
   const parsed = bookingSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
+  const data = parsed.data;
 
   let id: number;
   try {
-    id = await insertBooking(parsed.data, force === true);
+    id = await (data.promoId === null ? insertBooking(data, force === true) : insertPromoBooking(data, force === true));
   } catch (err) {
-    return failure(err, { action: "createBooking", actorId: me.id, activityId: parsed.data.activityId, date: parsed.data.date });
+    const context = { action: "createBooking", actorId: me.id, promoId: data.promoId, date: data.date };
+    const result = rpcFailure(err, context, PROMO_FIELD_OF_CODE);
+    if (!result.ok && result.code === "promo_passengers_exceeded") {
+      const max = (result.detail as { max?: number } | undefined)?.max;
+      if (max) return fieldError("passengers", `Esta promo es para hasta ${max} personas. Cargá menos o elegí sin promo.`);
+    }
+    return result;
   }
   refresh();
   return { ok: true, data: { id } };
@@ -48,14 +62,17 @@ export async function setBookingStatus(
 
   // El motivo solo cuenta al cancelar.
   let reason: string | null = null;
+  let wholePack = false;
   if (parsedStatus.data === "cancelled") {
     const parsedReason = cancelBookingSchema.safeParse(input ?? { reason: "" });
     if (!parsedReason.success) return invalidInput(parsedReason.error);
     reason = parsedReason.data.reason;
+    wholePack = parsedReason.data.wholePack;
   }
 
   try {
-    await updateBookingStatus(parsedId.data, parsedStatus.data, reason, force === true);
+    // Con `wholePack` una sola RPC cancela todo el pack; si no, solo esta reserva.
+    await (wholePack ? cancelPack(parsedId.data, reason) : updateBookingStatus(parsedId.data, parsedStatus.data, reason, force === true));
   } catch (err) {
     return failure(err, { action: "setBookingStatus", actorId: me.id, id: parsedId.data, status: parsedStatus.data });
   }

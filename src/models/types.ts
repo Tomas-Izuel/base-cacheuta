@@ -25,6 +25,19 @@ export type Activity = {
 
 export type Extra = { id: number; name: string; priceCents: number; active: boolean };
 
+/** Una promo: un pack de actividades y adicionales con un solo precio (total del grupo o por persona). */
+export type Promo = {
+  id: number;
+  name: string;
+  pricing: "group" | "person";
+  priceCents: number;
+  /** Solo con `group`: hasta cuántas personas; null con `person`. */
+  maxPassengers: number | null;
+  active: boolean;
+  activities: { activityId: number; name: string }[];
+  extras: { extraId: number; name: string }[];
+};
+
 export type Season = { id: number; name: string; startsOn: string; endsOn: string };
 
 export type Holiday = { id: number; date: string; name: string; imported: boolean; active: boolean };
@@ -72,7 +85,34 @@ export type BookingSummary = {
   createdAt: string;
 };
 
-export type BookingExtra = { extraId: number; name: string; quantity: number; unitPriceCents: number };
+/** `fromPromo`: renglón del reparto del precio de la promo (cantidad 1), no un adicional suelto. */
+export type BookingExtra = { extraId: number; name: string; quantity: number; unitPriceCents: number; fromPromo: boolean };
+
+/** `booking_pack`: el pack de una reserva con promo. Las sumas no cuentan las canceladas; `bookings` las trae a todas. */
+export type BookingPack = {
+  promoId: number;
+  promoName: string;
+  totalCents: number;
+  coveredCents: number;
+  collectedCents: number;
+  balanceCents: number;
+  /** Suma de las señas de las reservas vigentes. */
+  depositCents: number;
+  /** Lo que falta para las señas, sumado reserva por reserva. */
+  depositOwedCents: number;
+  /** Lo que el pack habría costado a precio de lista. */
+  listCents: number;
+  bookings: {
+    id: number;
+    activityId: number;
+    activityName: string;
+    date: string;
+    startTime: string;
+    effectiveStatus: EffectiveBookingStatus;
+    totalCents: number;
+    balanceCents: number;
+  }[];
+};
 
 export type Payment = {
   id: number;
@@ -100,6 +140,14 @@ export type BookingDetail = BookingSummary & {
   payments: Payment[];
   cancelledAt: string | null;
   cancelReason: string | null;
+  /** null sin promo. */
+  promoName: string | null;
+  /** Subtotal de la actividad (sin adicionales): lo calcula la base. */
+  activityCents: number;
+  /** Lo que habría costado a precio de lista; solo con promo. */
+  listCents: number | null;
+  /** El pack completo (con sus pagos en `payments`) si la reserva es de una promo; null si no. */
+  pack: BookingPack | null;
   /** La comisión de folletero de la reserva, congelada al nacer; null si no tiene. `settled`: ya se le pagó. */
   commission: { promoterId: number; promoterName: string; cents: number; on: string; settled: boolean } | null;
 };
@@ -115,7 +163,7 @@ export type DayBooking = Pick<
   | "paymentStatus"
   | "totalCents"
   | "balanceCents"
-> & { extras: string[]; paymentMethods: PaymentMethod[] };
+> & { extras: string[]; paymentMethods: PaymentMethod[]; promoName: string | null };
 
 /** Actividad + hora de un día: de la plantilla de la temporada o una salida suelta. */
 export type DaySlot = {
@@ -387,3 +435,35 @@ export type ExpenseEntry = {
 };
 
 export type ExpenseList = { rows: number; amountCents: number; items: ExpenseEntry[] };
+
+/**
+ * `promo_performance`: una entrada por promo activa o con reservas en el período o en el anterior.
+ * Cuenta las reservas de la promo no canceladas con salida en el período. La plata la suma la base.
+ */
+export type PromoPerformance = {
+  promoId: number;
+  promoName: string;
+  active: boolean;
+  pricing: "group" | "person";
+  priceCents: number;
+  maxPassengers: number | null;
+  activityNames: string[];
+  /** Packs vendidos (una reserva por actividad cuenta una vez). */
+  packs: number;
+  /** Personas, una vez por pack. */
+  passengers: number;
+  soldCents: number;
+  listCents: number;
+  /** Lo que se dejó de cobrar frente a la lista. */
+  discountCents: number;
+  /** Porcentaje entero; null si la lista era 0. */
+  discountPercent: number | null;
+  collectedCents: number;
+  commissionCents: number;
+  /** Cobrado menos comisiones. */
+  resultCents: number;
+  /** Personas en las actividades de la promo: con esta promo, sin ella, y en el período anterior del mismo largo. */
+  withPromo: number;
+  withoutPromo: number;
+  previousPassengers: number;
+};

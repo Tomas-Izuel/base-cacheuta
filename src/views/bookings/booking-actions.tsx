@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { setBookingStatus } from "@/controllers/bookings.actions";
 import { formatMoney } from "@/lib/money";
-import type { EffectiveBookingStatus } from "@/models/types";
+import type { BookingPack, EffectiveBookingStatus } from "@/models/types";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { FormAlert } from "@/views/shared/form-alert";
 
@@ -26,13 +27,19 @@ export function BookingActions({
   id,
   status,
   collectedCents,
+  packBookings,
 }: {
   id: number;
   status: EffectiveBookingStatus;
   collectedCents: number;
+  /** Las reservas de la promo, si esta es de un pack de varias. */
+  packBookings?: BookingPack["bookings"];
 }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
+  // Las otras actividades de la promo que todavía se pueden cancelar (las realizadas o que no se presentaron no se tocan).
+  const others = (packBookings ?? []).filter((x) => x.id !== id && ["pending", "expired", "confirmed"].includes(x.effectiveStatus));
+  const [wholePack, setWholePack] = useState(true);
   const [exceeded, setExceeded] = useState<{ target: Target; detail: Exceeded } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -40,7 +47,7 @@ export function BookingActions({
   function change(target: Target, force = false) {
     setError(null);
     startTransition(async () => {
-      const result = await setBookingStatus(id, target, target === "cancelled" ? { reason } : undefined, force);
+      const result = await setBookingStatus(id, target, target === "cancelled" ? { reason, wholePack: wholePack && others.length > 0 } : undefined, force);
       if (result.ok) {
         toast.success(DONE_MESSAGES[target]);
         setCancelOpen(false);
@@ -115,6 +122,17 @@ export function BookingActions({
           <Label htmlFor="cancel-reason">Motivo (opcional)</Label>
           <Textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
         </div>
+        {others.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="cancel-pack" className="min-h-11 cursor-pointer gap-3 py-2 text-base">
+              <Checkbox id="cancel-pack" checked={wholePack} onCheckedChange={(on) => setWholePack(on === true)} aria-describedby="cancel-pack-list" />
+              Cancelar también las otras actividades de la promo
+            </Label>
+            <p id="cancel-pack-list" className="text-muted-foreground">
+              {others.map((x) => x.activityName).join(", ")}. Si no la tildás, siguen con el precio de la promo.
+            </p>
+          </div>
+        )}
       </ConfirmDialog>
 
       <ConfirmDialog

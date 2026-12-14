@@ -67,14 +67,14 @@ isOneToOne: false
                   ]
                 },"booking_extras": {
                   Row: {
-                    "booking_id": number,"extra_id": number,"quantity": number,"unit_price_cents": number
+                    "booking_id": number,"extra_id": number,"from_promo": boolean,"quantity": number,"unit_price_cents": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "booking_id": number,"extra_id": number,"quantity": number,"unit_price_cents": number
+                    "booking_id": number,"extra_id": number,"from_promo"?: boolean,"quantity": number,"unit_price_cents": number
                   }
                   Update: {
-                    "booking_id"?: number,"extra_id"?: number,"quantity"?: number,"unit_price_cents"?: number
+                    "booking_id"?: number,"extra_id"?: number,"from_promo"?: boolean,"quantity"?: number,"unit_price_cents"?: number
                   }
                   Relationships: [
                     {
@@ -99,14 +99,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"commission_cents": number | null,"commission_on": string | null,"created_at": string,"created_by": string | null,"departure_id": number,"hold_expires_at": string | null,"holder_email": string | null,"holder_name": string,"holder_phone": string,"id": number,"notes": string | null,"passengers": number,"promoter_id": number | null,"promoter_payment_id": number | null,"status": string,"unit_price_cents": number
+                    "activity_cents": number | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"commission_cents": number | null,"commission_on": string | null,"created_at": string,"created_by": string | null,"departure_id": number,"hold_expires_at": string | null,"holder_email": string | null,"holder_name": string,"holder_phone": string,"id": number,"list_cents": number | null,"notes": string | null,"pack_id": number | null,"passengers": number,"promo_id": number | null,"promoter_id": number | null,"promoter_payment_id": number | null,"status": string,"unit_price_cents": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"commission_cents"?: number | null,"commission_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"departure_id": number,"hold_expires_at"?: string | null,"holder_email"?: string | null,"holder_name": string,"holder_phone": string,"id"?: never,"notes"?: string | null,"passengers": number,"promoter_id"?: number | null,"promoter_payment_id"?: number | null,"status": string,"unit_price_cents": number
+                    "activity_cents"?: never,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"commission_cents"?: number | null,"commission_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"departure_id": number,"hold_expires_at"?: string | null,"holder_email"?: string | null,"holder_name": string,"holder_phone": string,"id"?: never,"list_cents"?: number | null,"notes"?: string | null,"pack_id"?: number | null,"passengers": number,"promo_id"?: number | null,"promoter_id"?: number | null,"promoter_payment_id"?: number | null,"status": string,"unit_price_cents": number
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"commission_cents"?: number | null,"commission_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"departure_id"?: number,"hold_expires_at"?: string | null,"holder_email"?: string | null,"holder_name"?: string,"holder_phone"?: string,"id"?: never,"notes"?: string | null,"passengers"?: number,"promoter_id"?: number | null,"promoter_payment_id"?: number | null,"status"?: string,"unit_price_cents"?: number
+                    "activity_cents"?: never,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"commission_cents"?: number | null,"commission_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"departure_id"?: number,"hold_expires_at"?: string | null,"holder_email"?: string | null,"holder_name"?: string,"holder_phone"?: string,"id"?: never,"list_cents"?: number | null,"notes"?: string | null,"pack_id"?: number | null,"passengers"?: number,"promo_id"?: number | null,"promoter_id"?: number | null,"promoter_payment_id"?: number | null,"status"?: string,"unit_price_cents"?: number
                   }
                   Relationships: [
                     {
@@ -126,6 +126,24 @@ isOneToOne: false
       columns: ["departure_id"]
 isOneToOne: false
       referencedRelation: "departures"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "booking_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_promo_id_fkey"
+      columns: ["promo_id"]
+isOneToOne: false
+      referencedRelation: "promos"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bookings_promoter_id_fkey"
@@ -379,6 +397,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"promo_activities": {
+                  Row: {
+                    "activity_id": number,"promo_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id": number,"promo_id": number
+                  }
+                  Update: {
+                    "activity_id"?: number,"promo_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_activities_activity_id_fkey"
+      columns: ["activity_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_activities_promo_id_fkey"
+      columns: ["promo_id"]
+isOneToOne: false
+      referencedRelation: "promos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"promo_extras": {
+                  Row: {
+                    "extra_id": number,"promo_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "extra_id": number,"promo_id": number
+                  }
+                  Update: {
+                    "extra_id"?: number,"promo_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_extras_extra_id_fkey"
+      columns: ["extra_id"]
+isOneToOne: false
+      referencedRelation: "extras"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_extras_promo_id_fkey"
+      columns: ["promo_id"]
+isOneToOne: false
+      referencedRelation: "promos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"promos": {
+                  Row: {
+                    "active": boolean,"created_at": string,"created_by": string | null,"id": number,"max_passengers": number | null,"name": string,"price_cents": number,"pricing": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: never,"max_passengers"?: number | null,"name": string,"price_cents": number,"pricing": string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: never,"max_passengers"?: number | null,"name"?: string,"price_cents"?: number,"pricing"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"promoter_payments": {
                   Row: {
                     "amount_cents": number,"created_at": string,"created_by": string | null,"id": number,"method": string,"notes": string | null,"paid_on": string,"payout_account": string | null,"period_to": string,"promoter_id": number,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
@@ -488,7 +578,7 @@ isOneToOne: false
           Views: {
             "booking_summaries": {
                   Row: {
-                    "activity_id": number,"activity_name": string,"balance_cents": number | null,"cancel_reason": string | null,"cancelled_at": string | null,"collected_cents": number | null,"commission_cents": number | null,"commission_on": string | null,"commission_settled": boolean | null,"covered_cents": number | null,"created_at": string,"created_by": string | null,"date": string,"departure_id": number,"deposit_cents": number | null,"effective_status": string | null,"hold_expires_at": string | null,"holder_email": string | null,"holder_name": string,"holder_phone": string,"id": number,"notes": string | null,"occupies": boolean | null,"passengers": number,"payment_status": string | null,"promoter_id": number | null,"promoter_name": string | null,"start_time": string,"status": string,"total_cents": number | null,"unit_price_cents": number
+                    "activity_cents": number | null,"activity_id": number,"activity_name": string,"balance_cents": number | null,"cancel_reason": string | null,"cancelled_at": string | null,"collected_cents": number | null,"commission_cents": number | null,"commission_on": string | null,"commission_settled": boolean | null,"covered_cents": number | null,"created_at": string,"created_by": string | null,"date": string,"departure_id": number,"deposit_cents": number | null,"effective_status": string | null,"hold_expires_at": string | null,"holder_email": string | null,"holder_name": string,"holder_phone": string,"id": number,"list_cents": number | null,"notes": string | null,"occupies": boolean | null,"pack_id": number | null,"passengers": number,"payment_status": string | null,"promo_id": number | null,"promo_name": string | null,"promoter_id": number | null,"promoter_name": string | null,"start_time": string,"status": string,"total_cents": number | null,"unit_price_cents": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -503,6 +593,24 @@ isOneToOne: false
       columns: ["departure_id"]
 isOneToOne: false
       referencedRelation: "departures"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "booking_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_promo_id_fkey"
+      columns: ["promo_id"]
+isOneToOne: false
+      referencedRelation: "promos"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bookings_promoter_id_fkey"
@@ -524,14 +632,23 @@ isOneToOne: false
             "add_expense":
 { Args: { "p_activity_id": number,"p_amount_cents": number,"p_category": string,"p_detail": string,"p_spent_on": string }; Returns: number
                            },
+"booking_pack":
+{ Args: { "p_booking_id": number }; Returns: Json
+                           },
 "calendar_range":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"cancel_pack":
+{ Args: { "p_booking_id": number,"p_reason": string }; Returns: undefined
                            },
 "create_app_user":
 { Args: { "p_created_by": string,"p_email": string,"p_full_name": string,"p_guide_id"?: number,"p_guide_phone"?: string,"p_id": string,"p_role": string }; Returns: undefined
                            },
 "create_booking":
 { Args: { "p_activity_id": number,"p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_start_time": string }; Returns: number
+                           },
+"create_promo_booking":
+{ Args: { "p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_promo_id": number,"p_times": Json }; Returns: number
                            },
 "day_schedule":
 { Args: { "p_date": string }; Returns: Json
@@ -563,6 +680,9 @@ isOneToOne: false
 "pay_promoter":
 { Args: { "p_expected_cents": number,"p_method": string,"p_notes": string,"p_paid_on": string,"p_period_to": string,"p_promoter_id": number }; Returns: number
                            },
+"promo_performance":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "promoter_settlement":
 { Args: { "p_until": string }; Returns: Json
                            },
@@ -574,6 +694,9 @@ isOneToOne: false
                            },
 "revoke_user_sessions":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"save_promo":
+{ Args: { "p_activity_ids": (number)[],"p_extra_ids": (number)[],"p_id": number,"p_max_passengers": number,"p_name": string,"p_price_cents": number,"p_pricing": string }; Returns: number
                            },
 "set_booking_commission":
 { Args: { "p_booking_id": number,"p_promoter_id": number }; Returns: undefined
