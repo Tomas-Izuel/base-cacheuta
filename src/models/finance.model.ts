@@ -5,7 +5,7 @@ import "server-only";
 import type { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { expenseSchema } from "./finance.schema";
-import type { ExpenseCategory, ExpenseList, FinanceSummary, IncomeList, PaymentMethod, Period } from "./types";
+import type { ExpenseCategory, ExpenseList, FinanceSummary, IncomeList, PaymentMethod, Period, PromoPerformance } from "./types";
 
 /** `activityId` null = todas; con una, todo el resumen es solo de ella (sin los gastos generales). */
 export async function financeSummary({ from, to }: Period, activityId: number | null = null): Promise<FinanceSummary> {
@@ -13,6 +13,14 @@ export async function financeSummary({ from, to }: Period, activityId: number | 
   const { data, error } = await supabase.rpc("finance_summary", { p_from: from, p_to: to, p_activity_id: activityId ?? undefined });
   if (error) throw error;
   return data as unknown as FinanceSummary;
+}
+
+/** Una entrada por promo activa o con reservas en el período o en el anterior; sumas y comparación las hace la base. */
+export async function promoPerformance({ from, to }: Period): Promise<PromoPerformance[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("promo_performance", { p_from: from, p_to: to });
+  if (error) throw error;
+  return data as unknown as PromoPerformance[];
 }
 
 /** `limit` null = todos los renglones (el CSV). Los anulados vienen con `voided` y no suman en `collectedCents`. */

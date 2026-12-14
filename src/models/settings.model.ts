@@ -8,13 +8,13 @@ import { formatTime } from "@/lib/dates";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { z } from "zod";
-import type { accountSchema, activitySchema, extraSchema, holidaySchema, scheduleSlotSchema, seasonSchema } from "./settings.schema";
-import type { Account, Activity, Extra, Holiday, ScheduleSlot, Season } from "./types";
+import type { accountSchema, activitySchema, extraSchema, holidaySchema, promoSchema, scheduleSlotSchema, seasonSchema } from "./settings.schema";
+import type { Account, Activity, Extra, Holiday, Promo, ScheduleSlot, Season } from "./types";
 
 // Hoy hay un puñado de filas; el tope evita que PostgREST trunque en silencio.
 const LIST_LIMIT = 200;
 
-type ActiveTable = "activities" | "extras" | "accounts" | "holidays";
+type ActiveTable = "activities" | "extras" | "accounts" | "holidays" | "promos";
 type WritableTable = ActiveTable | "seasons";
 
 const toActivity = (r: Omit<Tables<"activities">, "created_at" | "created_by">): Activity => ({
@@ -64,6 +64,30 @@ export async function listExtras(): Promise<Extra[]> {
     .limit(LIST_LIMIT);
   if (error) throw error;
   return data.map(toExtra);
+}
+
+/** Promos por nombre, con las actividades y adicionales que incluyen (y sus nombres) en una sola consulta. */
+export async function listPromos(): Promise<Promo[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("promos")
+    .select("id, name, pricing, price_cents, max_passengers, active, promo_activities(activity_id, activities(name)), promo_extras(extra_id, extras(name))")
+    .order("name")
+    .order("id")
+    .limit(LIST_LIMIT);
+  if (error) throw error;
+  // shortcut: los renglones de una promo (decenas como mucho) no se paginan; se ordenan acá porque PostgREST no ordena por una tabla embebida de segundo nivel.
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "es");
+  return data.map((p) => ({
+    id: p.id,
+    name: p.name,
+    pricing: p.pricing as Promo["pricing"],
+    priceCents: p.price_cents,
+    maxPassengers: p.max_passengers,
+    active: p.active,
+    activities: p.promo_activities.map((r) => ({ activityId: r.activity_id, name: r.activities.name })).sort(byName),
+    extras: p.promo_extras.map((r) => ({ extraId: r.extra_id, name: r.extras.name })).sort(byName),
+  }));
 }
 
 export async function listAccounts(): Promise<Account[]> {
@@ -183,6 +207,23 @@ export const saveAccountRow = (v: z.output<typeof accountSchema>, id?: number) =
 export const saveHolidayRow = (v: z.output<typeof holidaySchema>, id?: number) =>
   upsertRow("holidays", (id === undefined ? { date: v.date, name: v.name } : { name: v.name }) as TablesInsert<"holidays">, id);
 
+/** Crea (sin id) o reemplaza una promo con sus renglones, en una transacción (RPC). No toca `active`. Devuelve el id. */
+export async function savePromoRow(v: z.output<typeof promoSchema>, id?: number): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("save_promo", {
+    // Los tipos generados no admiten null en `p_id`; la función lo acepta (sin id crea).
+    p_id: id as number,
+    p_name: v.name,
+    p_pricing: v.pricing,
+    p_price_cents: v.price,
+    p_max_passengers: v.maxPassengers as number,
+    p_activity_ids: v.activityIds,
+    p_extra_ids: v.extraIds,
+  });
+  if (error) throw error;
+  return data;
+}
+
 /** Activar o desactivar. false = no existe. */
 export async function setRowActive(table: ActiveTable, id: number, active: boolean): Promise<boolean> {
   const supabase = await createClient();
@@ -210,10 +251,19 @@ export async function deleteScheduleSlot(id: number): Promise<boolean> {
   return data.length > 0;
 }
 
-/** false = no existe. La base borra en cascada los horarios de la temporada. */
-export async function deleteSeasonRow(id: number): Promise<boolean> {
+/** false = no existe. Si la fila está en uso, el error de FK sube tal cual: lo decide la base, no un chequeo previo. */
+async function deleteById(table: "seasons" | "promos" | "activities", id: number): Promise<boolean> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("seasons").delete().eq("id", id).select("id");
+  const { data, error } = await supabase.from(table).delete().eq("id", id).select("id");
   if (error) throw error;
   return data.length > 0;
 }
+
+/** La base borra en cascada los horarios de la temporada. */
+export const deleteSeasonRow = (id: number) => deleteById("seasons", id);
+
+/** Solo una promo sin reservas; los renglones se van con ella. */
+export const deletePromoRow = (id: number) => deleteById("promos", id);
+
+/** Solo una actividad sin salidas, bajadas, egresos ni promos; sus horarios de plantilla se van con ella. */
+export const deleteActivityRow = (id: number) => deleteById("activities", id);

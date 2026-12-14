@@ -4,7 +4,6 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useFieldArray, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
@@ -14,8 +13,8 @@ import { formatTime, isCalendarDate } from "@/lib/dates";
 import { depositCents, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { bookingSchema } from "@/models/bookings.schema";
-import type { Activity, DaySlot, Extra } from "@/models/types";
-import { ActivityIcon, activityTone } from "@/views/shared/activity-pill";
+import type { Activity, Extra, Promo } from "@/models/types";
+import { ActivityIcon, ActivityPill, activityTone } from "@/views/shared/activity-pill";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { DateField } from "@/views/shared/date-field";
 import { FormAlert } from "@/views/shared/form-alert";
@@ -23,15 +22,18 @@ import { FormField, TextField } from "@/views/shared/form-field";
 import { Money } from "@/views/shared/money";
 import { QuantityStepper } from "@/views/shared/quantity-stepper";
 import { SubmitButton } from "@/views/shared/submit-button";
-import { TimeField } from "@/views/shared/time-field";
 import { useActionForm } from "@/views/shared/use-action-form";
+import { PromoPicker } from "./promo-picker";
+import { freeSeats, SlotPicker, type PickerSlot } from "./slot-picker";
 
-type Exceeded = { capacity: number; occupied: number; requested: number };
+// Con promo, la base dice cuál de las salidas del pack no tiene lugar.
+type Exceeded = { capacity: number; occupied: number; requested: number; activityId?: number; startTime?: string };
 
 export function NewBookingForm({
   date,
   activities,
   extras,
+  promos,
   slots,
   initialActivityId,
   initialTime,
@@ -40,7 +42,9 @@ export function NewBookingForm({
   date: string;
   activities: Activity[];
   extras: Extra[];
-  slots: Pick<DaySlot, "activityId" | "startTime" | "capacity" | "occupied">[];
+  /** Las que se pueden reservar hoy; sin ninguna, el formulario es el de siempre. */
+  promos: Promo[];
+  slots: PickerSlot[];
   initialActivityId: string;
   initialTime: string;
   /** En el panel lateral el resumen es el pie fijo del panel; en la página, queda pegado abajo de la ventana. */
@@ -68,6 +72,8 @@ export function NewBookingForm({
     defaultValues: {
       activityId: initialActivityId,
       date,
+      promoId: "",
+      times: [],
       startTime: initialTime,
       holderName: "",
       holderPhone: "",
@@ -88,50 +94,50 @@ export function NewBookingForm({
     onSuccess: ({ id }) => saved(id),
   });
   const { control, register, setValue, formState } = form;
-  const { fields, append, remove } = useFieldArray({ control, name: "extras" });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "extras" });
 
   const activityId = Number(useWatch({ control, name: "activityId" }));
   const startTime = String(useWatch({ control, name: "startTime" }) ?? "");
   const passengers = Number(useWatch({ control, name: "passengers" }));
   const watchedExtras = useWatch({ control, name: "extras" }) ?? [];
+  const promoId = Number(useWatch({ control, name: "promoId" }));
+  const promo = promos.find((p) => p.id === promoId);
+  const times = useWatch({ control, name: "times" }) ?? [];
 
   const activity = activities.find((a) => a.id === activityId);
   const activitySlots = slots.filter((s) => s.activityId === activityId);
-  // Un horario que no está entre los de la actividad se escribe a mano.
-  const [custom, setCustom] = useState(
-    () =>
-      initialTime !== "" &&
-      !slots.some(
-        (s) =>
-          s.activityId === Number(initialActivityId) &&
-          formatTime(s.startTime) === initialTime,
-      ),
-  );
-  const showCustom =
-    custom || (activity !== undefined && activitySlots.length === 0);
-
-  // Lugares libres de la salida elegida; sin salida creada, rige el cupo de la actividad.
-  const slot = activitySlots.find((s) => formatTime(s.startTime) === startTime);
-  const free = slot
-    ? slot.capacity - slot.occupied
-    : startTime && activity
-      ? activity.capacity
-      : null;
   const validPassengers = Number.isInteger(passengers) && passengers > 0;
   // Cuántas personas sobran respecto de los lugares libres (0 si entra).
-  const overBy = free !== null && validPassengers ? Math.max(passengers - Math.max(free, 0), 0) : 0;
+  const overBy = (free: number | null) => (free !== null && validPassengers ? Math.max(passengers - Math.max(free, 0), 0) : 0);
+
+  // Las salidas que se piden: una con la reserva común, una por actividad con promo. Cada una con su cupo.
+  const departures = promo
+    ? promo.activities.map((pa, i) => ({ name: pa.name, free: freeSeats(slots, activities.find((a) => a.id === pa.activityId), times[i]?.startTime ?? "") }))
+    : [{ name: activity?.name ?? "", free: freeSeats(slots, activity, startTime) }];
+  const full = departures.map((d) => ({ ...d, over: overBy(d.free) })).filter((d) => d.over > 0);
+  const [{ free }] = departures;
+  const over = full.reduce((most, d) => Math.max(most, d.over), 0);
 
   // Única aritmética en el cliente: la vista previa del total con los precios que dio el servidor.
-  // La reserva congela sus precios en la base.
+  // La reserva congela sus precios en la base, y con promo el reparto entre actividades también lo decide la base.
+  const priceOf = (list: { id: number; priceCents: number }[], id: number) => list.find((x) => x.id === id)?.priceCents ?? 0;
   const extrasTotal = watchedExtras.reduce((sum, e) => {
     const qty = Number(e.quantity);
-    const price =
-      extras.find((x) => x.id === Number(e.extraId))?.priceCents ?? 0;
-    return sum + (Number.isInteger(qty) && qty > 0 ? qty * price : 0);
+    return sum + (Number.isInteger(qty) && qty > 0 ? qty * priceOf(extras, Number(e.extraId)) : 0);
   }, 0);
-  const total =
-    activity && validPassengers
+  const total = promo
+    ? validPassengers
+      ? (promo.pricing === "group" ? promo.priceCents : promo.priceCents * passengers) + extrasTotal
+      : null
+    : activity && validPassengers
       ? passengers * activity.priceCents + extrasTotal
+      : null;
+  // Lo que saldría sin promo, a precio de lista: las actividades y los adicionales de la promo, por persona.
+  const listTotal =
+    promo && validPassengers
+      ? promo.activities.reduce((sum, a) => sum + passengers * priceOf(activities, a.activityId), 0) +
+        promo.extras.reduce((sum, e) => sum + passengers * priceOf(extras, e.extraId), 0) +
+        extrasTotal
       : null;
 
   function changeDate(value: string) {
@@ -142,9 +148,15 @@ export function NewBookingForm({
       );
   }
 
-  function pickTime(time: string) {
-    setCustom(false);
-    setValue("startTime", time, { shouldDirty: true, shouldValidate: true });
+  // Cambiar de promo (o volver a "sin promo") empieza de cero los horarios, sin errores viejos.
+  function pickPromo(next: Promo | null) {
+    setValue("promoId", next ? String(next.id) : "");
+    setValue("times", next ? next.activities.map((a) => ({ activityId: String(a.activityId), startTime: "" })) : []);
+    setValue("startTime", "");
+    form.clearErrors(["promoId", "times", "activityId", "startTime", "passengers"]);
+    // Un adicional que la promo ya incluye no se carga de nuevo como suelto.
+    if (next) replace(watchedExtras.filter((e) => !next.extras.some((x) => x.extraId === Number(e.extraId))));
+    if (next?.pricing === "group" && passengers > (next.maxPassengers ?? 0)) setValue("passengers", String(next.maxPassengers));
   }
 
   function forceCreate() {
@@ -157,10 +169,11 @@ export function NewBookingForm({
     });
   }
 
-  const slotError = formState.errors.startTime?.message;
   const people = validPassengers
     ? `${passengers} ${passengers === 1 ? "persona" : "personas"}`
     : null;
+  const looseExtras = promo ? extras.filter((e) => !promo.extras.some((x) => x.extraId === e.id)) : extras;
+  const exceededName = activities.find((a) => a.id === exceeded?.activityId)?.name;
 
   return (
     <form
@@ -178,69 +191,82 @@ export function NewBookingForm({
 
         <fieldset className="flex flex-col gap-5">
           <legend className="mb-4 text-xl font-semibold">Cuándo</legend>
-          <Controller
-            control={control}
-            name="activityId"
-            render={({ field, fieldState }) => (
-              <div
-                role="group"
-                aria-labelledby="activity-legend"
-                aria-describedby={fieldState.error ? "activity-error" : undefined}
-                className="flex flex-col gap-2"
-              >
-                <p id="activity-legend" className="font-medium">
-                  Actividad
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {activities.map((a) => {
-                    const tone = activityTone(a.id);
-                    const selected = Number(field.value) === a.id;
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        aria-pressed={selected}
-                        className={cn(
-                          "inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-4 text-[1.0625rem] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ink",
-                          !selected &&
-                            "border-line bg-white text-ink hover:bg-chrome",
-                        )}
-                        style={
-                          selected
-                            ? {
-                                background: tone.bg,
-                                color: tone.fg,
-                                borderColor: tone.dot,
-                              }
-                            : undefined
-                        }
-                        onClick={() => {
-                          field.onChange(String(a.id));
-                          // Los horarios son por actividad: si el elegido no existe en la nueva, se vuelve a elegir.
-                          const next = slots.filter(
-                            (x) => x.activityId === a.id,
-                          );
-                          if (
-                            !next.some(
-                              (x) => formatTime(x.startTime) === startTime,
-                            )
-                          )
-                            setValue("startTime", "");
-                          setCustom(false);
-                        }}
-                      >
-                        <ActivityIcon name={a.name} className="size-5" />
-                        {a.name}
-                      </button>
-                    );
-                  })}
-                </div>
-                {fieldState.error && (
-                  <FieldError id="activity-error">{fieldState.error.message}</FieldError>
-                )}
+          {promos.length > 0 && (
+            <PromoPicker promos={promos} value={promo?.id ?? null} onChange={(id) => pickPromo(promos.find((p) => p.id === id) ?? null)} error={formState.errors.promoId?.message} />
+          )}
+          {promo ? (
+            <div className="flex flex-col gap-2">
+              <p className="font-medium">Incluye</p>
+              <div className="flex flex-wrap gap-2">
+                {promo.activities.map((a) => (
+                  <ActivityPill key={a.activityId} activityId={a.activityId} name={a.name} />
+                ))}
               </div>
-            )}
-          />
+            </div>
+          ) : (
+            <Controller
+              control={control}
+              name="activityId"
+              render={({ field, fieldState }) => (
+                <div
+                  role="group"
+                  aria-labelledby="activity-legend"
+                  aria-describedby={fieldState.error ? "activity-error" : undefined}
+                  className="flex flex-col gap-2"
+                >
+                  <p id="activity-legend" className="font-medium">
+                    Actividad
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {activities.map((a) => {
+                      const tone = activityTone(a.id);
+                      const selected = Number(field.value) === a.id;
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          aria-pressed={selected}
+                          className={cn(
+                            "inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-4 text-[1.0625rem] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ink",
+                            !selected &&
+                              "border-line bg-white text-ink hover:bg-chrome",
+                          )}
+                          style={
+                            selected
+                              ? {
+                                  background: tone.bg,
+                                  color: tone.fg,
+                                  borderColor: tone.dot,
+                                }
+                              : undefined
+                          }
+                          onClick={() => {
+                            field.onChange(String(a.id));
+                            // Los horarios son por actividad: si el elegido no existe en la nueva, se vuelve a elegir.
+                            const next = slots.filter(
+                              (x) => x.activityId === a.id,
+                            );
+                            if (
+                              !next.some(
+                                (x) => formatTime(x.startTime) === startTime,
+                              )
+                            )
+                              setValue("startTime", "");
+                          }}
+                        >
+                          <ActivityIcon name={a.name} className="size-5" />
+                          {a.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {fieldState.error && (
+                    <FieldError id="activity-error">{fieldState.error.message}</FieldError>
+                  )}
+                </div>
+              )}
+            />
+          )}
 
           <Controller
             control={control}
@@ -259,77 +285,32 @@ export function NewBookingForm({
             )}
           />
 
-          <div
-            role="group"
-            aria-labelledby="time-legend"
-            aria-describedby={slotError && !showCustom ? "time-error" : undefined}
-            className="flex flex-col gap-2"
-          >
-            <p id="time-legend" className="font-medium">
-              Horario
-            </p>
-            {activity === undefined ? (
-              <p className="text-muted-foreground">
-                Elegí primero la actividad para ver sus horarios.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {activitySlots.map((s) => {
-                  const time = formatTime(s.startTime);
-                  const left = s.capacity - s.occupied;
-                  const selected = !showCustom && startTime === time;
-                  return (
-                    <Button
-                      key={time}
-                      type="button"
-                      variant="outline"
-                      aria-pressed={selected}
-                      className={cn(
-                        "h-auto min-h-16 min-w-28 flex-col gap-0 rounded-2xl px-5 py-2",
-                        selected &&
-                          "border-ink bg-ink text-white hover:bg-ink hover:text-white",
-                      )}
-                      onClick={() => pickTime(time)}
-                    >
-                      <span className="text-xl font-semibold tabular-nums">
-                        {time}
-                      </span>
-                      <span className="text-base font-normal tabular-nums">
-                        {left > 0 ? `quedan ${left}` : "completo"}
-                      </span>
-                    </Button>
-                  );
-                })}
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-pressed={showCustom}
-                  className={cn(
-                    "h-auto min-h-16 rounded-2xl px-5",
-                    showCustom &&
-                      "border-ink bg-ink text-white hover:bg-ink hover:text-white",
-                  )}
-                  onClick={() => {
-                    setCustom(true);
-                    setValue("startTime", "");
-                  }}
-                >
-                  Otro horario
-                </Button>
-              </div>
-            )}
-            {showCustom ? (
-              <Controller
-                control={control}
-                name="startTime"
-                render={({ field }) => (
-                  <TimeField label="Hora de salida" value={field.value} error={slotError} onChange={field.onChange} />
-                )}
-              />
-            ) : (
-              slotError && <FieldError id="time-error">{slotError}</FieldError>
-            )}
-          </div>
+          {promo ? (
+            <div className="flex flex-col gap-6">
+              {formState.errors.times?.message && <FieldError>{formState.errors.times.message}</FieldError>}
+              {promo.activities.map((pa, i) => (
+                <SlotPicker
+                  key={`${promo.id}-${pa.activityId}`}
+                  label={`Horario de ${pa.name}`}
+                  activity={activities.find((a) => a.id === pa.activityId)}
+                  slots={slots.filter((s) => s.activityId === pa.activityId)}
+                  value={times[i]?.startTime ?? ""}
+                  onChange={(time) => setValue(`times.${i}.startTime`, time, { shouldDirty: true, shouldValidate: true })}
+                  error={formState.errors.times?.[i]?.startTime?.message}
+                />
+              ))}
+            </div>
+          ) : (
+            <SlotPicker
+              key={activityId}
+              label="Horario"
+              activity={activity}
+              slots={activitySlots}
+              value={startTime}
+              onChange={(time) => setValue("startTime", time, { shouldDirty: true, shouldValidate: true })}
+              error={formState.errors.startTime?.message}
+            />
+          )}
         </fieldset>
 
         <div className="border-t border-line pt-6">
@@ -366,7 +347,15 @@ export function NewBookingForm({
               render={({ field, fieldState }) => (
                 <FormField
                   label="Cantidad de personas"
-                  hint={free === null || overBy > 0 ? undefined : `Quedan ${free} ${free === 1 ? "lugar" : "lugares"} en esta salida.`}
+                  hint={
+                    promo
+                      ? promo.pricing === "group"
+                        ? `Esta promo es para hasta ${promo.maxPassengers} personas.`
+                        : undefined
+                      : free === null || over > 0
+                        ? undefined
+                        : `Quedan ${free} ${free === 1 ? "lugar" : "lugares"} en esta salida.`
+                  }
                   error={fieldState.error?.message}
                 >
                   {(c) => (
@@ -374,7 +363,8 @@ export function NewBookingForm({
                       {...c}
                       {...field}
                       value={String(field.value ?? "")}
-                      className={cn(overBy > 0 && "border-warn ring-3 ring-warn/25")}
+                      max={promo?.pricing === "group" ? (promo.maxPassengers ?? undefined) : undefined}
+                      className={cn(over > 0 && "border-warn ring-3 ring-warn/25")}
                     />
                   )}
                 </FormField>
@@ -383,17 +373,28 @@ export function NewBookingForm({
             <FormAlert
               tone="warn"
               message={
-                overBy > 0 && (
+                over > 0 &&
+                (promo ? (
+                  <>
+                    <p className="text-lg font-semibold">Te pasás del cupo en {full.map((d) => d.name).join(" y ")}</p>
+                    {full.map((d) => (
+                      <p key={d.name}>
+                        {d.name}: {d.free! > 0 ? `quedan ${d.free} ${d.free === 1 ? "lugar" : "lugares"}` : "la salida ya está completa"} y estás cargando {passengers}.
+                      </p>
+                    ))}
+                    <p>Podés guardarla igual: te vamos a pedir que lo confirmes.</p>
+                  </>
+                ) : (
                   <>
                     <p className="text-lg font-semibold">
-                      Te pasás del cupo por {overBy} {overBy === 1 ? "persona" : "personas"}
+                      Te pasás del cupo por {over} {over === 1 ? "persona" : "personas"}
                     </p>
                     <p>
                       {free! > 0 ? `Quedan ${free} ${free === 1 ? "lugar" : "lugares"}` : "La salida ya está completa"} y estás
                       cargando {passengers}. Podés guardarla igual: te vamos a pedir que lo confirmes.
                     </p>
                   </>
-                )
+                ))
               }
             />
           </fieldset>
@@ -402,9 +403,19 @@ export function NewBookingForm({
         <div className="border-t border-line pt-6">
           <fieldset className="flex flex-col gap-5">
             <legend className="mb-4 text-xl font-semibold">Adicionales</legend>
-            {extras.length > 0 && (
+            {promo && promo.extras.length > 0 && (
               <ul className="divide-y divide-line">
-                {extras.map((extra) => {
+                {promo.extras.map((e) => (
+                  <li key={e.extraId} className="flex min-h-11 flex-wrap items-center gap-x-3 py-2">
+                    <span>{e.name}</span>
+                    <span className="text-muted-foreground">Incluido en la promo</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {looseExtras.length > 0 && (
+              <ul className="divide-y divide-line">
+                {looseExtras.map((extra) => {
                   const index = fields.findIndex(
                     (f) => Number(f.extraId) === extra.id,
                   );
@@ -477,19 +488,19 @@ export function NewBookingForm({
         <div className="flex min-w-0 flex-col" aria-live="polite">
           {total === null ? (
             <span className="text-muted-foreground">
-              Elegí la actividad y las personas para ver el total.
+              {promo ? "Elegí las personas para ver el total." : "Elegí la actividad y las personas para ver el total."}
             </span>
           ) : (
             <>
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-muted-foreground">
-                  {[activity?.name, startTime || null, people]
+                  {(promo ? [`Promo ${promo.name}`, people] : [activity?.name, startTime || null, people])
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
-                {overBy > 0 && (
+                {over > 0 && (
                   <span className="shrink-0 rounded-full bg-warn-soft px-2 py-0.5 font-semibold text-warn">
-                    Se pasa del cupo por {overBy}
+                    Se pasa del cupo por {over}
                   </span>
                 )}
               </span>
@@ -506,6 +517,12 @@ export function NewBookingForm({
                   />
                 </span>
               </span>
+              {listTotal !== null && (
+                <span className={cn("text-base", total > listTotal ? "font-semibold text-warn" : "text-muted-foreground")}>
+                  {total > listTotal ? "Con la promo sale más caro: sin promo saldría " : "Sin promo saldría "}
+                  <Money cents={listTotal} />
+                </span>
+              )}
             </>
           )}
         </div>
@@ -525,7 +542,7 @@ export function NewBookingForm({
         title="La salida no tiene lugar"
         description={
           exceeded
-            ? `Quedan ${Math.max(exceeded.capacity - exceeded.occupied, 0)} lugares y estás cargando ${exceeded.requested}. ¿Cargar igual?`
+            ? `${exceededName ? `La salida de ${exceededName} de las ${formatTime(exceeded.startTime ?? "")} no tiene lugar. ` : ""}Quedan ${Math.max(exceeded.capacity - exceeded.occupied, 0)} lugares y estás cargando ${exceeded.requested}. ¿Cargar igual?`
             : ""
         }
         confirmLabel="Cargar igual"

@@ -14,6 +14,35 @@ export const extraSchema = z.object({
   price: money("Ingresá el precio por persona. Si no se cobra, poné 0."),
 });
 
+const promoBase = {
+  name: requiredText("Ingresá el nombre de la promo, por ejemplo Cabalgata con asado.", 60),
+  activityIds: z.array(selectedId("Elegí la actividad.")).min(1, "Elegí al menos una actividad."),
+  extraIds: z.array(selectedId("Elegí el adicional.")),
+};
+
+/**
+ * Una promo con un precio único: del grupo (hasta N personas) o por persona. Con `person` el tope se ignora
+ * (un valor viejo de un campo oculto no traba el guardado) y sale null.
+ */
+export const promoSchema = z.discriminatedUnion(
+  "pricing",
+  [
+    z.object({
+      ...promoBase,
+      pricing: z.literal("group"),
+      price: money("Ingresá el precio de la promo para todo el grupo."),
+      maxPassengers: wholeNumber("Ingresá para cuántas personas es la promo, de 1 en adelante.").max(999, "La promo no puede ser para más de 999 personas."),
+    }),
+    z.object({
+      ...promoBase,
+      pricing: z.literal("person"),
+      price: money("Ingresá el precio de la promo por persona."),
+      maxPassengers: z.unknown().transform(() => null),
+    }),
+  ],
+  { error: "Elegí si el precio es para todo el grupo o por persona." },
+);
+
 export const seasonSchema = z
   .object({
     name: requiredText("Ingresá un nombre para la temporada, por ejemplo Verano 2027.", 60),
@@ -64,6 +93,7 @@ export const accountSchema = z
 
 export type ActivityInput = z.input<typeof activitySchema>;
 export type ExtraInput = z.input<typeof extraSchema>;
+export type PromoInput = z.input<typeof promoSchema>;
 export type SeasonInput = z.input<typeof seasonSchema>;
 export type HolidayInput = z.input<typeof holidaySchema>;
 export type ScheduleSlotInput = z.input<typeof scheduleSlotSchema>;

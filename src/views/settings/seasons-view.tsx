@@ -7,7 +7,8 @@ import { ActivityPill } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
-import { DeleteSeasonButton } from "./delete-season-button";
+import { deleteSeason } from "@/controllers/settings.actions";
+import { DeleteSettingButton } from "./delete-setting-button";
 import { SeasonDialog } from "./season-dialog";
 import { SlotChip } from "./slot-chip";
 import { SlotDialog } from "./slot-dialog";
@@ -76,7 +77,16 @@ function SeasonSection({ season, activities }: { season: SeasonWithSlots; activi
         </div>
         <div className="flex flex-wrap gap-2">
           <SeasonDialog season={season} />
-          <DeleteSeasonButton id={season.id} name={season.name} />
+          <DeleteSettingButton
+            id={season.id}
+            name={season.name}
+            label={`Eliminar la temporada ${season.name}`}
+            title={`Eliminar la temporada ${season.name}`}
+            description="Se eliminan también todos los horarios de esta temporada. Las salidas y reservas que ya están cargadas no cambian."
+            confirmLabel="Eliminar temporada"
+            success={`Se eliminó la temporada ${season.name}.`}
+            action={deleteSeason}
+          />
         </div>
       </header>
       {/* Una fila por actividad: sus horarios se acomodan en renglones, sean 2 o 12. */}

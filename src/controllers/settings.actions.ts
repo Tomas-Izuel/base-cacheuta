@@ -8,26 +8,33 @@ import {
   activitySchema,
   extraSchema,
   holidaySchema,
+  promoSchema,
   scheduleSlotSchema,
   seasonSchema,
   type AccountInput,
   type ActivityInput,
   type ExtraInput,
   type HolidayInput,
+  type PromoInput,
   type ScheduleSlotInput,
   type SeasonInput,
 } from "@/models/settings.schema";
 import type { ActionResult } from "@/models/types";
-import { failure, invalidInput } from "./action-result";
+import { failure, idSchema, invalidInput, notFound } from "./action-result";
 import { requireRole } from "./session.controller";
-
-const idSchema = z.number().int().positive();
 
 // Restricciones de la base → campo y texto. Se busca por el NOMBRE de la restricción, no por el
 // texto del mensaje de Postgres. 23505 único, 23P01 exclusión, 23503 clave foránea.
-const CONSTRAINT_ERRORS: Record<string, { field: string; message: string }> = {
+// Sin `field`: es un borrado que la FK frenó porque la fila ya se usó; vuelve con `code: "in_use"` para que la pantalla ofrezca desactivar.
+const CONSTRAINT_ERRORS: Record<string, { field?: string; message: string }> = {
   activities_name_key: { field: "name", message: "Ya hay una actividad con ese nombre." },
   extras_name_key: { field: "name", message: "Ya hay un adicional con ese nombre." },
+  promos_name_key: { field: "name", message: "Ya hay una promo con ese nombre." },
+  bookings_promo_id_fkey: { message: "Esta promo ya tiene reservas: desactivala para que no aparezca más." },
+  departures_activity_id_fkey: { message: "Esta actividad ya tiene reservas: desactivala para que no aparezca más." },
+  guide_counts_activity_id_fkey: { message: "Esta actividad tiene bajadas de guías cargadas: desactivala para que no aparezca más." },
+  expenses_activity_id_fkey: { message: "Esta actividad tiene egresos cargados: desactivala para que no aparezca más." },
+  promo_activities_activity_id_fkey: { message: "Esta actividad está en una promo. Sacala de la promo o borrá la promo, y volvé a intentar." },
   holidays_date_key: { field: "date", message: "Ya hay un feriado ese día. Si está oculto, volvé a mostrarlo." },
   seasons_no_overlap: { field: "startsOn", message: "Ya hay una temporada que incluye esas fechas." },
   schedule_slots_unique: { field: "startTime", message: "Esa actividad ya tiene ese horario en esta temporada." },
@@ -41,13 +48,11 @@ function writeFailure(err: unknown, context: Record<string, unknown>): ActionRes
     const hit = Object.entries(CONSTRAINT_ERRORS).find(([name]) => e.message?.includes(`"${name}"`));
     if (hit) {
       const { field, message } = hit[1];
-      return { ok: false, message, fieldErrors: { [field]: [message] } };
+      return field ? { ok: false, message, fieldErrors: { [field]: [message] } } : { ok: false, message, code: "in_use" };
     }
   }
   return failure(err, context);
 }
-
-const notFound = (what: string): ActionResult<never> => ({ ok: false, message: `No encontramos ${what}. Recargá la página.` });
 
 /** Crea o actualiza según venga el id. Cada action llama a requireRole antes. */
 async function save<S extends z.ZodType>(
@@ -102,6 +107,11 @@ export async function saveExtra(input: ExtraInput, id?: number): Promise<ActionR
   return save(extraSchema, input, id, "ese adicional", { action: "saveExtra", actorId: me.id }, settings.saveExtraRow);
 }
 
+export async function savePromo(input: PromoInput, id?: number): Promise<ActionResult<{ id: number }>> {
+  const me = await requireRole("admin");
+  return save(promoSchema, input, id, "esa promo", { action: "savePromo", actorId: me.id }, settings.savePromoRow);
+}
+
 export async function saveSeason(input: SeasonInput, id?: number): Promise<ActionResult<{ id: number }>> {
   const me = await requireRole("admin");
   return save(seasonSchema, input, id, "esa temporada", { action: "saveSeason", actorId: me.id }, settings.saveSeasonRow);
@@ -125,6 +135,11 @@ export async function setExtraActive(id: number, active: boolean): Promise<Actio
 export async function setAccountActive(id: number, active: boolean): Promise<ActionResult> {
   const me = await requireRole("admin");
   return toggle("accounts", id, active, "esa cuenta", { action: "setAccountActive", actorId: me.id });
+}
+
+export async function setPromoActive(id: number, active: boolean): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  return toggle("promos", id, active, "esa promo", { action: "setPromoActive", actorId: me.id });
 }
 
 export async function addScheduleSlot(input: ScheduleSlotInput): Promise<ActionResult<{ id: number }>> {
@@ -156,17 +171,32 @@ export async function removeScheduleSlot(id: number): Promise<ActionResult> {
   return { ok: true, data: undefined };
 }
 
-export async function deleteSeason(id: number): Promise<ActionResult> {
-  const me = await requireRole("admin");
-  if (!idSchema.safeParse(id).success) return notFound("esa temporada");
+/** Borra una fila que nunca se usó. Si ya se usó, la FK frena y `writeFailure` devuelve `in_use` con la causa. */
+async function remove(del: (id: number) => Promise<boolean>, id: number, what: string, context: Record<string, unknown>): Promise<ActionResult> {
+  if (!idSchema.safeParse(id).success) return notFound(what);
 
   try {
-    if (!(await settings.deleteSeasonRow(id))) return notFound("esa temporada");
+    if (!(await del(id))) return notFound(what);
   } catch (err) {
-    return failure(err, { action: "deleteSeason", actorId: me.id, id });
+    return writeFailure(err, { ...context, id });
   }
   refresh();
   return { ok: true, data: undefined };
+}
+
+export async function deleteSeason(id: number): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  return remove(settings.deleteSeasonRow, id, "esa temporada", { action: "deleteSeason", actorId: me.id });
+}
+
+export async function deletePromo(id: number): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  return remove(settings.deletePromoRow, id, "esa promo", { action: "deletePromo", actorId: me.id });
+}
+
+export async function deleteActivity(id: number): Promise<ActionResult> {
+  const me = await requireRole("admin");
+  return remove(settings.deleteActivityRow, id, "esa actividad", { action: "deleteActivity", actorId: me.id });
 }
 
 /** Sin id crea; con id solo cambia el nombre (la fecha no se edita). */

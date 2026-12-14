@@ -27,6 +27,12 @@ const MESSAGES = {
   commission_needs_payment: "La comisión nace con el primer pago: cargá un pago de la reserva y marcala ahí.",
   guide_not_linkable: "Ese guía ya tiene usuario o está desactivado. Elegí otro.",
   user_not_linkable: "Elegí un usuario activo con rol guía o jefe de guías.",
+  promo_inactive: "Esa promo está desactivada. Activala en Ajustes, Promos, o elegí otra.",
+  promo_mismatch: "La promo cambió mientras cargabas la reserva. Recargá la página y volvé a elegirla.",
+  promo_passengers_exceeded: "Son más personas que las que admite la promo.",
+  invalid_promo: "Revisá la promo: necesita al menos una actividad y un precio válido.",
+  // Solo es un código para la pantalla (ofrecer desactivar): el texto de cada causa lo pone la action al borrar.
+  in_use: "Esto ya se usó y no se puede borrar. Desactivalo para que no aparezca más.",
   // Solo los ve el historial de la tarea programada de feriados; la oficina no importa a mano.
   holidays_unavailable: "La fuente de feriados no respondió; la tarea del mes que viene vuelve a intentar.",
   holidays_not_published: "Todavía no están publicados los feriados de ese año.",

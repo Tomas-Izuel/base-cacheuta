@@ -91,10 +91,15 @@ function BookingRow({ booking: b, activityId, whatsAppText }: { booking: DayBook
       <HolderAvatar name={b.holderName} activityId={activityId} muted={!live} className="mt-0.5" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className={cn("min-w-0 truncate text-[1.0625rem] font-semibold", !live && "text-muted-foreground")}>
-            <Link href={`/reservas/${b.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ink">
+          <p className={cn("flex min-w-0 items-center gap-2 text-[1.0625rem] font-semibold", !live && "text-muted-foreground")}>
+            <Link href={`/reservas/${b.id}`} className="truncate after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ink">
               {b.holderName}
             </Link>
+            {b.promoName && (
+              <Badge variant="info" className="shrink-0">
+                Promo<span className="sr-only"> {b.promoName}</span>
+              </Badge>
+            )}
           </p>
           {live && <Owed cents={b.balanceCents} className="shrink-0 text-[1.0625rem]" />}
         </div>

@@ -100,8 +100,9 @@ export function DepartureCard({
       </div>
       <div className="mx-4 border-t border-ink/10" />
       <div className="flex items-center justify-between gap-2 p-4 pt-3">
-        <span className="whitespace-nowrap text-foreground/80">
+        <span className="flex items-center gap-2 whitespace-nowrap text-foreground/80">
           {live} {live === 1 ? "reserva" : "reservas"}
+          {s.bookings.some((b) => isLive(b) && b.promoName) && <Badge variant="info">Promo</Badge>}
         </span>
         <AvatarStack names={s.bookings.filter(isLive).map((b) => b.holderName)} activityId={s.activityId} />
       </div>

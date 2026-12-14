@@ -153,6 +153,22 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 - Se liquida "desde el último pago" en la misma Liquidación que los guías; cuenta como "por
   pagar" y el pago es un egreso de comisiones. Un pago a un folletero se anula con motivo.
 
+**Promos** (sumado el 2026-12-14, pipeline `2026-12-14-promos`)
+- Una promo es una o más actividades más adicionales, con **un solo precio**: fijo para un grupo
+  de hasta N personas (se usa con 1 a N, mismo precio) o por persona (× el contador). Se
+  activan y desactivan; **se borran solo si nunca se usaron** (lo decide la FK).
+- Al reservar con promo se crea **una reserva por actividad**, cada una en su salida (mismo
+  día, horario de la plantilla o suelto, cupo propio), enlazadas en un **pack** (`pack_id` a
+  la reserva principal, la que sale primero). La base reparte el precio en proporción a la
+  lista vigente y la reserva congela su parte y lo que habría costado a lista (`list_cents`).
+- **Se cobra por pack**: un monto y un comprobante, repartidos en un pago por reserva (primero
+  las señas, después los saldos). Los saldos siguen derivándose por reserva.
+- **Comisión**: una por pack, en la principal; en % solo sobre la parte de actividades.
+- Desempeño en Balance → Promos: packs, personas, vendido contra lista, cobrado, comisiones y
+  comparación de personas con y sin promo. Compara, no prueba causa; no imputa egresos.
+- Las **actividades** también se pueden borrar si nunca se usaron (sin salidas, bajadas,
+  egresos ni promos); se llevan sus horarios de plantilla. Lo usado se desactiva.
+
 **Formulario público** (última entrega)
 - Es la única superficie anónima: crea una reserva **por verificar** con su comprobante, y
   nada más. Todo se valida en el servidor.
@@ -197,6 +213,7 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
 | Entrega | Fecha | Qué |
 |---|---|---|
 | 1 | 2026-12-10 | Login y roles. Alta de usuarios y restablecimiento con contraseña temporal, cambio obligatorio en el primer ingreso. Ajustes: actividades, adicionales, precios, cupos, plantillas de horarios, cuentas. Carga interna de reservas. Vista del día y calendario. Pagos con descuento y comprobante. Anular y cancelar. Guías: gestión de guías, conteo diario de bajadas, tarifa por actividad y liquidación desde el último pago. Feriados en el calendario (sumado el 2026-12-02). Después de la demo (2026-12-08): alias de guías, folleteros y descuentos en tres modos. |
+| 1.5 | 2026-12 | Promos: packs con un solo precio, cobro por pack, borrado de promos y actividades sin uso, desempeño en Balance (sumado el 2026-12-14). |
 | 2 | fines de diciembre | Cancelar una salida y devoluciones. Egresos. Planillas con CSV y gráficos. Pendientes y notificaciones. Botón de WhatsApp y recomendaciones. |
 | 3 | enero 2027 | Campamentos: colegio, campamento, alumnos, pagos por alumno, quién debe, rentabilidad por campamento. **Requiere un grill propio antes.** |
 | 4 | fines de enero 2027 | Formulario público. Mails. |
