@@ -17,13 +17,20 @@ const ITEMS = [
   { href: "/ajustes/usuarios", label: "Usuarios" },
 ] as const;
 
-/** Pestañas de Ajustes. Ocupan una fila que se desliza en celular, así no se amontonan. */
+/**
+ * Navegación de Ajustes. En celular, una fila que se desliza; en escritorio, una columna fija a la izquierda
+ * del contenido, así las nueve pantallas entran sin deslizar.
+ */
 export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Ajustes" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-2">
+    <nav
+      aria-label="Ajustes"
+      className="overflow-x-auto px-4 pt-4 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-line lg:px-3 lg:py-6"
+    >
+      <p className="mb-2 hidden px-3 text-sm font-medium text-muted-foreground lg:block">Ajustes</p>
+      <ul className="flex gap-2 lg:flex-col lg:gap-1">
         {ITEMS.map(({ href, label }) => {
           const active = pathname.startsWith(href);
           return (

@@ -6,7 +6,6 @@ import { formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { holidayYearSchema } from "@/models/settings.schema";
 import type { Holiday } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
@@ -36,7 +35,6 @@ function YearLink({ year, direction }: { year: number; direction: "prev" | "next
 export function HolidaysView({ year, holidays }: { year: number; holidays: Holiday[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Feriados"
         description="Se actualizan solos el 1 de cada mes desde la lista oficial. Podés agregar los provinciales a mano y ocultar los que no correspondan."

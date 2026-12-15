@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { deleteActivity, setActivityActive } from "@/controllers/settings.actions";
 import type { Activity } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
@@ -14,7 +13,6 @@ import { RowAmount, RowDetail, SettingsList, SettingsRow } from "./settings-list
 export function ActivitiesView({ activities }: { activities: Activity[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Actividades"
         description="Lo que ofrece la base. El pago al guía por bajada es lo que gana cada guía por cada salida que hace: se usa en la liquidación semanal."
