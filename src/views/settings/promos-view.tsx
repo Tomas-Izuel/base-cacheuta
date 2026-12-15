@@ -4,7 +4,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { deletePromo, setPromoActive } from "@/controllers/settings.actions";
 import type { Activity, Extra, Promo } from "@/models/types";
 import { promoUnitText } from "@/views/bookings/promo-text";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { ActiveSwitch } from "@/views/shared/active-switch";
 import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
@@ -26,7 +25,6 @@ function unavailableNames(promo: Promo, activities: Activity[], extras: Extra[])
 export function PromosView({ promos, activities, extras }: { promos: Promo[]; activities: Activity[]; extras: Extra[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Promos"
         description="Packs de actividades y adicionales con un solo precio, para todo el grupo o por persona. Al reservar se elige la promo y el sistema reparte el precio entre lo que incluye."

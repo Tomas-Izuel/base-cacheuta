@@ -1,6 +1,5 @@
 import { setExtraActive } from "@/controllers/settings.actions";
 import type { Extra } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { Money } from "@/views/shared/money";
 import { PageContainer } from "@/views/shared/page-container";
@@ -12,7 +11,6 @@ import { RowAmount, SettingsList, SettingsRow } from "./settings-list";
 export function ExtrasView({ extras }: { extras: Extra[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Adicionales"
         description="Lo que se suma a una reserva, como el transporte, el almuerzo o las termas. Se cobra por persona."

@@ -1,5 +1,4 @@
 import type { UserWithGuide } from "@/controllers/users.controller";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
@@ -18,7 +17,6 @@ export function UsersView({
 }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Usuarios"
         description="Quién puede entrar al sistema. Si alguien se olvida la contraseña, la restablecés desde acá."

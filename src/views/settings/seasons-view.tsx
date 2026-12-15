@@ -2,7 +2,6 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Activity, ScheduleSlot, Season } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { ActivityPill } from "@/views/shared/activity-pill";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
@@ -22,7 +21,6 @@ const formatLongDate = (date: string) => longDate.format(new Date(`${date}T12:00
 export function SeasonsView({ seasons, activities }: { seasons: SeasonWithSlots[]; activities: Activity[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Temporadas"
         description="Los días que dura cada temporada y los horarios de salida de cada actividad. De acá sale lo que ves en la vista del día."

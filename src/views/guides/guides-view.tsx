@@ -1,5 +1,4 @@
 import type { Guide } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
@@ -14,7 +13,6 @@ export type LinkableUser = { id: string; fullName: string };
 export function GuidesView({ guides, linkableUsers }: { guides: GuideWithUser[]; linkableUsers: LinkableUser[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Guías"
         description="Quiénes salen a guiar. Con ellos se anotan las bajadas de cada día y se hace la liquidación."

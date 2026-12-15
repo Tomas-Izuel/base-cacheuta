@@ -1,6 +1,5 @@
 import { setAccountActive } from "@/controllers/settings.actions";
 import type { Account } from "@/models/types";
-import { SettingsNav } from "@/views/panel/settings-nav";
 import { EmptyState } from "@/views/shared/empty-state";
 import { PageContainer } from "@/views/shared/page-container";
 import { PageHeader } from "@/views/shared/page-header";
@@ -11,7 +10,6 @@ import { RowDetail, SettingsList, SettingsRow } from "./settings-list";
 export function AccountsView({ accounts }: { accounts: Account[] }) {
   return (
     <PageContainer>
-      <SettingsNav />
       <PageHeader
         title="Cuentas"
         description="Las cuentas donde se reciben las transferencias. Al cargar un pago se elige a cuál entró."
