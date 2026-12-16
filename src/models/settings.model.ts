@@ -211,8 +211,9 @@ export const saveHolidayRow = (v: z.output<typeof holidaySchema>, id?: number) =
 export async function savePromoRow(v: z.output<typeof promoSchema>, id?: number): Promise<number> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_promo", {
-    // Los tipos generados no admiten null en `p_id`; la función lo acepta (sin id crea).
-    p_id: id as number,
+    // Los tipos generados no admiten null en `p_id`; la función lo acepta (sin id crea). Tiene que ir null y no undefined:
+    // undefined se cae del JSON y PostgREST busca una save_promo sin p_id (PGRST202).
+    p_id: (id ?? null) as number,
     p_name: v.name,
     p_pricing: v.pricing,
     p_price_cents: v.price,
