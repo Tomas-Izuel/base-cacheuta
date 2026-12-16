@@ -54,3 +54,8 @@ supabase/.temp
 /.impeccable/review/
 /.impeccable/comps/
 /.impeccable/questions/
+
+# e2e (Playwright): sesión guardada y resultados de cada corrida
+/e2e/.auth/
+/test-results/
+/playwright-report/

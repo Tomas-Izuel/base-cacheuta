@@ -34,8 +34,9 @@ posterior con Tomás. `transcript.md` y `notas.md` tienen nombres de personas y 
   Vercel Pro** (Vercel gratis no admite uso comercial; Supabase gratis no tiene backups).
 - Base local con la CLI de Supabase; las migraciones viven en `supabase/migrations/` y las
   escribe solo el hilo principal.
-- **Sin tests**: ni archivos, ni fixtures, ni fase de testing. La verificación es
-  `pnpm typecheck` y `pnpm lint`; el gestor de paquetes es pnpm, nunca npm.
+- **Sin tests**, con una sola excepción: la suite e2e de Playwright en `e2e/` (pedida por Tomás el 2026-12-16).
+  Fuera de eso, ni archivos, ni fixtures, ni fase de testing, ni tests unitarios. La verificación es
+  `pnpm typecheck`, `pnpm lint` y, antes de un PR, `pnpm e2e`; el gestor de paquetes es pnpm, nunca npm.
 - Antes de usar la API de una librería: Context7 o `node_modules/next/dist/docs/`. No de memoria.
 - Skills de Supabase: `supabase:supabase` y `supabase:supabase-postgres-best-practices`
   (plugin instalado a nivel usuario). Se cargan antes de tocar esquema, RLS, Auth o Storage.
@@ -235,3 +236,10 @@ Toda feature no trivial pasa por el pipeline, en `docs/pipelines/<fecha>-<slug>/
 `frontend-react-craftsman` en paralelo → `code-reviewer` antes de cada commit.
 La dirección visual se decide una sola vez, con `impeccable`, en el primer pipeline con UI, y
 queda en `PRODUCT.md` y `DESIGN.md`.
+
+**Antes de crear un PR se corre `pnpm e2e`** y tiene que pasar entera. Es manual (lefthook, grupo `e2e`; no es un hook
+de git): resetea la base **local** (`supabase db reset`: borra lo cargado a mano), hace el build y recorre en Chromium
+los flujos que no pueden faltar (reservar fuera de temporada, hoy, desde un horario, con promo y con adicionales; cobrar
+seña y saldo; anotar bajadas; balance). Necesita Docker, la base local levantada (`pnpm exec supabase start`) y
+`.env.local` apuntando a `127.0.0.1:54321`. Un flujo nuevo se suma a `e2e/panel.spec.ts` solo si Tomás lo pide; los
+agentes no agregan tests por su cuenta.
