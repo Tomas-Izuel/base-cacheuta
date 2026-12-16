@@ -1,0 +1,11 @@
+# Solo a mano: `pnpm e2e` antes de crear un PR. No hay hooks de git (pnpm no corre el postinstall de lefthook).
+e2e:
+  piped: true # en orden, y corta en el primer paso que falla
+  commands:
+    1-guard:
+      # El reset borra la base: solo si .env.local apunta a la local.
+      run: grep -q '^NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321' .env.local || (echo "pnpm e2e necesita .env.local apuntando a la base local (127.0.0.1:54321)" && exit 1)
+    2-reset:
+      run: pnpm exec supabase db reset
+    3-test:
+      run: pnpm exec playwright test
