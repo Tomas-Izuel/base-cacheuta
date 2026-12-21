@@ -1,4 +1,5 @@
 import { getBookingFormData } from "@/controllers/bookings.controller";
+import { listPromoters } from "@/controllers/promoters.controller";
 import { requireRole } from "@/controllers/session.controller";
 import { isCalendarDate, todayInArgentina } from "@/lib/dates";
 
@@ -11,6 +12,6 @@ export async function newBookingProps(searchParams: Promise<Record<string, strin
   const fecha = first(params.fecha);
   // Una fecha mal escrita en la URL no tumba la pantalla: se carga para hoy.
   const date = isCalendarDate(fecha) ? fecha : todayInArgentina();
-  const data = await getBookingFormData(date);
-  return { date, ...data, initialActivityId: first(params.actividad), initialTime: first(params.hora) };
+  const [data, promoters] = await Promise.all([getBookingFormData(date), listPromoters()]);
+  return { date, ...data, promoters: promoters.filter((p) => p.active), initialActivityId: first(params.actividad), initialTime: first(params.hora) };
 }

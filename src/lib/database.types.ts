@@ -645,10 +645,10 @@ isOneToOne: false
 { Args: { "p_created_by": string,"p_email": string,"p_full_name": string,"p_guide_id"?: number,"p_guide_phone"?: string,"p_id": string,"p_role": string }; Returns: undefined
                            },
 "create_booking":
-{ Args: { "p_activity_id": number,"p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_start_time": string }; Returns: number
+{ Args: { "p_activity_id": number,"p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_promoter_id"?: number,"p_start_time": string }; Returns: number
                            },
 "create_promo_booking":
-{ Args: { "p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_promo_id": number,"p_times": Json }; Returns: number
+{ Args: { "p_date": string,"p_extras": Json,"p_force"?: boolean,"p_holder_email": string,"p_holder_name": string,"p_holder_phone": string,"p_notes": string,"p_passengers": number,"p_promo_id": number,"p_promoter_id"?: number,"p_times": Json }; Returns: number
                            },
 "day_schedule":
 { Args: { "p_date": string }; Returns: Json

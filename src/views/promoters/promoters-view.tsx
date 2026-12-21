@@ -16,7 +16,7 @@ export function PromotersView({ promoters }: { promoters: Promoter[] }) {
         action={<PromoterDialog />}
       />
       {promoters.length === 0 ? (
-        <EmptyState>Todavía no cargaste folleteros. Agregá el primero para poder marcarle comisiones al cobrar una reserva.</EmptyState>
+        <EmptyState>Todavía no cargaste folleteros. Agregá el primero para poder marcarle comisiones al cargar una reserva.</EmptyState>
       ) : (
         <SettingsList>
           {promoters.map((promoter) => (

@@ -19,8 +19,6 @@ export async function insertPayment(bookingId: number, data: PaymentData, receip
     p_discount_cents: data.discountCents,
     p_receipt_path: receiptPath as string,
     p_notes: data.notes as string,
-    // Los tipos generados no marcan el argumento opcional como nulo; la base acepta null (sin folletero).
-    p_promoter_id: data.promoterId as number,
   });
   if (error) throw error;
   return id;

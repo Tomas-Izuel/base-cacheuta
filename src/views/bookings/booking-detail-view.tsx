@@ -126,7 +126,7 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
           </p>
         )}
         {/* Sin cobro en reservas canceladas: el comprobante subido quedaría huérfano. */}
-        {!cancelled && m.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={m.balanceCents} accounts={accounts} promoters={promoters} commission={b.commission} />}
+        {!cancelled && m.balanceCents > 0 && <CollectPayment bookingId={b.id} balanceCents={m.balanceCents} accounts={accounts} />}
       </section>
 
       <ul className="flex flex-col gap-3">
@@ -176,8 +176,8 @@ export function BookingDetailView({ booking: b, accounts, promoters, inDrawer }:
         ) : (
           <PaymentList payments={b.payments} activityByBooking={pack ? Object.fromEntries(pack.bookings.map((x) => [x.id, x.activityName])) : undefined} />
         )}
-        {/* Se ve también en reservas canceladas: la comisión sigue en pie y se le paga igual al folletero. */}
-        <BookingCommission bookingId={b.id} commission={b.commission} promoters={promoters} hasPayments={b.payments.some((p) => p.voidedAt === null)} />
+        {/* Se ve también en reservas canceladas: si ya entró un pago, la comisión sigue en pie y se le paga igual al folletero. */}
+        <BookingCommission bookingId={b.id} commission={b.commission} promoters={promoters} neverOwed={cancelled && b.payments.every((p) => p.voidedAt !== null)} />
         {!cancelled && m.balanceCents === 0 && b.payments.length > 0 && (
           <p className="text-muted-foreground">Está paga completa. Si hubo un error, anulá el pago que corresponda y cobralo de nuevo.</p>
         )}

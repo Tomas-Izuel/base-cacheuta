@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { discountCents, parseMoneyCents, parseWholePercent } from "@/lib/money";
-import { optionalText, pastOrTodayDate, positiveMoney, reason, selectedId } from "./fields.schema";
+import { optionalText, pastOrTodayDate, positiveMoney, reason } from "./fields.schema";
 
 export const RECEIPT_MAX_BYTES = 3 * 1024 * 1024;
 export const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
@@ -46,9 +46,6 @@ export const paymentSchema = z
     /** `percent`, `amount` o `final`. Estos dos campos se validan solo si hay descuento: un valor viejo en un campo oculto no traba el guardado. */
     discountMode: z.string(),
     discountValue: z.string(),
-    hasCommission: z.boolean(),
-    /** Se valida solo si hay comisión. */
-    promoterId: z.union([z.string(), z.number()]),
     receipt: z
       .instanceof(File)
       .refine((f) => f.size <= RECEIPT_MAX_BYTES, "El comprobante pesa más de 3 MB. Mandá una foto más liviana o un PDF.")
@@ -72,18 +69,14 @@ export const paymentSchema = z
         if ("error" in result) ctx.addIssue({ code: "custom", path: ["discountValue"], message: result.error });
       }
     }
-    if (v.hasCommission && !selectedId("").safeParse(v.promoterId).success) {
-      ctx.addIssue({ code: "custom", path: ["promoterId"], message: "Elegí el folletero de la lista." });
-    }
   })
-  .transform(({ discountMode, discountValue, hasCommission, promoterId, ...v }) => {
+  .transform(({ discountMode, discountValue, ...v }) => {
     const discount = v.hasDiscount ? resolveDiscount(discountMode, discountValue, v.covered) : null;
     return {
       ...v,
       // Efectivo no tiene cuenta; con tarjeta es opcional (0 = ninguna).
       accountId: v.method === "cash" ? null : v.accountId || null,
       discountCents: discount && "cents" in discount ? discount.cents : 0,
-      promoterId: hasCommission ? Number(promoterId) : null,
     };
   });
 

@@ -5,7 +5,6 @@ import { ChevronDown, Paperclip, Plus } from "lucide-react";
 import { Controller, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +13,7 @@ import { todayInArgentina } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { formatMoney, moneyInputText, parseMoneyCents, percentText } from "@/lib/money";
 import { DISCOUNT_MODES, paymentSchema, PAYMENT_METHOD_LABELS, RECEIPT_TYPES, resolveDiscount } from "@/models/payments.schema";
-import type { Account, BookingDetail, PaymentMethod, Promoter } from "@/models/types";
+import type { Account, PaymentMethod } from "@/models/types";
 import { FormAlert } from "@/views/shared/form-alert";
 import { DateField } from "@/views/shared/date-field";
 import { FormField, TextField } from "@/views/shared/form-field";
@@ -22,7 +21,6 @@ import { MoneyField } from "@/views/shared/money-field";
 import { Money } from "@/views/shared/money";
 import { SubmitButton } from "@/views/shared/submit-button";
 import { useActionForm } from "@/views/shared/use-action-form";
-import { PromoterSelect } from "@/views/promoters/promoter-select";
 import { METHOD_ICONS } from "./method-icons";
 
 const NO_ACCOUNT = "0";
@@ -45,17 +43,11 @@ export function PaymentForm({
   bookingId,
   balanceCents,
   accounts,
-  promoters,
-  commission,
   onDone,
 }: {
   bookingId: number;
   balanceCents: number;
   accounts: Account[];
-  /** Los folleteros activos que se pueden elegir. */
-  promoters: Promoter[];
-  /** La comisión que la reserva ya tiene: se ve, no se vuelve a marcar. */
-  commission: BookingDetail["commission"];
   onDone: () => void;
 }) {
   const { form, onSubmit, pending, formError } = useActionForm({
@@ -68,8 +60,6 @@ export function PaymentForm({
       hasDiscount: false,
       discountMode: "percent",
       discountValue: "",
-      hasCommission: false,
-      promoterId: "",
       receipt: null,
       notes: "",
     },
@@ -88,8 +78,6 @@ export function PaymentForm({
       data.set("hasDiscount", String(v.hasDiscount));
       data.set("discountMode", v.discountMode);
       data.set("discountValue", String(v.discountValue ?? ""));
-      data.set("hasCommission", String(v.hasCommission));
-      data.set("promoterId", String(v.promoterId ?? ""));
       if (v.receipt) data.set("receipt", v.receipt);
       data.set("notes", v.notes);
       return registerPayment(bookingId, data);
@@ -110,7 +98,6 @@ export function PaymentForm({
   const covered = parseMoneyCents(String(useWatch({ control, name: "covered" }) ?? ""));
   const discountMode = useWatch({ control, name: "discountMode" }) as DiscountMode;
   const discountValue = String(useWatch({ control, name: "discountValue" }) ?? "");
-  const hasCommission = useWatch({ control, name: "hasCommission" });
 
   // La cuenta del descuento es la del esquema (la misma que usa el servidor): acá solo se muestra.
   const resolved = hasDiscount && covered && discountValue.trim() ? resolveDiscount(discountMode, discountValue, covered) : null;
@@ -317,34 +304,6 @@ export function PaymentForm({
             <Plus aria-hidden />
             Agregar descuento
           </Button>
-        )}
-
-        {commission ? (
-          <p>
-            <span className="font-medium">Comisión:</span> {commission.promoterName} · <Money cents={commission.cents} className="font-semibold" />
-          </p>
-        ) : (
-          promoters.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <Controller
-                control={control}
-                name="hasCommission"
-                render={({ field }) => (
-                  <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-input bg-white px-4 font-medium">
-                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                    Esta reserva vino por un folletero
-                  </label>
-                )}
-              />
-              {hasCommission && (
-                <Controller
-                  control={control}
-                  name="promoterId"
-                  render={({ field, fieldState }) => <PromoterSelect promoters={promoters} field={field} fieldState={fieldState} />}
-                />
-              )}
-            </div>
-          )
         )}
 
         <div className="flex flex-col gap-4">
