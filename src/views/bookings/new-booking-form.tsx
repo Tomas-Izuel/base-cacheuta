@@ -13,7 +13,8 @@ import { formatTime, isCalendarDate } from "@/lib/dates";
 import { depositCents, formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { bookingSchema } from "@/models/bookings.schema";
-import type { Activity, Extra, Promo } from "@/models/types";
+import type { Activity, Extra, Promo, Promoter } from "@/models/types";
+import { PromoterSelect } from "@/views/promoters/promoter-select";
 import { ActivityIcon, ActivityPill, activityTone } from "@/views/shared/activity-pill";
 import { ConfirmDialog } from "@/views/shared/confirm-dialog";
 import { DateField } from "@/views/shared/date-field";
@@ -34,6 +35,7 @@ export function NewBookingForm({
   activities,
   extras,
   promos,
+  promoters,
   slots,
   initialActivityId,
   initialTime,
@@ -44,6 +46,8 @@ export function NewBookingForm({
   extras: Extra[];
   /** Las que se pueden reservar hoy; sin ninguna, el formulario es el de siempre. */
   promos: Promo[];
+  /** Los folleteros activos que se pueden elegir. */
+  promoters: Promoter[];
   slots: PickerSlot[];
   initialActivityId: string;
   initialTime: string;
@@ -81,6 +85,8 @@ export function NewBookingForm({
       passengers: "",
       extras: [],
       notes: "",
+      hasCommission: false,
+      promoterId: "",
     },
     action: async (values) => {
       const result = await createBooking(values);
@@ -103,6 +109,7 @@ export function NewBookingForm({
   const promoId = Number(useWatch({ control, name: "promoId" }));
   const promo = promos.find((p) => p.id === promoId);
   const times = useWatch({ control, name: "times" }) ?? [];
+  const hasCommission = useWatch({ control, name: "hasCommission" });
 
   const activity = activities.find((a) => a.id === activityId);
   const activitySlots = slots.filter((s) => s.activityId === activityId);
@@ -397,6 +404,27 @@ export function NewBookingForm({
                 ))
               }
             />
+            {promoters.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <Controller
+                  control={control}
+                  name="hasCommission"
+                  render={({ field }) => (
+                    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-input bg-white px-4 font-medium">
+                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      Esta reserva vino por un folletero
+                    </label>
+                  )}
+                />
+                {hasCommission && (
+                  <Controller
+                    control={control}
+                    name="promoterId"
+                    render={({ field, fieldState }) => <PromoterSelect promoters={promoters} field={field} fieldState={fieldState} />}
+                  />
+                )}
+              </div>
+            )}
           </fieldset>
         </div>
 

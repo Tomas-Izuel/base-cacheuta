@@ -148,8 +148,8 @@ export type BookingDetail = BookingSummary & {
   listCents: number | null;
   /** El pack completo (con sus pagos en `payments`) si la reserva es de una promo; null si no. */
   pack: BookingPack | null;
-  /** La comisión de folletero de la reserva, congelada al nacer; null si no tiene. `settled`: ya se le pagó. */
-  commission: { promoterId: number; promoterName: string; cents: number; on: string; settled: boolean } | null;
+  /** La comisión de folletero, congelada al marcarla; null si no tiene. `on`: desde cuándo se debe (null hasta el primer pago). `settled`: ya se le pagó. */
+  commission: { promoterId: number; promoterName: string; cents: number; on: string | null; settled: boolean } | null;
 };
 
 /** Una reserva dentro de la vista del día. */
@@ -305,7 +305,7 @@ export type PromoterSettlement = {
   pendingCents: number;
   /** Cantidad de reservas pendientes (puede ser más que `lines`, que llega hasta 200). */
   bookings: number;
-  /** Más viejas primero. `date` es el día de la salida; `commissionOn`, el del pago que la marcó. */
+  /** Más viejas primero. `date` es el día de la salida; `commissionOn`, desde cuándo se debe (primer pago, o la corrección posterior). */
   lines: {
     bookingId: number;
     commissionOn: string;

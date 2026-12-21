@@ -146,10 +146,11 @@ src/lib/          Clientes de Supabase, plata, fechas, errores.
   Se desactivan, nunca se borran.
 - **Regla fija por folletero**: monto fijo **por reserva**, o porcentaje entero de la actividad
   (personas × precio congelado), sin adicionales y antes del descuento.
-- **La comisión es de la reserva**: se marca al cargar un pago ("tiene comisión" y a quién), nace
-  entera con el primer pago que la marca y queda congelada. Nada de lo que pase después (anular
-  pagos, cancelar, no se presentó) la toca. Mientras no esté liquidada se puede poner, cambiar o
-  quitar desde el detalle de la reserva.
+- **La comisión es de la reserva**: se marca **al crear la reserva** ("vino por un folletero" y quién;
+  cambiado el 2026-12-21, antes era al cobrar) y queda congelada ahí. **Se debe recién con el primer
+  pago**; sin pagos no aparece en la Liquidación. Nada de lo que pase después (anular pagos, cancelar,
+  no se presentó) la toca. Mientras no esté liquidada se puede poner, cambiar o quitar desde el detalle
+  de la reserva.
 - Se liquida "desde el último pago" en la misma Liquidación que los guías; cuenta como "por
   pagar" y el pago es un egreso de comisiones. Un pago a un folletero se anula con motivo.
 

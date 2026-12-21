@@ -54,20 +54,20 @@ function PickDialog({ bookingId, promoters, label, current }: { bookingId: numbe
 }
 
 /**
- * La comisión de la reserva, junto a sus pagos. Mientras no se le pagó al folletero se puede cambiar o quitar;
+ * La comisión de la reserva, junto a sus pagos. Se marca al cargar la reserva; acá se corrige un olvido o un error. Mientras no se le pagó al folletero se puede cambiar o quitar;
  * después, solo se ve (si hace falta corregirla, se anula ese pago en Liquidación).
  */
 export function BookingCommission({
   bookingId,
   commission,
   promoters,
-  hasPayments,
+  neverOwed,
 }: {
   bookingId: number;
   commission: BookingDetail["commission"];
   promoters: Promoter[];
-  /** La comisión nace con un pago vigente: sin él no hay nada que marcar. */
-  hasPayments: boolean;
+  /** Cancelada sin ningún pago vigente: esa reserva no genera comisión. */
+  neverOwed: boolean;
 }) {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function BookingCommission({
   }
 
   if (!commission) {
-    if (!hasPayments || promoters.length === 0) return null;
+    if (neverOwed || promoters.length === 0) return null;
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-chrome p-4">
         <p>Esta reserva no tiene comisión.</p>
@@ -98,7 +98,9 @@ export function BookingCommission({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-medium">Comisión:</span> {commission.promoterName} · <Money cents={commission.cents} className="font-semibold" />
-          <Badge variant={commission.settled ? "ok" : "warn"}>{commission.settled ? "Ya pagada" : "Pendiente de pago"}</Badge>
+          <Badge variant={commission.settled ? "ok" : commission.on ? "warn" : "info"}>
+            {commission.settled ? "Ya pagada" : commission.on ? "Pendiente de pago" : neverOwed ? "No se paga" : "Se le debe cuando entre el primer pago"}
+          </Badge>
         </p>
         {!commission.settled && (
           <div className="flex flex-wrap gap-2">

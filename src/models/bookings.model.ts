@@ -76,7 +76,7 @@ export async function fetchBooking(id: number): Promise<BookingDetail | null> {
     activityCents: s.activity_cents!,
     listCents: s.list_cents,
     pack,
-    // Las cuatro columnas de la comisión son todas null o todas con valor (CHECK de la base).
+    // Folletero y monto van juntos (CHECK de la base); la fecha es null hasta que la comisión se debe, con el primer pago.
     commission:
       s.promoter_id === null
         ? null
@@ -84,7 +84,7 @@ export async function fetchBooking(id: number): Promise<BookingDetail | null> {
             promoterId: s.promoter_id,
             promoterName: s.promoter_name!,
             cents: s.commission_cents!,
-            on: s.commission_on!,
+            on: s.commission_on,
             settled: s.commission_settled!,
           },
     extras: extras.data.map(
@@ -134,6 +134,8 @@ export async function insertBooking(v: PlainBookingData, force: boolean): Promis
     p_extras: v.extras.map((e) => ({ extra_id: e.extraId, quantity: e.quantity })),
     p_notes: v.notes as string,
     p_force: force,
+    // Los tipos generados no marcan el argumento opcional como nulo; la base acepta null (sin folletero).
+    p_promoter_id: v.promoterId as number,
   });
   if (error) throw error;
   return data;
@@ -154,6 +156,8 @@ export async function insertPromoBooking(v: PromoBookingData, force: boolean): P
     p_extras: v.extras.map((e) => ({ extra_id: e.extraId, quantity: e.quantity })),
     p_notes: v.notes as string,
     p_force: force,
+    // Los tipos generados no marcan el argumento opcional como nulo; la base acepta null (sin folletero).
+    p_promoter_id: v.promoterId as number,
   });
   if (error) throw error;
   return data;

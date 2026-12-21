@@ -17,8 +17,8 @@ import { requireRole } from "./session.controller";
 
 const statusSchema = z.enum(["confirmed", "done", "no_show", "cancelled"]);
 
-// Códigos de la alta con promo que se muestran bajo un campo del formulario.
-const PROMO_FIELD_OF_CODE = { promo_inactive: "promoId", promo_mismatch: "promoId", promo_passengers_exceeded: "passengers" };
+// Códigos de la alta que se muestran bajo un campo del formulario.
+const FIELD_OF_CODE = { promoter_inactive: "promoterId", promo_inactive: "promoId", promo_mismatch: "promoId", promo_passengers_exceeded: "passengers" };
 
 /**
  * Con `promoId` crea una reserva por actividad de la promo, enlazadas; sin él, la reserva de siempre. Sin `force`,
@@ -37,7 +37,7 @@ export async function createBooking(input: BookingInput, force = false): Promise
     id = await (data.promoId === null ? insertBooking(data, force === true) : insertPromoBooking(data, force === true));
   } catch (err) {
     const context = { action: "createBooking", actorId: me.id, promoId: data.promoId, date: data.date };
-    const result = rpcFailure(err, context, PROMO_FIELD_OF_CODE);
+    const result = rpcFailure(err, context, FIELD_OF_CODE);
     if (!result.ok && result.code === "promo_passengers_exceeded") {
       const max = (result.detail as { max?: number } | undefined)?.max;
       if (max) return fieldError("passengers", `Esta promo es para hasta ${max} personas. Cargá menos o elegí sin promo.`);
@@ -82,7 +82,7 @@ export async function setBookingStatus(
 
 /**
  * Pone o cambia (`input`) o quita (`null`) la comisión de una reserva, mientras no esté liquidada. Con
- * `commission_settled` o `commission_needs_payment` vuelve el mensaje del formulario; `promoter_inactive`, bajo `promoterId`.
+ * `commission_settled` vuelve el mensaje del formulario; `promoter_inactive`, bajo `promoterId`.
  */
 export async function setBookingCommission(bookingId: number, input: BookingCommissionInput | null): Promise<ActionResult> {
   const me = await requireRole("admin");

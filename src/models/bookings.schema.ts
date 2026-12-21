@@ -25,6 +25,8 @@ const bookingFields = z.object({
   notes: optionalText(),
 });
 
+const NO_PROMOTER = "Elegí el folletero de la lista.";
+
 // Lo que se exige según haya promo o no. Se valida aparte (y no con una unión) para que cada error salga bajo su campo.
 const plainBooking = z.object({
   promoId: z.unknown().transform(() => null),
@@ -51,6 +53,9 @@ export const bookingSchema = bookingFields
     activityId: z.unknown(),
     startTime: z.string(),
     times: z.array(z.object({ activityId: z.unknown(), startTime: z.string() })).default([]),
+    hasCommission: z.boolean().default(false),
+    /** Se valida solo si hay comisión: un valor viejo en el campo oculto no traba el guardado. */
+    promoterId: z.union([z.string(), z.number()]).default(""),
   })
   .superRefine((v, ctx) => {
     v.extras.forEach((extra, i) => {
@@ -70,14 +75,21 @@ export const bookingSchema = bookingFields
       if (!branch.success) {
         for (const issue of branch.error.issues) ctx.addIssue({ code: "custom", path: issue.path, message: issue.message });
       }
+      if (v.hasCommission && !selectedId("").safeParse(v.promoterId).success) {
+        ctx.addIssue({ code: "custom", path: ["promoterId"], message: NO_PROMOTER });
+      }
     },
     { when: (payload) => typeof payload.value === "object" && payload.value !== null },
   )
   // Lo de la rama pisa lo que el formulario mandó de más; el modelo lee solo los campos de su variante.
-  .transform((v) => ({ ...v, ...(hasPromo(v) ? promoBooking.parse(v) : plainBooking.parse(v)) }));
+  .transform((v) => ({
+    ...v,
+    ...(hasPromo(v) ? promoBooking.parse(v) : plainBooking.parse(v)),
+    promoterId: v.hasCommission ? Number(v.promoterId) : null,
+  }));
 
 /** Con `null` en la action se quita la comisión: este esquema es solo para poner o cambiar. */
-export const bookingCommissionSchema = z.object({ promoterId: selectedId("Elegí el folletero de la lista.") });
+export const bookingCommissionSchema = z.object({ promoterId: selectedId(NO_PROMOTER) });
 
 /** El motivo de cancelar es opcional (T12). */
 export const cancelBookingSchema = z.object({

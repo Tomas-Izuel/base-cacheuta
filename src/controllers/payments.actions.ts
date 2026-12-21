@@ -14,8 +14,6 @@ const FIELD_BY_CODE: Record<string, string> = {
   account_required: "accountId",
   future_payment_date: "paidOn",
   invalid_discount: "discountValue",
-  promoter_inactive: "promoterId",
-  commission_already_set: "promoterId",
 };
 
 function paymentFailure(err: unknown, context: Record<string, unknown>): ActionResult<never> {
@@ -50,8 +48,6 @@ export async function registerPayment(bookingId: number, formData: FormData): Pr
     hasDiscount: ["true", "on"].includes(text(formData, "hasDiscount")),
     discountMode: text(formData, "discountMode"),
     discountValue: text(formData, "discountValue"),
-    hasCommission: ["true", "on"].includes(text(formData, "hasCommission")),
-    promoterId: text(formData, "promoterId"),
     // Un input de archivo vacío llega como un File de 0 bytes.
     receipt: file instanceof File && file.size > 0 ? file : null,
     notes: text(formData, "notes"),
